@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_toast.dart';
@@ -45,6 +46,11 @@ class _PaymentDetailBody extends ConsumerWidget {
       (payment.status == PaymentStatus.completed ||
           payment.status == PaymentStatus.partialRefunded) &&
       payment.amountAvailableForRefund > 0;
+
+  /// DEF-BE-055: tras FAILED/CANCELLED el backend permite crear un pago nuevo para el servicio.
+  bool get _isRetryable =>
+      payment.status == PaymentStatus.failed ||
+      payment.status == PaymentStatus.cancelled;
 
   bool get _isTippable =>
       (payment.status == PaymentStatus.completed ||
@@ -167,6 +173,16 @@ class _PaymentDetailBody extends ConsumerWidget {
               onPressed: refundState.isLoading
                   ? null
                   : () => _openRefundDialog(context, ref),
+            ),
+          ],
+          if (_isRetryable) ...[
+            const SizedBox(height: 24),
+            TekoButton(
+              key: const Key('payment_retry_button'),
+              semanticsIdentifier: 'payments.detail.retry_button',
+              label: l10n.paymentRetryButton,
+              onPressed: () =>
+                  context.push('/pagos/pagar/${payment.serviceId}'),
             ),
           ],
           if (_isTippable) ...[

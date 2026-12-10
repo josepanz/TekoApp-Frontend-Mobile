@@ -124,10 +124,27 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
         backendMessage ?? l10n.payServiceMethodExpiredError,
       PaymentValidationFailure(:final backendMessage) =>
         backendMessage ?? l10n.payServiceError,
+      PaymentAmountMismatchFailure(:final expectedAmount) =>
+        expectedAmount == null
+            ? l10n.payServiceAmountMismatchUnknownError
+            : l10n.payServiceAmountMismatchError(expectedAmount.round()),
+      PaymentPromotionNotApplicableFailure() =>
+        l10n.payServicePromotionNotApplicableError,
+      PaymentServiceAmountUnknownFailure() => l10n.payServiceAmountUnknownError,
+      PaymentAmountNotPayableFailure() => l10n.payServiceAmountNotPayableError,
       PaymentConflictFailure(:final backendMessage) =>
         backendMessage ?? l10n.payServiceError,
       _ => l10n.payServiceError,
     };
+    if (state.error is PaymentAmountMismatchFailure ||
+        state.error is PaymentPromotionNotApplicableFailure) {
+      // El precio cambió en el servidor: se recarga el servicio para mostrar el monto vigente y,
+      // si la promoción ya no aplica, se descarta el preview para forzar validarla de nuevo.
+      ref.invalidate(serviceDetailProvider(widget.service.referenceId));
+      if (state.error is PaymentPromotionNotApplicableFailure) {
+        setState(() => _promoPreview = null);
+      }
+    }
     if (state.error is PaymentMethodExpiredFailure) {
       // Venció entre que se pintó el selector y se confirmó el pago (el backend es la fuente de
       // verdad) — se limpia la selección para forzar elegir otro método; el próximo build ya lo
