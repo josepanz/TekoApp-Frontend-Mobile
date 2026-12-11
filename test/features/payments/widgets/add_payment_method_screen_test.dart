@@ -1,3 +1,9 @@
+// Suite: AddPaymentMethodScreen — details dentro de la lista cerrada del backend (DEF-BE-057).
+// Casos: CP-MOB-PAY-017..018 (ver test/qa/casos/CP-PAY.md)
+// Tipo: widget   Prioridad: P1
+// Precondiciones: Dio mockeado, locale es.
+// Trazabilidad: DEF-BE-057 (sin PAN completo ni CVV; solo cardLast4/accountLast4).
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -178,4 +184,82 @@ void main() {
       );
     },
   );
+
+  // CP-MOB-PAY-017: los últimos 4 viajan como cardLast4, jamás como clave libre `detail`.
+  testWidgets('manda los últimos 4 dígitos como cardLast4', (tester) async {
+    // Arrange
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments/methods',
+        data: any(named: 'data'),
+      ),
+    ).thenThrow(
+      DioException(requestOptions: RequestOptions(path: '/payments/methods')),
+    );
+    await _pumpScreen(tester, dio);
+
+    // Act
+    await tester.enterText(
+      find.byKey(const Key('payment_method_name_field')),
+      'Visa',
+    );
+    await tester.tap(find.byKey(const Key('payment_method_type_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tarjeta de crédito').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('payment_method_provider_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stripe').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('payment_method_detail_field')),
+      '4242',
+    );
+    await tester.ensureVisible(
+      find.byKey(const Key('payment_method_form_submit_button')),
+    );
+    await tester.tap(
+      find.byKey(const Key('payment_method_form_submit_button')),
+    );
+    await tester.pumpAndSettle();
+
+    // Assert
+    final sent = verify(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments/methods',
+        data: captureAny(named: 'data'),
+      ),
+    ).captured.single as Map<String, dynamic>;
+    expect(sent['details'], {'cardLast4': '4242'});
+  });
+
+  // CP-MOB-PAY-018: un número largo (posible PAN) se rechaza en el formulario, sin llamar al backend.
+  testWidgets('rechaza en el form un valor que no son 4 dígitos', (
+    tester,
+  ) async {
+    // Arrange
+    await _pumpScreen(tester, dio);
+
+    // Act
+    await tester.enterText(
+      find.byKey(const Key('payment_method_detail_field')),
+      '4242424242424242',
+    );
+    await tester.ensureVisible(
+      find.byKey(const Key('payment_method_form_submit_button')),
+    );
+    await tester.tap(
+      find.byKey(const Key('payment_method_form_submit_button')),
+    );
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.text('Ingresá exactamente 4 dígitos'), findsOneWidget);
+    verifyNever(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments/methods',
+        data: any(named: 'data'),
+      ),
+    );
+  });
 }

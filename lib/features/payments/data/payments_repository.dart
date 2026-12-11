@@ -28,6 +28,22 @@ class PaymentsRepository {
     }
   }
 
+  /// DEF-BE-057: lista cerrada de claves que acepta `PaymentMethodDetailsDto` del backend
+  /// (`forbidNonWhitelisted`); cualquier otra (PAN completo, CVV, etc.) responde 400.
+  static const allowedMethodDetailKeys = {
+    'cardLast4',
+    'cardBrand',
+    'cardExpMonth',
+    'cardExpYear',
+    'cardholderName',
+    'bankName',
+    'accountType',
+    'accountLast4',
+    'walletType',
+    'walletEmail',
+    'cryptoNetwork',
+  };
+
   Future<PaymentMethod> createPaymentMethod({
     required String name,
     required PaymentMethodType type,
@@ -44,7 +60,12 @@ class PaymentsRepository {
           'type': type.toJson(),
           'provider': provider.toJson(),
           if (isDefault != null) 'isDefault': isDefault,
-          if (details != null) 'details': details,
+          if (details != null)
+            'details': {
+              for (final entry in details.entries)
+                if (allowedMethodDetailKeys.contains(entry.key))
+                  entry.key: entry.value,
+            },
           if (externalId != null) 'externalId': externalId,
         },
       );
@@ -80,12 +101,12 @@ class PaymentsRepository {
   Future<Payment> createPayment({
     required String professionalReferenceId,
     required String serviceId,
-    required double amount,
     required String currencyCode,
     required PaymentMethodType paymentMethod,
     required PaymentProviderType paymentProvider,
     String? paymentMethodId,
     String? description,
+    String? promotionCode,
   }) async {
     try {
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
@@ -93,12 +114,14 @@ class PaymentsRepository {
         data: {
           'professionalId': professionalReferenceId,
           'serviceId': serviceId,
-          'amount': amount,
+          // DEF-BE-058: sin `amount` — el servidor calcula el monto (deprecado en el contrato).
           'currencyCode': currencyCode,
           'paymentMethod': paymentMethod.toJson(),
           'paymentProvider': paymentProvider.toJson(),
           if (paymentMethodId != null) 'paymentMethodId': paymentMethodId,
           if (description != null) 'description': description,
+          if (promotionCode != null && promotionCode.isNotEmpty)
+            'promotionCode': promotionCode,
         },
       );
       return Payment.fromJson(response.data!);
@@ -202,6 +225,19 @@ class PaymentsRepository {
       return PaymentMethodExpiredFailure(backendMessage);
     }
     if (statusCode == 409) {
+      switch (errorCode) {
+        case 'PAYMENT_AMOUNT_MISMATCH':
+          return PaymentAmountMismatchFailure(
+            expectedAmount: _extractExpectedAmount(error),
+            backendMessage: backendMessage,
+          );
+        case 'PAYMENT_PROMOTION_NOT_APPLICABLE':
+          return PaymentPromotionNotApplicableFailure(backendMessage);
+        case 'SERVICE_AMOUNT_UNKNOWN':
+          return PaymentServiceAmountUnknownFailure(backendMessage);
+        case 'PAYMENT_AMOUNT_NOT_PAYABLE':
+          return PaymentAmountNotPayableFailure(backendMessage);
+      }
       return PaymentConflictFailure(backendMessage);
     }
     if (statusCode != null && statusCode >= 400 && statusCode < 500) {
@@ -224,6 +260,16 @@ class PaymentsRepository {
   String? _extractErrorCode(DioException error) {
     final errorField = _errorField(error);
     return errorField == null ? null : errorField['errorCode'] as String?;
+  }
+
+  /// `error.details.expectedAmount` (num) de los 409 de monto.
+  double? _extractExpectedAmount(DioException error) {
+    final details = _errorField(error)?['details'];
+    if (details is Map<String, dynamic>) {
+      final value = details['expectedAmount'];
+      if (value is num) return value.toDouble();
+    }
+    return null;
   }
 
   Map<String, dynamic>? _errorField(DioException error) {

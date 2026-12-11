@@ -1,3 +1,9 @@
+// Suite: PayServiceScreen — pago sin amount, promotionCode y mensajes i18n de los 409 (W3).
+// Casos: CP-MOB-PAY-010..016 (ver test/qa/casos/CP-PAY.md)
+// Tipo: widget   Prioridad: P0
+// Precondiciones: Dio mockeado, locale es, GoRouter mínimo.
+// Trazabilidad: DEF-BE-058, DEF-BE-055.
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -277,7 +283,8 @@ void main() {
         ),
       ).captured.single as Map<String, dynamic>;
       expect(sentData['professionalId'], 'prof-uuid-1');
-      expect(sentData['amount'], 100000.0);
+      expect(sentData.containsKey('amount'), false);
+      expect(sentData.containsKey('promotionCode'), false);
       expect(find.byType(PayServiceScreen), findsNothing);
       expect(find.byType(PaymentHistoryScreen), findsOneWidget);
     },
@@ -448,4 +455,218 @@ void main() {
       expect(find.byType(PayServiceScreen), findsOneWidget);
     },
   );
+
+  // --- Contrato W3: promotionCode, 409 mapeados a i18n y reintento ---
+
+  void stubBase() {
+    when(
+      () => dio.get<Map<String, dynamic>>('/services/svc-uuid-1'),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/services/svc-uuid-1'),
+        data: _serviceJson(),
+      ),
+    );
+    when(() => dio.get<List<dynamic>>('/payments/methods')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/payments/methods'),
+        data: [_methodJson()],
+      ),
+    );
+  }
+
+  void stubValidateAndApply() {
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/promotions/validate',
+        data: any(named: 'data'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/promotions/validate'),
+        data: {'isValid': true, 'discountAmount': 20000},
+      ),
+    );
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/promotions/apply',
+        data: any(named: 'data'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/promotions/apply'),
+        data: {
+          'success': true,
+          'discountAmount': 20000,
+          'finalAmount': 80000,
+        },
+      ),
+    );
+  }
+
+  DioException conflict(String errorCode, {Map<String, dynamic>? details}) =>
+      DioException(
+        requestOptions: RequestOptions(path: '/payments'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/payments'),
+          statusCode: 409,
+          data: {
+            'success': false,
+            'error': {
+              'code': 409,
+              'message': 'texto del backend',
+              'errorCode': errorCode,
+              if (details != null) 'details': details,
+            },
+          },
+        ),
+      );
+
+  Future<void> selectMethodAndConfirm(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('pay_service_method_field')));
+    await tester.pumpAndSettle();
+    await tester
+        .tap(find.text('Visa terminada en 4242 · Tarjeta de crédito').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pay_service_confirm_button')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> validatePromo(WidgetTester tester) async {
+    await tester.enterText(
+      find.byKey(const Key('pay_service_promo_code_field')),
+      'PROMO2025',
+    );
+    await tester
+        .tap(find.byKey(const Key('pay_service_validate_promo_button')));
+    await tester.pumpAndSettle();
+  }
+
+  // CP-MOB-PAY-010: con cupón aplicado manda promotionCode y nunca amount.
+  testWidgets('con cupón manda promotionCode y no manda amount', (
+    tester,
+  ) async {
+    // Arrange
+    stubBase();
+    stubValidateAndApply();
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments',
+        data: any(named: 'data'),
+      ),
+    ).thenThrow(conflict('SERVICE_AMOUNT_UNKNOWN'));
+
+    // Act
+    await _pumpScreen(tester, dio);
+    await validatePromo(tester);
+    await selectMethodAndConfirm(tester);
+
+    // Assert
+    final sent = verify(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments',
+        data: captureAny(named: 'data'),
+      ),
+    ).captured.single as Map<String, dynamic>;
+    expect(sent['promotionCode'], 'PROMO2025');
+    expect(sent.containsKey('amount'), false);
+  });
+
+  // CP-MOB-PAY-011: MISMATCH muestra el monto esperado (es).
+  testWidgets('409 PAYMENT_AMOUNT_MISMATCH muestra el monto esperado', (
+    tester,
+  ) async {
+    // Arrange
+    stubBase();
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments',
+        data: any(named: 'data'),
+      ),
+    ).thenThrow(
+      conflict(
+        'PAYMENT_AMOUNT_MISMATCH',
+        details: {'expectedAmount': 85000, 'receivedAmount': 100000},
+      ),
+    );
+
+    // Act
+    await _pumpScreen(tester, dio);
+    await selectMethodAndConfirm(tester);
+
+    // Assert
+    expect(
+      find.text(
+        'El monto del servicio cambió. Ahora corresponde pagar Gs. 85000. '
+        'Revisalo y confirmá de nuevo.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // CP-MOB-PAY-012..014: el resto de los 409 con su mensaje i18n propio (no el del backend).
+  for (final entry in {
+    'PAYMENT_PROMOTION_NOT_APPLICABLE':
+        'La promoción no está aplicada a este servicio o el precio cambió '
+            'desde que se aplicó. Validala de nuevo.',
+    'SERVICE_AMOUNT_UNKNOWN':
+        'Este servicio todavía no tiene un monto acordado para cobrar.',
+    'PAYMENT_AMOUNT_NOT_PAYABLE':
+        'El monto a pagar resulta cero o negativo; no se puede cobrar.',
+  }.entries) {
+    testWidgets('409 ${entry.key} muestra mensaje i18n', (tester) async {
+      // Arrange
+      stubBase();
+      when(
+        () => dio.post<Map<String, dynamic>>(
+          '/payments',
+          data: any(named: 'data'),
+        ),
+      ).thenThrow(conflict(entry.key));
+
+      // Act
+      await _pumpScreen(tester, dio);
+      await selectMethodAndConfirm(tester);
+
+      // Assert
+      expect(find.text(entry.value), findsOneWidget);
+      expect(find.text('texto del backend'), findsNothing);
+    });
+  }
+
+  // CP-MOB-PAY-015: tras un error se puede reintentar sin re-aplicar la promoción.
+  testWidgets('reintenta tras un error sin volver a aplicar la promoción', (
+    tester,
+  ) async {
+    // Arrange
+    stubBase();
+    stubValidateAndApply();
+    var calls = 0;
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/payments',
+        data: any(named: 'data'),
+      ),
+    ).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw conflict('PAYMENT_AMOUNT_NOT_PAYABLE');
+      throw conflict('SERVICE_AMOUNT_UNKNOWN');
+    });
+
+    // Act
+    await _pumpScreen(tester, dio);
+    await validatePromo(tester);
+    await selectMethodAndConfirm(tester);
+    await tester.tap(find.byKey(const Key('pay_service_confirm_button')));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(calls, 2);
+    verify(
+      () => dio.post<Map<String, dynamic>>(
+        '/promotions/apply',
+        data: any(named: 'data'),
+      ),
+    ).called(1);
+  });
 }

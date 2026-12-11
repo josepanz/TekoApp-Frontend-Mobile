@@ -16,9 +16,14 @@ class PromotionRejected implements Exception {
 }
 
 /// Pagar un servicio completado — si hay código de promoción, lo aplica primero (efecto real,
-/// solo acá, nunca como preview) para obtener el `finalAmount` con descuento, y ese es el monto
-/// que se manda a `POST /payments`. Ver `openspec/changes/0004-payments-and-ratings.md`.
+/// solo acá, nunca como preview) y manda `promotionCode` a `POST /payments`. El monto NO se manda:
+/// lo calcula el servidor (DEF-BE-058). Ver `openspec/changes/0004-payments-and-ratings.md`.
 class PayServiceController extends AsyncNotifier<void> {
+  /// `serviceId|code` ya aplicados con éxito: en un reintento (pago fallido, 409 transitorio) no se
+  /// vuelve a llamar a `POST /promotions/apply` — el uso ya quedó registrado y reaplicar podría
+  /// rechazarse por límite de uso por usuario.
+  final _appliedPromotions = <String>{};
+
   @override
   FutureOr<void> build() {}
 
@@ -31,8 +36,9 @@ class PayServiceController extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      var amount = serviceAmount;
-      if (promotionCode != null && promotionCode.isNotEmpty) {
+      final hasPromo = promotionCode != null && promotionCode.isNotEmpty;
+      final appliedKey = '$serviceId|$promotionCode';
+      if (hasPromo && !_appliedPromotions.contains(appliedKey)) {
         final applied = await ref.read(promotionsRepositoryProvider).apply(
               code: promotionCode,
               serviceAmount: serviceAmount,
@@ -41,7 +47,7 @@ class PayServiceController extends AsyncNotifier<void> {
         if (!applied.success) {
           throw PromotionRejected(applied.message);
         }
-        amount = applied.finalAmount;
+        _appliedPromotions.add(appliedKey);
       }
 
       // Paraguay-only por ahora — ningún dominio de la app maneja multi-moneda todavía (mismo
@@ -49,11 +55,11 @@ class PayServiceController extends AsyncNotifier<void> {
       await ref.read(paymentsRepositoryProvider).createPayment(
             professionalReferenceId: professionalReferenceId,
             serviceId: serviceId,
-            amount: amount,
             currencyCode: 'PYG',
             paymentMethod: method.type,
             paymentProvider: method.provider,
             paymentMethodId: method.referenceId,
+            promotionCode: hasPromo ? promotionCode : null,
           );
     });
   }

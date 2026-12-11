@@ -224,7 +224,21 @@
   "paymentMethodTypeRequired": "Choose a type",
   "paymentMethodProviderLabel": "Provider",
   "paymentMethodProviderRequired": "Choose a provider",
-  "paymentMethodDetailLabel": "Detail (optional, e.g. last 4 digits)",
+  "paymentMethodDetailLabel": "Last 4 digits (optional)",
+  "payServiceAmountMismatchError": "The service amount changed. The amount to pay is now Gs. {amount}. Review it and confirm again.",
+  "@payServiceAmountMismatchError": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "payServiceAmountMismatchUnknownError": "The service amount changed. Review it and confirm again.",
+  "payServicePromotionNotApplicableError": "The promotion is not applied to this service or the price changed since it was applied. Validate it again.",
+  "payServiceAmountUnknownError": "This service has no agreed amount to charge yet.",
+  "payServiceAmountNotPayableError": "The amount to pay is zero or negative; it cannot be charged.",
+  "paymentRetryButton": "Retry payment",
+  "paymentMethodDetailLast4Invalid": "Enter exactly 4 digits",
   "paymentMethodFormSubmit": "Save",
   "paymentMethodExpiresAt": "Expires {date}",
   "@paymentMethodExpiresAt": {

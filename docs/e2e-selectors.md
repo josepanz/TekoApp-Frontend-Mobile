@@ -37,6 +37,7 @@ Los ids de quick access de Home se derivan de la Key (`home_X_button` -> `home.h
 | `payments.pay.method_field` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.promo_code_field` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.validate_promo_button` | `lib/features/payments/widgets/pay_service_screen.dart` |
+| `payments.detail.retry_button` | `lib/features/payments/widgets/payment_detail_screen.dart` |
 | `professional.home.back_to_client_button` | `lib/features/professional_profile/widgets/professional_home_screen.dart` |
 | `professional.home.my_contracts_button` | `lib/features/professional_profile/widgets/professional_home_screen.dart` |
 | `professional.home.my_documents_button` | `lib/features/professional_profile/widgets/professional_home_screen.dart` |

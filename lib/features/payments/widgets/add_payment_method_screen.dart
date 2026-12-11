@@ -36,12 +36,23 @@ class _AddPaymentMethodScreenState
 
   void _submit() {
     if (_formKey.currentState?.validate() != true) return;
-    final detail = _detailController.text.trim();
+    final last4 = _detailController.text.trim();
+    // DEF-BE-057: el backend solo admite una lista cerrada de claves no sensibles; nunca un PAN
+    // completo ni CVV. Los últimos 4 van como `cardLast4` (tarjetas) o `accountLast4` (cuenta).
+    final detailKey = switch (_selectedType!) {
+      PaymentMethodType.creditCard ||
+      PaymentMethodType.debitCard ||
+      PaymentMethodType.prepaidCard =>
+        'cardLast4',
+      PaymentMethodType.transfer => 'accountLast4',
+      _ => null,
+    };
     ref.read(paymentMethodControllerProvider.notifier).create(
           name: _nameController.text.trim(),
           type: _selectedType!,
           provider: _selectedProvider!,
-          details: detail.isEmpty ? null : {'detail': detail},
+          details:
+              (last4.isEmpty || detailKey == null) ? null : {detailKey: last4},
         );
   }
 
@@ -116,6 +127,14 @@ class _AddPaymentMethodScreenState
                 key: const Key('payment_method_detail_field'),
                 label: l10n.paymentMethodDetailLabel,
                 controller: _detailController,
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final text = (value ?? '').trim();
+                  if (text.isEmpty) return null;
+                  return RegExp(r'^\d{4}$').hasMatch(text)
+                      ? null
+                      : l10n.paymentMethodDetailLast4Invalid;
+                },
               ),
               if (submitState.hasError) ...[
                 const SizedBox(height: 12),

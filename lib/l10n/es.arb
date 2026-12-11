@@ -288,7 +288,21 @@
   "paymentMethodTypeRequired": "Elegí un tipo",
   "paymentMethodProviderLabel": "Proveedor",
   "paymentMethodProviderRequired": "Elegí un proveedor",
-  "paymentMethodDetailLabel": "Detalle (opcional, ej. últimos 4 dígitos)",
+  "paymentMethodDetailLabel": "Últimos 4 dígitos (opcional)",
+  "payServiceAmountMismatchError": "El monto del servicio cambió. Ahora corresponde pagar Gs. {amount}. Revisalo y confirmá de nuevo.",
+  "@payServiceAmountMismatchError": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "payServiceAmountMismatchUnknownError": "El monto del servicio cambió. Revisalo y confirmá de nuevo.",
+  "payServicePromotionNotApplicableError": "La promoción no está aplicada a este servicio o el precio cambió desde que se aplicó. Validala de nuevo.",
+  "payServiceAmountUnknownError": "Este servicio todavía no tiene un monto acordado para cobrar.",
+  "payServiceAmountNotPayableError": "El monto a pagar resulta cero o negativo; no se puede cobrar.",
+  "paymentRetryButton": "Reintentar pago",
+  "paymentMethodDetailLast4Invalid": "Ingresá exactamente 4 dígitos",
   "paymentMethodFormSubmit": "Guardar",
   "paymentMethodExpiresAt": "Vence {date}",
   "@paymentMethodExpiresAt": {

@@ -12,6 +12,7 @@ Documentación de pruebas según `QA-DOC-STANDARD.md` (base ISO/IEC/IEEE 29119-3
 | `casos/CP-LOC.md` | Ubicación exacta del profesional asignado y aviso de aproximada |
 | `casos/CP-AUTH.md` | Auth y sesión: e2e de widgets + flujos Maestro (CP-MOB-AUTH-001..008) |
 | `casos/CP-CAT.md` | Catálogos (categorías y tipos de servicio) con Maestro + parser JUnit |
+| `casos/CP-PAY.md` | Pagos W3: monto del servidor, promotionCode, 409 i18n, reintento, details (CP-MOB-PAY-001..021) |
 | `../../.maestro/` | Flujos Maestro (`config.yaml`, `subflows/login.yaml`, `subflows/logout.yaml`, M1 y M2) |
 | `../../tool/e2e_maestro.ps1` | Orquesta backend check, build, install, Maestro e informe |
 | `informes/` | Un informe por ejecución real, `AAAA-MM-DD_<tipo>_<rama-corta>.md` |
