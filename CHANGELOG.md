@@ -1,3 +1,9 @@
+## [1.3.0-develop.2](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.1...v1.3.0-develop.2) (2026-12-11)
+
+### Documentation
+
+* hoja de ruta con checklist, seguridad y calidad y SIFEN ([#90](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/90)) ([3f23912](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/3f23912b6759f9a85e48ee0d40894d0915a78241))
+
 ## [1.3.0-develop.1](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.2.0...v1.3.0-develop.1) (2026-12-11)
 
 ### Documentation
