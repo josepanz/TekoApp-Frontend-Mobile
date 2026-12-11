@@ -242,3 +242,7 @@ mano.
 3. `flutter test` → todo verde.
 4. Nunca commitear directo a `develop`/`qa`/`master` — ver el guardrail de rama en
    [`.claude/rules/auth.md`](../.claude/rules/auth.md). Siempre rama + PR.
+5. PR contra `develop` con la [plantilla](pull_request_template.md). Se mergea con **squash** y
+   el título define la versión: `feat:`/`refactor:` → minor; `fix:`/`perf:`/`docs:`/`ci:` →
+   patch; `test:`/`chore:` no generan versión. Ramas, promociones y hotfixes:
+   [`gitflow.md`](../openspec/ecosystem/gitflow.md).
