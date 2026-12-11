@@ -74,3 +74,7 @@ todo el código en cada tarea):
   spec, no es exploración abierta.
 - Nunca lanzar un agente a "implementar mobile" sin acotar a una fase — es exactamente el tipo de
   tarea que dispara research/código redundante y gasta presupuesto sin necesidad.
+
+## Ecosistema
+
+[`ecosystem/`](ecosystem/README.md) reúne la visión, el estado actual, el plan maestro E2E, el estándar QA, la especificación del checkout Dinelco y el resumen ejecutivo en PDF. Es la misma carpeta en los tres repos; se edita en uno y se sincroniza con `ecosystem/tools/sync.mjs`.

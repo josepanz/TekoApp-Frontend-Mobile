@@ -25,7 +25,7 @@ nonce+RSA-OAEP, almacenamiento seguro de tokens, primera pantalla de dominio rea
 **Empezar acá**: [`openspec/README.md`](openspec/README.md) explica cómo está organizada la
 documentación y en qué orden seguirla. Este README da el contexto de producto y stack; el detalle
 de decisiones, specs por capacidad y el plan de implementación por fases vive en `openspec/`.
-Ver [`CONTRIBUTING.md`](CONTRIBUTING.md) para la guía paso a paso de cómo hacer un cambio en este
+Ver [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) para la guía paso a paso de cómo hacer un cambio en este
 repo (pensada para alguien sin experiencia previa en Flutter).
 
 ---
@@ -48,6 +48,14 @@ replicar esa misma decisión: no hay una app "de cliente" y otra "de profesional
 |---|---|---|---|
 | **Guaraní** | Teko | *"Vida / Estilo de vida"* | La misión: mejorar el día a día de quien pide y de quien ofrece el servicio |
 | **Japonés** | テコ | *"Palanca"* | La app como herramienta que multiplica oportunidades, en ambos lados del mercado |
+
+## Visión, estado y planes del ecosistema
+
+La documentación compartida por los tres repos vive en [`openspec/ecosystem/`](openspec/ecosystem/README.md) y es idéntica en todos:
+
+- [Resumen ejecutivo (PDF)](openspec/ecosystem/teko-ecosystem.pdf) y su fuente [`executive-summary.md`](openspec/ecosystem/executive-summary.md).
+- [Visión del ecosistema](openspec/ecosystem/vision.md) y [estado actual](openspec/ecosystem/current-state.md).
+- [Plan maestro de pruebas E2E](openspec/ecosystem/e2e-master-plan.md), [estándar de documentación QA](openspec/ecosystem/qa-doc-standard.md) y [especificación del checkout Dinelco](openspec/ecosystem/dinelco-checkout-spec.md).
 
 ## Ecosistema de repositorios
 
@@ -88,7 +96,7 @@ asistente de IA de por medio:
 1. [`ARCHITECTURE.md`](ARCHITECTURE.md) — dominio, contrato con el backend, stack, decisiones de
    arquitectura y bugs ya encontrados. Punto de entrada si querés entender el proyecto sin depender
    de ninguna herramienta de IA.
-2. [`CONTRIBUTING.md`](CONTRIBUTING.md) — guía paso a paso de cómo hacer un cambio en este repo
+2. [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) — guía paso a paso de cómo hacer un cambio en este repo
    (pensada para alguien sin experiencia previa en Flutter).
 
 Si además trabajás con un asistente de IA, [`openspec/`](openspec/) tiene el mismo contenido de
@@ -180,3 +188,7 @@ sin volver a abrir Xcode. Usar la IP LAN de la Mac en `API_BASE_URL`, no `localh
 José Panza — josepanza1@gmail.com
 
 ✨ *"Conectando talento con necesidad, donde sea, cuando sea."*
+
+## Licencia
+
+Software propietario. © 2026 José Panza. Todos los derechos reservados; ver [LICENSE](LICENSE). Para contribuir: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Seguridad: [`.github/SECURITY.md`](.github/SECURITY.md).

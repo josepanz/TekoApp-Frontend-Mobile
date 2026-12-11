@@ -3,7 +3,7 @@
 > Para alguien que sabe programar pero nunca tocó Flutter/Dart. Explica el **cómo** del día a
 > día: dónde escribir código para una tarea concreta, con ejemplos reales de este repo. El **por
 > qué** de las decisiones grandes (por qué Riverpod, por qué go_router, etc.) vive en
-> [`openspec/decisions.md`](openspec/decisions.md).
+> [`openspec/decisions.md`](../openspec/decisions.md).
 
 ## 0. Los conceptos que hay que tener claros antes de tocar nada
 
@@ -12,7 +12,7 @@
 Todo en Flutter es un `Widget`. Hay dos tipos:
 
 - **`StatelessWidget`**: no tiene estado propio, solo recibe datos y los pinta. Ejemplo real:
-  [`lib/features/home/widgets/home_screen.dart`](lib/features/home/widgets/home_screen.dart).
+  [`lib/features/home/widgets/home_screen.dart`](../lib/features/home/widgets/home_screen.dart).
   Equivalente mental: un componente de React sin `useState`.
 - **`StatefulWidget`**: tiene estado mutable propio (`setState`). Se usa poco en este proyecto a
   propósito — el estado que depende del servidor vive en un **provider de Riverpod**, no en un
@@ -23,7 +23,7 @@ Todo en Flutter es un `Widget`. Hay dos tipos:
 
 Un **provider** es una función top-level que expone un valor (o un `Future`/`Stream` de un valor)
 al resto de la app. Ejemplo real:
-[`lib/features/auth/providers/auth_repository_provider.dart`](lib/features/auth/providers/auth_repository_provider.dart):
+[`lib/features/auth/providers/auth_repository_provider.dart`](../lib/features/auth/providers/auth_repository_provider.dart):
 
 ```dart
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -43,7 +43,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 
 ### go_router = tu ruteo declarativo (como `react-router`/`proxy.ts`)
 
-Las rutas viven en un solo lugar: [`lib/app.dart`](lib/app.dart). Cada pantalla nueva necesita una
+Las rutas viven en un solo lugar: [`lib/app.dart`](../lib/app.dart). Cada pantalla nueva necesita una
 entrada ahí:
 
 ```dart
@@ -84,7 +84,7 @@ Ejemplo: "en la pantalla de login, el botón debería decir 'Entrar' en vez de '
 
 Ejemplo: "agregar un campo de teléfono al formulario de login" (hoy solo tiene email/password).
 
-1. Abrí el widget, ej. [`lib/features/auth/widgets/login_screen.dart`](lib/features/auth/widgets/login_screen.dart).
+1. Abrí el widget, ej. [`lib/features/auth/widgets/login_screen.dart`](../lib/features/auth/widgets/login_screen.dart).
 2. Agregá el nuevo texto a `lib/l10n/{es,en}.arb` primero (ej. `"loginPhoneLabel": "Teléfono"`).
 3. Agregá el `TextField` nuevo en el `Column` de children, siguiendo el mismo patrón que los
    campos existentes (`TextField(decoration: InputDecoration(labelText: l10n.loginPhoneLabel))`).
@@ -97,7 +97,7 @@ Ejemplo: "agregar una pantalla de 'Recuperar contraseña' dentro de `features/au
 
 1. Nuevo archivo en `lib/features/auth/widgets/forgot_password_screen.dart` — mismo patrón que
    `login_screen.dart` (widget `StatelessWidget`, lee textos de `AppLocalizations`).
-2. Agregá la ruta en [`lib/app.dart`](lib/app.dart):
+2. Agregá la ruta en [`lib/app.dart`](../lib/app.dart):
    ```dart
    GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
    ```
@@ -211,16 +211,16 @@ Nunca un string visible hardcodeado en un widget. Siempre:
 
 ## 6. Testing
 
-Ver [`.claude/rules/test.md`](.claude/rules/test.md) para el estándar completo. Resumen:
+Ver [`.claude/rules/test.md`](../.claude/rules/test.md) para el estándar completo. Resumen:
 
 - **Todo provider/widget/función de `core/` nuevo lleva su test** — sin excepción.
 - Nombres de test en español, describiendo el comportamiento (`'muestra un estado vacío cuando no
   hay servicios todavía'`), nunca el nombre del método.
 - Mocks con `mocktail` — ver
-  [`test/core/api_client/envelope_interceptor_test.dart`](test/core/api_client/envelope_interceptor_test.dart)
+  [`test/core/api_client/envelope_interceptor_test.dart`](../test/core/api_client/envelope_interceptor_test.dart)
   como plantilla exacta del patrón (`class _MockAlgo extends Mock implements Algo {}`).
 - Widget tests: `testWidgets(...)` + `WidgetTester`, envolver en `ProviderScope` si el widget lee
-  algún provider — ver [`test/app_test.dart`](test/app_test.dart).
+  algún provider — ver [`test/app_test.dart`](../test/app_test.dart).
 
 Comandos:
 
@@ -241,4 +241,4 @@ mano.
 2. `dart format --output=none --set-exit-if-changed .` → sin cambios pendientes.
 3. `flutter test` → todo verde.
 4. Nunca commitear directo a `develop`/`qa`/`master` — ver el guardrail de rama en
-   [`.claude/rules/auth.md`](.claude/rules/auth.md). Siempre rama + PR.
+   [`.claude/rules/auth.md`](../.claude/rules/auth.md). Siempre rama + PR.

@@ -1,6 +1,6 @@
 # CP-A11Y — Accesibilidad y selectores E2E (login, home, pagos)
 
-Repo: Mobile (MOB). Trazabilidad general: hallazgo U3 (TEKOAPP-E2E-MASTER-PLAN §6.2), `docs/e2e-selectors.md`.
+Repo: Mobile (MOB). Trazabilidad general: hallazgo U3 (openspec/ecosystem/e2e-master-plan.md §6.2), `docs/e2e-selectors.md`.
 Precondición común: `tester.ensureSemantics()` activo; Dio y providers mockeados; locale `es`.
 
 ## CP-MOB-A11Y-001 — Cumple guidelines de tap target y labels en login

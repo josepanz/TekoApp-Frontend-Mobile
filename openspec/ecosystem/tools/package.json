@@ -1,0 +1,7 @@
+{
+  "name": "teko-ecosystem-tools",
+  "private": true,
+  "type": "module",
+  "scripts": { "sync": "node sync.mjs", "pdf": "node sync.mjs --pdf-only" },
+  "dependencies": { "marked": "15.0.12", "playwright-core": "1.61.1" }
+}
