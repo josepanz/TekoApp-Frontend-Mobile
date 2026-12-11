@@ -2,7 +2,7 @@
 
 ## 1. Alcance
 
-App móvil Flutter (cliente y profesional). Trazabilidad con `TEKOAPP-E2E-MASTER-PLAN.md` §3 (módulos M0..M11) y
+App móvil Flutter (cliente y profesional). Trazabilidad con `openspec/ecosystem/e2e-master-plan.md` §3 (módulos M0..M11) y
 §6 (auditoría UI/UX, hallazgos U1 a U3). En alcance de esta etapa: componentes del design system (skeleton,
 empty state, toast), accesibilidad y ids E2E, ubicación exacta del profesional asignado, y el flujo de auth.
 Fuera de alcance: backend, web, entrega real de push (FCM), pagos con Stripe real.

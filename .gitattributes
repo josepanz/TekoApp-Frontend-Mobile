@@ -1,0 +1,2 @@
+# Carpeta compartida entre los 3 repos: se versiona byte a byte para que MANIFEST.sha256 verifique.
+openspec/ecosystem/** -text

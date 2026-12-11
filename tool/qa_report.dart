@@ -1,4 +1,4 @@
-// Generador del informe de ejecución QA (estándar §3 de QA-DOC-STANDARD.md).
+// Generador del informe de ejecución QA (estándar §3 de openspec/ecosystem/qa-doc-standard.md).
 //
 // Uso:
 //   flutter test --machine --coverage > build/qa/unit.jsonl

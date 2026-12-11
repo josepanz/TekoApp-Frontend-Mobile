@@ -1,6 +1,6 @@
 # CP-UI — Componentes de design system: skeleton, empty state y toast
 
-Repo: Mobile (MOB). Trazabilidad general: hallazgos U1 y U2 (TEKOAPP-E2E-MASTER-PLAN §6.2).
+Repo: Mobile (MOB). Trazabilidad general: hallazgos U1 y U2 (openspec/ecosystem/e2e-master-plan.md §6.2).
 
 ## CP-MOB-UI-001 — TekoSkeleton list renderiza itemCount cards
 

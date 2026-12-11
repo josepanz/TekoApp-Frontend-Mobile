@@ -51,7 +51,7 @@ Repo: Mobile (MOB). Trazabilidad: plan maestro M2 (Catálogos). Nota: el Home no
 | Título | Parsea el JUnit de Maestro para el informe tipo flujo |
 | Tipo / Nivel | unitaria |
 | Prioridad | P2 |
-| Trazabilidad | Infra QA; QA-DOC-STANDARD §3 (Maestro: `--format junit`) |
+| Trazabilidad | Infra QA; openspec/ecosystem/qa-doc-standard.md §3 (Maestro: `--format junit`) |
 | Precondiciones | XML de ejemplo en memoria |
 | Pasos | 1. Parsear el XML. 2. Verificar conteos, mensaje de fallo y duración. |
 | Datos de prueba | XML con 4 testcases (2 OK, 1 error, 1 omitido) |

@@ -2,7 +2,7 @@
 // Casos: CP-MOB-CAT-004 (ver test/qa/casos/CP-CAT.md)
 // Tipo: unitaria   Prioridad: P2
 // Precondiciones: ninguna (XML de ejemplo en memoria, con la forma de `maestro test --format junit`)
-// Trazabilidad: plan maestro E2E W1, QA-DOC-STANDARD §3 (Maestro: --format junit)
+// Trazabilidad: plan maestro E2E W1, openspec/ecosystem/qa-doc-standard.md §3 (Maestro: --format junit)
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/qa_junit.dart';
