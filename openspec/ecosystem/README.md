@@ -13,6 +13,7 @@ y `TekoApp-Frontend-Mobile`).
 | [`e2e-master-plan.md`](e2e-master-plan.md) | Plan maestro de pruebas e2e reales (módulos M0–M11, oleadas W0–W7) |
 | [`qa-doc-standard.md`](qa-doc-standard.md) | Cómo se documenta cada corrida de pruebas en `test/qa/` |
 | [`dinelco-checkout-spec.md`](dinelco-checkout-spec.md) | Integración con Dinelco Checkout embebido |
+| [`gitflow.md`](gitflow.md) | Ramas, versiones, promociones develop → qa → master y hotfixes |
 | [`img/`](img/) | Diagrama de capas e infografías conceptuales (sus cifras son ilustrativas; ver la nota en `vision.md`) |
 
 ## Relación con el resto del repo
