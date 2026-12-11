@@ -1,3 +1,9 @@
+## [1.0.0-develop.12](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.0.0-develop.11...v1.0.0-develop.12) (2026-12-11)
+
+### Bug Fixes
+
+* **payments:** W3 contrato de pago sin amount, promotionCode, 409 traducidos y reintento ([#86](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/86)) ([c6bbfb3](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/c6bbfb36e774dca796ccf27af870bd9c4df43497))
+
 ## [1.0.0-develop.11](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.0.0-develop.10...v1.0.0-develop.11) (2026-10-13)
 
 ### Bug Fixes
