@@ -143,11 +143,14 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | Infra | Separar los entornos qa y prod; publicar en las tiendas | Fase 1 del roadmap |
 
 ## 9. Próximos pasos
-1. Arrancar W4 (W3 mergeada el 2026-12-11).
-2. W4 → W5 → W6 → W7, según [`e2e-master-plan.md`](e2e-master-plan.md).
+El detalle con checklist está en [`roadmap.md`](roadmap.md).
+
+1. Arrancar W4 (W3 mergeada el 2026-12-11) y, en paralelo, la Fase S de seguridad y calidad (S0 y S1).
+2. W4 → W5 → W6 → W7 según [`e2e-master-plan.md`](e2e-master-plan.md), cada una con su par de la Fase S.
 3. Emulador liviano y corrida de Maestro en mobile.
-4. Conexión real con Dinelco cuando estén las credenciales.
-5. Después, la Fase 2 de [`vision.md`](vision.md): estructura legal y primera división Enterprise.
+4. Promoción a `master` sin hallazgos críticos ni altos; después, conexión real con Dinelco.
+5. Facturación electrónica SIFEN (referencias y pasos en `roadmap.md`).
+6. Después, la Fase 2 de [`vision.md`](vision.md): estructura legal y primera división Enterprise.
 
 ## 10. Mapa de documentos
 
@@ -158,6 +161,8 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | [`e2e-master-plan.md`](e2e-master-plan.md) | Plan maestro de pruebas e2e reales: módulos M0–M11, oleadas W0–W7, auditorías y plantilla de prompt | `qa-doc-standard.md`; `test/qa/` de cada repo |
 | [`qa-doc-standard.md`](qa-doc-standard.md) | Estándar de documentación QA (ISO/IEC/IEEE 29119-3 simplificado) | `test/qa/` de cada repo |
 | [`dinelco-checkout-spec.md`](dinelco-checkout-spec.md) | Especificación de la integración con Dinelco Checkout embebido | `TekoApp-Backend/openspec/changes/0014` |
+| [`gitflow.md`](gitflow.md) | Ramas, versiones, promociones y hotfixes | `.github/CONTRIBUTING.md` de cada repo |
+| [`roadmap.md`](roadmap.md) | Pendientes con checklist: oleadas E2E, Fase S de seguridad y calidad, SIFEN y decisiones | Este documento; `e2e-master-plan.md` |
 | [`teko-ecosystem.pdf`](teko-ecosystem.pdf) | Resumen ejecutivo para compartir: idea, modelo, estado y plan | Se genera desde `executive-summary.md` |
 | `img/` | Diagrama de capas e infografías conceptuales | `vision.md` |
 
