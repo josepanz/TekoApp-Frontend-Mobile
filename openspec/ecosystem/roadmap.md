@@ -220,14 +220,62 @@ Haiku documenta; Opus valida cada hallazgo contra el código.
 
 ## Plan de pruebas E2E
 
-- [ ] **W4**: chat, notificaciones push y tracking en vivo (WS con JWT, anonimato, GPS), más los
-  tests de autenticación de WebSockets de S2-A01.
+- [ ] **W4**: M7 (ratings, propinas y disputas), M8 (tracking en vivo y bitácora) y M9
+  (cumplimiento: consentimientos, disclosure de IA y eliminación de cuenta), más los tests de
+  autenticación de WebSockets de S2-A01.
 - [ ] **W5**: módulos restantes, accesibilidad, capturas y `AuditInterceptor` (S2-A09).
 - [ ] **W6**: auditoría de performance y UI/UX, que alimenta S3.
 - [ ] **W7**: e2e nightly en GitHub Actions (interruptor ya creado); se le puede sumar el ZAP
   semanal de S5.
 - [ ] Flujos Maestro de Mobile en un emulador.
 - [ ] Cobertura del backend: funciones ≥ 80 % (hoy 75 %) y ramas ≥ 70 % (hoy 67 %).
+
+## Cómo retomar cada oleada sin perder contexto
+
+Todo lo necesario para arrancar una oleada en frío, sin depender de una conversación anterior.
+
+**Fuentes de verdad**
+
+| Qué | Dónde |
+|---|---|
+| Alcance de cada oleada y módulo (M0–M11, W0–W7) | [`e2e-master-plan.md`](e2e-master-plan.md) §3 y §4 |
+| Plantilla de prompt para el agente ejecutor (actualizada 2026-12-11) | [`e2e-master-plan.md`](e2e-master-plan.md) §8 |
+| Estado real, defectos ya corregidos y decisiones | [`current-state.md`](current-state.md) |
+| Cómo documentar cada corrida | [`qa-doc-standard.md`](qa-doc-standard.md) y `test/qa/` de cada repo |
+| Ramas, PRs y versiones | [`gitflow.md`](gitflow.md) |
+| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.claude/rules/` |
+
+**Checklist de arranque (cada oleada)**
+
+1. Orden explícita de José para esa oleada.
+2. Los tres repos en `develop` actualizado y limpios. Rama de la oleada con el mismo nombre en los
+   tres, por ejemplo `test/e2e-w4-ratings-tracking-cumplimiento`.
+3. Docker Desktop encendido y stack e2e del backend: `pnpm e2e:up`, `pnpm e2e:seed` y, para el e2e
+   de Web, `pnpm e2e:serve` (backend en `:3100`, Web en `:3001`).
+   - Si `e2e:up` falla por el puerto 58025, es la reserva de Hyper-V de Windows: publicar la UI de
+     MailHog en otro puerto (en W3 se usó 58300) hasta que se corrija el compose.
+4. Nunca contra Supabase ni contra Dinelco real: la pasarela es la fake.
+5. Un agente por repo con la plantilla de §8 del plan, que incluye el estándar QA y la prohibición
+   de trailers `Co-Authored-By`.
+6. Cierre:
+   - 3 corridas consecutivas en verde e informes en `test/qa/informes/`;
+   - Opus valida contra el código, no contra el reporte del agente;
+   - PRs enlazados, backend primero, squash con título `feat:` o `fix:`;
+   - merge con el ok de José.
+7. Al cerrar, actualizar `current-state.md` (oleadas, números, defectos) y marcar este roadmap.
+
+**Notas para W4**
+
+- M8: el módulo `tracking` (REST sin guards) ya se eliminó; `locations` cubre su función, con
+  ubicación aproximada global y la exacta solo para quien tiene el servicio asignado. Probar el
+  acceso anónimo y con otro usuario a `locations` y al WebSocket.
+- M8 en Mobile requiere emulador y mock de GPS (`adb emu geo fix`); sin dispositivo, los flujos
+  Maestro quedan escritos pero sin correr, como en W1–W3.
+- M9: `USER_CONTENT_LIABILITY` no se exige hoy. Es un hallazgo ya conocido y su corrección espera
+  la decisión del equipo legal; registrarlo, no "arreglarlo" por cuenta propia.
+- Pendiente de Mobile que conviene cerrar en W4: aplicar el cupón con el mismo precio que calcula
+  el servidor (oferta aceptada o precio fijo), no con `finalAmount ?? totalAmount`.
+- Sumar desde la Fase S: IDOR negativo en ratings, propinas y disputas, y auth del WebSocket.
 
 ## Promoción y repos
 
