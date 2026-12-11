@@ -1,6 +1,7 @@
 {
   "name": "tekoapp-mobile-release-tooling",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "No es un paquete npm real - solo aloja semantic-release para versionar pubspec.yaml y publicar releases de GitHub con los instaladores (APK/AAB/IPA), mismo mecanismo que TekoApp-Backend/TekoApp-Web.",
   "devDependencies": {
     "semantic-release": "^24.2.3",
