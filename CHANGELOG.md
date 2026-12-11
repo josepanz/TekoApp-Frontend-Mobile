@@ -1,3 +1,9 @@
+## [1.0.0-develop.13](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.0.0-develop.12...v1.0.0-develop.13) (2026-12-11)
+
+### Documentation
+
+* ecosistema en openspec/ecosystem, licencia propietaria y archivos de comunidad ([#87](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/87)) ([ec20050](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/ec200508f8081beb269cc2f37f48599caf9b3d8a))
+
 ## [1.0.0-develop.12](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.0.0-develop.11...v1.0.0-develop.12) (2026-12-11)
 
 ### Bug Fixes
