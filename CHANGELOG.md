@@ -1,3 +1,9 @@
+## [1.0.0-develop.14](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.0.0-develop.13...v1.0.0-develop.14) (2026-12-11)
+
+### Documentation
+
+* guía de contribución, código de conducta y gitflow ([#88](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/88)) ([87f3b55](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/87f3b550e6fef40a56166ce5f6c1516633789b35))
+
 ## [1.0.0-develop.13](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.0.0-develop.12...v1.0.0-develop.13) (2026-12-11)
 
 ### Documentation
