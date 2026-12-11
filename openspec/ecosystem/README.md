@@ -14,6 +14,7 @@ y `TekoApp-Frontend-Mobile`).
 | [`qa-doc-standard.md`](qa-doc-standard.md) | Cómo se documenta cada corrida de pruebas en `test/qa/` |
 | [`dinelco-checkout-spec.md`](dinelco-checkout-spec.md) | Integración con Dinelco Checkout embebido |
 | [`gitflow.md`](gitflow.md) | Ramas, versiones, promociones develop → qa → master y hotfixes |
+| [`roadmap.md`](roadmap.md) | Pendientes con checklist: oleadas E2E, blindaje de seguridad y calidad (OWASP, Sonar), SIFEN y decisiones |
 | [`img/`](img/) | Diagrama de capas e infografías conceptuales (sus cifras son ilustrativas; ver la nota en `vision.md`) |
 
 ## Relación con el resto del repo

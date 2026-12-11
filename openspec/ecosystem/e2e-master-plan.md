@@ -192,15 +192,22 @@ Puntaje por pantalla de 1 a 5 en cada ítem → heatmap de pantallas peor puntua
 
 ## 8. Plantilla de prompt para agentes ejecutores
 
+> Actualizada el 2026-12-11 a la forma en que se trabajaron W1–W3. Checklist de arranque y notas
+> por oleada: [`roadmap.md`](roadmap.md), sección "Cómo retomar cada oleada".
+
 ```
-Repo: <ruta> · Rama: e2e/<oleada>-<modulo> (crearla desde <base>) · Modelo: <sonnet|haiku>
-Contexto ya verificado (no re-explorar): <3-5 líneas de §0/§3 relevantes>
-Objetivo: <casos del módulo M#> en <herramienta>, contra el stack M0 (`pnpm e2e:up`).
-Trampas: <de la tabla §3>
-NO tocar: código de producto (salvo testID/Semantics si se indica), otros repos, Supabase, .env reales.
-DoD: <criterio de la oleada>; 3 corridas verdes seguidas; artefactos en <ruta>.
-Entregable: e2e-reports/<oleada>/<repo>.md con el formato de §7.
-Commit: "test(e2e): <módulo> contra backend real" — sin Co-Authored-By.
+Repo: <ruta> · Rama: test/e2e-w<N>-<tema> (misma en los 3 repos, desde develop actualizado) · Modelo: <sonnet|haiku>
+Contexto ya verificado (no re-explorar): <3-5 líneas de current-state.md y de §3 relevantes>
+Objetivo: <casos del módulo M#> en <herramienta>, contra el stack e2e local (`pnpm e2e:up` + `pnpm e2e:seed`).
+Trampas: <de la tabla §3 y de las notas de la oleada en roadmap.md>
+Defectos: cada falla real se registra como DEF-<REPO>-<n> con su test (it.failing / test.fail) y se corrige
+  en commits fix(<scope>) separados, con test de regresión. Decisiones de negocio o dinero: parar y preguntar.
+NO tocar: otros repos, Supabase ni Dinelco real, .env reales, ramas develop/qa/master.
+QA: documento en test/qa/ según openspec/ecosystem/qa-doc-standard.md (casos CP-*, informe por corrida,
+  comentario de trazabilidad en cada test nuevo o tocado).
+DoD: <criterio de la oleada>; 3 corridas verdes seguidas; 0 errores en lint, types y tests.
+Commits: Conventional Commits en español, sin Co-Authored-By. Sin push ni PR: los abre Opus tras validar.
+Al terminar: matar solo los PIDs propios y dejar el stack abajo si se pide (`pnpm e2e:down`).
 ```
 
 ---
