@@ -317,15 +317,58 @@ Obligatoria para facturar en Paraguay. Hoy `TaxConfig` tiene el IVA en 0 y no ha
 - Librería de referencia:
   [roshkadev/rshk-jsifenlib](https://github.com/roshkadev/rshk-jsifenlib). Es open source
   y está en Java: integración con SIFEN de la SET (DNIT).
-- *Guía de Pruebas para e-Kuatia*, de la DNIT (`dnit.gov.py`, PDF). **Falta el enlace completo:**
-  el que se compartió llegó cortado.
-- Es parte de la documentación oficial que hay que leer completa antes de diseñar la
-  integración.
+- [*Guía de Pruebas para el Sistema e-Kuatia*](https://www.dnit.gov.py/documents/20123/424160/Guia+de+Pruebas+para+e-kuatia.pdf/715a15bf-d866-afe3-49e2-c10e05242c95?t=1770659877488),
+  DNIT, febrero de 2026.
+- [Documentación técnica](https://www.dnit.gov.py/web/e-kuatia/documentacion-tecnica): Manual
+  Técnico versión 150, notas técnicas, recomendaciones del servicio asincrónico, estructura y XSD
+  del DE.
+- [Guías](https://www.dnit.gov.py/web/e-kuatia/guias), entre ellas *Habilitación como Facturador
+  Electrónico*. Soporte: [Contáctenos](https://www.dnit.gov.py/web/e-kuatia/contactenos).
+
+**Resumen de la guía de pruebas**
+
+- Hay dos ambientes. En el de pruebas los documentos no tienen valor jurídico; en el de producción
+  los DTE aprobados sí tienen valor tributario.
+- Datos que hay que usar en pruebas:
+  - timbrado, establecimiento y punto de expedición reales, generados en Marangatu al habilitarse;
+  - datos reales del emisor y del receptor, tal como figuran en Marangatu;
+  - razón social del emisor y primer ítem con la leyenda "DOCUMENTO ELECTRÓNICO SIN VALOR
+    COMERCIAL NI FISCAL - GENERADO EN AMBIENTE DE PRUEBA";
+  - CSC genérico de prueba (IdCSC 0001 y 0002) publicado en la guía, para el hash del QR.
+- Autenticación mutua (TLS) con un certificado cualificado de firma electrónica de un prestador
+  habilitado por el MIC. El certificado debe llevar el RUC del emisor y el uso extendido
+  `clientAuth`. También se prueba con un certificado no válido (puede ser autogenerado).
+- Servicios web a probar: recepción sincrónica, recepción asincrónica por lotes, consulta de
+  resultado de lote, consulta de DE, recepción de eventos y consulta de RUC.
+- Pruebas mínimas por tipo de documento (FE, NCE, NDE, AFE y NRE; la FE con al menos 2 ítems):
+
+  | Escenario | Mínimo |
+  |---|---|
+  | Sincrónico, datos correctos (aprobados) | 5 por tipo |
+  | Sincrónico, datos incorrectos (rechazados, errores distintos) | 5 por tipo |
+  | Asincrónico, correctos | 5 por tipo en 1 lote (sugiere lotes de 30 a 50) |
+  | Asincrónico, incorrectos | 5 por tipo en 1 lote (sugiere lotes de 3 a 5) |
+  | Eventos como emisor | 5 cancelaciones; inutilización: 2 de FE y 1 de NCE, NDE y AFE |
+  | Eventos como receptor | 3 de cada uno: conformidad, disconformidad, desconocimiento, notificación de recepción y ajuste de evento |
+  | Consulta de DTE | 3 por tipo |
+  | KuDE (PDF) | 1 por tipo |
+  | Consulta por QR | 2 por tipo |
+
+- La guía no fija plazos ni el trámite de habilitación: eso está en la guía de habilitación.
+
+**Qué implica para TekoApp**
+
+- Hacen falta RUC real, timbrado electrónico y certificado cualificado **antes** de poder probar.
+  No se puede adelantar en el ambiente de pruebas con datos ficticios.
+- La guía pide los 5 tipos de documento, aunque TekoApp probablemente solo use factura y nota de
+  crédito (reembolsos). Hay que confirmar si la habilitación exige los 5 o solo los que se emiten.
+- El certificado es para autenticación TLS y para firmar el XML. Se guarda como secreto, nunca en
+  el repo ni en la imagen.
 
 **Pasos**
 
-- [ ] Conseguir el enlace completo de la guía de pruebas y reunir el resto de la documentación
-  oficial vigente: manual técnico, esquemas XSD, ambiente de pruebas y requisitos de habilitación.
+- [x] Guía de pruebas conseguida y resumida (arriba).
+- [ ] Leer la guía de habilitación y el Manual Técnico vigente (v150) con sus notas técnicas y XSD.
 - [ ] Leer la documentación y la librería y resumir el flujo: timbrado, firma digital, envío
   (sincrónico y por lotes), consulta, eventos de cancelación e inutilización, KuDE y CDC.
 - [ ] Decidir la arquitectura. La librería es Java y el backend es NestJS, así que hay que elegir

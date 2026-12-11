@@ -94,10 +94,8 @@ titulara `test: …`, no generaría versión aunque incluya correcciones.
 
 ## 8. Estado y pendientes (2026-12-11)
 
-- **Back-merges pendientes en el backend:** cinco correcciones mergeadas directo en `qa` y `master`
-  (PRs #48, #49, #50, #51 y el ajuste de dependencias de la promoción a `qa`) no están en
-  `develop`. Hay que traerlas antes de la próxima promoción.
-- **Ramas sin protección:** `develop`, `qa` y `master` no tienen protección en GitHub; hoy la regla
-  de "solo por PR, con CI en verde" depende de la disciplina. Activar la protección (PR obligatorio,
-  checks requeridos, sin force-push) es una decisión pendiente del dueño.
+- **Back-merges hechos:** `qa` y `master` se trajeron a `develop` con merge commit (BE #58,
+  Web #42, Mobile #89). Promover `develop` → `qa` → `master` ya no tiene conflictos.
+- **Ramas protegidas con rulesets:** `develop` acepta solo PR con CI en verde; `qa` y `master`
+  aceptan solo PR con merge commit y CI en verde. El rol admin (el dueño) queda exento.
 - **Ramas viejas:** quedan ramas de trabajo ya mergeadas sin borrar en los tres repos.
