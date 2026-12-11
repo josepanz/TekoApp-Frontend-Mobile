@@ -1,3 +1,9 @@
+## [1.3.0-develop.3](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.2...v1.3.0-develop.3) (2026-12-11)
+
+### Documentation
+
+* guía de pruebas de SIFEN en el roadmap y estado de gitflow al día ([#91](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/91)) ([312dbd4](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/312dbd45c4ebdb90db5701a391ba211705e35692))
+
 ## [1.3.0-develop.2](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.1...v1.3.0-develop.2) (2026-12-11)
 
 ### Documentation
