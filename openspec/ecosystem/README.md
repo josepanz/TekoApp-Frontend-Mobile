@@ -6,7 +6,8 @@ y `TekoApp-Frontend-Mobile`).
 
 | Documento | Para qué leerlo |
 |---|---|
-| [`teko-ecosystem.pdf`](teko-ecosystem.pdf) | **Resumen ejecutivo** para compartir (socios, instituciones, inversores): idea, modelo, estado y plan, sin detalle técnico. Se genera desde `executive-summary.md` |
+| [`teko-ecosystem-ejecutivo.pdf`](teko-ecosystem-ejecutivo.pdf) | **Resumen ejecutivo** para compartir (socios, instituciones, inversores): idea, modelo, estado y plan, sin detalle técnico. Se genera desde `executive-summary.md` |
+| [`teko-ecosystem-completo.pdf`](teko-ecosystem-completo.pdf) | **Documento completo** y detallado: visión, estado actual, hoja de ruta, plan E2E, gitflow, estándar QA y Dinelco, con índice. Se genera desde los `.md` de esta carpeta |
 | [`executive-summary.md`](executive-summary.md) | Fuente editable del PDF ejecutivo |
 | [`vision.md`](vision.md) | Hacia dónde va TEKO: Marketplace, Enterprise, Academy y Fundación; estructura jurídica, fondo social, modelo de datos futuro y roadmap. También sirve como prompt de sistema del agente CTO |
 | [`current-state.md`](current-state.md) | Qué existe hoy: repos, pagos, calidad, defectos corregidos, decisiones y pendientes |
@@ -25,7 +26,7 @@ y `TekoApp-Frontend-Mobile`).
 ## Cómo se mantiene
 - Se edita en cualquiera de los tres repos y se sincroniza a los otros dos en el mismo PR conjunto, para que no
   diverjan (los tres repos se clonan uno al lado del otro).
-- `tools/sync.mjs` regenera el PDF, actualiza `MANIFEST.sha256` y copia la carpeta a los repos hermanos. Uso:
-  `cd openspec/ecosystem/tools && npm install && node sync.mjs` (`--pdf-only` para regenerar solo el PDF).
+- `tools/sync.mjs` regenera los dos PDFs, actualiza `MANIFEST.sha256` y copia la carpeta a los repos hermanos. Uso:
+  `cd openspec/ecosystem/tools && npm install && node sync.mjs` (`--pdf-only` para regenerar solo los PDFs).
 - `MANIFEST.sha256` permite verificar que las tres copias son iguales: `sha256sum -c MANIFEST.sha256`.
 - Los nombres de archivo van en minúsculas y kebab-case, sin espacios ni tildes.
