@@ -15,7 +15,7 @@
 
 **TEKO** (guaraní: *vida, modo de ser, cultura*; japonés テコ: *palanca*) es un ecosistema de servicios
 técnicos bajo demanda, primero en Paraguay y después en la región. Hoy es un **marketplace funcionando**.
-La meta es que sea un **holding digital con propósito social**, formado por cuatro piezas que se alimentan
+La meta es que sea un **grupo empresarial digital con propósito social**, formado por cuatro piezas que se alimentan
 entre sí.
 
 - **Problema:**
@@ -66,26 +66,26 @@ flowchart LR
 
 | Entidad | Naturaleza | Qué contiene | Por qué separada |
 |---|---|---|---|
-| **TEKO Holding** (S.A. o S.R.L.) | Con fines de lucro | Plataforma, Marketplace y Enterprise (cada división, en JV con su socio) | Es el negocio: factura, contrata y responde por la garantía |
-| **TEKO Academy** | Unidad de negocio del holding o sociedad propia | Cursos pagos, administración de becas y certificación junto con instituciones | Cobra matrícula; puede tener habilitación propia como instituto de formación |
+| **Grupo TEKO** (sociedad principal, S.A. o S.R.L.) | Con fines de lucro | Plataforma, Marketplace y Enterprise (cada división, en JV con su socio) | Es el negocio: factura, contrata y responde por la garantía |
+| **TEKO Academy** | Unidad de negocio del Grupo TEKO o sociedad propia | Cursos pagos, administración de becas y certificación junto con instituciones | Cobra matrícula; puede tener habilitación propia como instituto de formación |
 | **Fundación TEKO** | Sin fines de lucro | Capa social TEKO Familia, el fondo de becas y el equipo de trabajo social | Ver motivos abajo |
 
 **Motivos para separar la fundación:**
-1. **Credibilidad:** las donaciones no se mezclan con las ganancias del holding.
+1. **Credibilidad:** las donaciones no se mezclan con las ganancias del grupo.
 2. **Convenios con el Estado:** los organismos públicos (MDS, SNJ, MTESS) firman más fácil con una fundación.
 3. **Impuestos:** la Ley 6380/19 tiene un régimen para donaciones a entidades sin fines de lucro. El
    alcance y los porcentajes deducibles deben confirmarse con un contador **[VALIDAR]**.
 4. **Protección:** si al negocio le va mal, la fundación y sus compromisos con las familias siguen en pie.
 
 **Relación entre entidades:**
-- El holding dona a la fundación un porcentaje fijo y público de su comisión (sección 6).
+- El Grupo TEKO dona a la fundación un porcentaje fijo y público de su comisión (sección 6).
 - La fundación le compra cupos a la Academy a precio de costo, para no sacar margen de las becas.
 - Todo queda instrumentado en contratos entre partes, con rendición de cuentas anual.
 
 ```mermaid
 flowchart TB
     subgraph LUCRO["Con fines de lucro"]
-        HOLD["<b>TEKO Holding</b><br/>plataforma + Marketplace"]
+        HOLD["<b>Grupo TEKO</b><br/>plataforma + Marketplace"]
         DIV["<b>Divisiones Enterprise</b><br/>JV TEKO ↔ socio"]
         ACA["<b>TEKO Academy</b><br/>unidad de negocio o sociedad propia"]
     end
@@ -182,7 +182,7 @@ sequenceDiagram
 flowchart LR
     T["Cobro total al cliente<br/>ej. 450.000 PYG"] --> G["Comisión de la pasarela<br/>según PaymentProviderConfig"]
     T --> N["Monto neto"]
-    N --> HQ["TEKO Holding<br/>hqSharePercentage"]
+    N --> HQ["Grupo TEKO<br/>hqSharePercentage"]
     N --> D["División<br/>1 − hqSharePercentage"]
     HQ --> SF["Fondo social<br/>% fijo público"]
     D --> S["Salarios, IPS, herramientas"]
@@ -604,7 +604,7 @@ Sin fechas: cada fase arranca cuando se cumple la anterior, no por calendario.
 ```mermaid
 flowchart LR
     F1["<b>Fase 1</b><br/>Marketplace a producción<br/>E2E, Dinelco, IVA/SIFEN,<br/>seguridad, tiendas"]
-    F2["<b>Fase 2</b><br/>Holding + primera división<br/>roles, Division, split, B2B"]
+    F2["<b>Fase 2</b><br/>Grupo TEKO + primera división<br/>roles, Division, split, B2B"]
     F3["<b>Fase 3</b><br/>TEKO Academy<br/>convenio SNPP, cohortes,<br/>pasantías"]
     F3b["<b>Fase 3b</b><br/>Fundación + piloto<br/>TEKO Familia, unas 5 familias"]
     F4["<b>Fase 4</b><br/>N divisiones<br/>y escala social"]
@@ -634,7 +634,7 @@ pruebas e2e reales contra el backend (ver [`e2e-master-plan.md`](e2e-master-plan
 5. Separar los entornos qa y prod, publicar en las tiendas y hacer el piloto en un rubro.
 
 ### Fase 2 — Estructura legal + primera división Enterprise
-- Constituir el holding y reclutar al socio de la división eléctrica.
+- Constituir la sociedad del Grupo TEKO y reclutar al socio de la división eléctrica.
 - Contratos de JV y confidencialidad: borradores con IA, **revisión obligatoria de un abogado**.
 - Software: roles RBAC, `Division`, `EngagementType`, `ServiceTier`, split `DIVISION`, portal B2B y abonos.
 

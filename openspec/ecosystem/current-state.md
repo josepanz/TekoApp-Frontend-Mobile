@@ -163,7 +163,8 @@ El detalle con checklist está en [`roadmap.md`](roadmap.md).
 | [`dinelco-checkout-spec.md`](dinelco-checkout-spec.md) | Especificación de la integración con Dinelco Checkout embebido | `TekoApp-Backend/openspec/changes/0014` |
 | [`gitflow.md`](gitflow.md) | Ramas, versiones, promociones y hotfixes | `.github/CONTRIBUTING.md` de cada repo |
 | [`roadmap.md`](roadmap.md) | Pendientes con checklist: oleadas E2E, Fase S de seguridad y calidad, SIFEN y decisiones | Este documento; `e2e-master-plan.md` |
-| [`teko-ecosystem.pdf`](teko-ecosystem.pdf) | Resumen ejecutivo para compartir: idea, modelo, estado y plan | Se genera desde `executive-summary.md` |
+| [`teko-ecosystem-ejecutivo.pdf`](teko-ecosystem-ejecutivo.pdf) | Resumen ejecutivo para compartir: idea, modelo, estado y plan | Se genera desde `executive-summary.md` |
+| [`teko-ecosystem-completo.pdf`](teko-ecosystem-completo.pdf) | Documento completo y detallado, con todos los `.md` de esta carpeta | Se genera desde los `.md` |
 | `img/` | Diagrama de capas e infografías conceptuales | `vision.md` |
 
 Cada repo tiene además su propio `openspec/` (`project.md`, `decisions.md`, `specs/`, `changes/`) con el detalle

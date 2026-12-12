@@ -1,4 +1,4 @@
-// Regenera teko-ecosystem.pdf y MANIFEST.sha256, y copia openspec/ecosystem/ a los repos hermanos.
+// Regenera los PDFs (ejecutivo y completo) y MANIFEST.sha256, y copia openspec/ecosystem/ a los repos hermanos.
 // Uso (desde esta carpeta): npm install && node sync.mjs [--pdf-only]
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -10,8 +10,29 @@ import { chromium } from 'playwright-core';
 const TOOLS = dirname(fileURLToPath(import.meta.url));
 const ECO = resolve(TOOLS, '..');
 const REPOS = ['TekoApp-Backend', 'TekoApp-Frontend-Web', 'TekoApp-Frontend-Mobile'];
-// El PDF es el documento ejecutivo; el detalle técnico queda en los .md de esta carpeta.
-const PARTS = ['executive-summary.md'];
+// Dos PDFs: el ejecutivo (para compartir, sin detalle técnico) y el completo (todos los .md, con detalle).
+const DOCS = [
+  {
+    file: 'teko-ecosystem-ejecutivo.pdf',
+    title: 'TEKO — Resumen ejecutivo',
+    subtitle: 'Resumen ejecutivo del ecosistema',
+    parts: ['executive-summary.md'],
+  },
+  {
+    file: 'teko-ecosystem-completo.pdf',
+    title: 'TEKO — Documento completo del ecosistema',
+    subtitle: 'Documento completo del ecosistema: visión, estado, hoja de ruta y detalle técnico',
+    parts: [
+      'vision.md',
+      'current-state.md',
+      'roadmap.md',
+      'e2e-master-plan.md',
+      'gitflow.md',
+      'qa-doc-standard.md',
+      'dinelco-checkout-spec.md',
+    ],
+  },
+];
 const SKIP = new Set(['node_modules', '.render.html']);
 
 const slug = (s) =>
@@ -23,7 +44,9 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-function buildHtml() {
+function buildHtml(doc) {
+  const PARTS = doc.parts;
+  const multi = PARTS.length > 1;
   const toc = [];
   const sections = PARTS.map((file, i) => {
     const partId = `part-${file.replace('.md', '')}`;
@@ -38,7 +61,7 @@ function buildHtml() {
         heading({ tokens, depth }) {
           const html = this.parser.parseInline(tokens);
           const id = depth === 1 ? partId : `${partId}--${slug(html)}`;
-          if (depth === 2) toc.push({ depth, html, id, part: i + 1 });
+          if (depth === 2 || (multi && depth === 1)) toc.push({ depth, html, id, part: i + 1 });
           return `<h${depth} id="${id}">${html}</h${depth}>`;
         },
         link({ href, tokens }) {
@@ -58,14 +81,14 @@ function buildHtml() {
   const tocHtml = toc
     .map(
       (t) =>
-        `<li class="d1"><a href="#${t.id}">${t.html}</a></li>`,
+        `<li class="${multi && t.depth === 2 ? 'd2' : 'd1'}"><a href="#${t.id}">${t.html}</a></li>`,
     )
     .join('');
   const today = new Date().toISOString().slice(0, 10);
 
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
 <base href="${pathToFileURL(ECO)}/">
-<title>TEKO — Resumen ejecutivo</title>
+<title>${doc.title}</title>
 <style>
   @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
   :root { --primary:#1e7e34; --accent:#17BEBB; --ink:#1f2933; --muted:#5f6b7a; --line:#d9dee5; }
@@ -99,7 +122,7 @@ function buildHtml() {
 </style></head><body>
 <div class="cover">${logoTag}
   <h1>TEKO</h1>
-  <div class="sub">Resumen ejecutivo del ecosistema</div>
+  <div class="sub">${doc.subtitle}</div>
   <div class="meta">Edición del ${today}<br>
   Marketplace · Enterprise · Academy · Fundación<br>
   Documento confidencial — © José Panza. Todos los derechos reservados</div>
@@ -126,9 +149,9 @@ async function launch() {
   throw new Error('No hay Chromium, Edge ni Chrome disponible para renderizar el PDF');
 }
 
-async function renderPdf() {
+async function renderPdf(doc) {
   const htmlPath = join(ECO, '.render.html');
-  writeFileSync(htmlPath, buildHtml());
+  writeFileSync(htmlPath, buildHtml(doc));
   const browser = await launch();
   try {
     const page = await browser.newPage();
@@ -137,14 +160,14 @@ async function renderPdf() {
     const err = await page.evaluate(() => window.__error);
     if (err) throw new Error(`Mermaid: ${err}`);
     await page.pdf({
-      path: join(ECO, 'teko-ecosystem.pdf'),
+      path: join(ECO, doc.file),
       format: 'A4',
       printBackground: true,
       displayHeaderFooter: true,
       headerTemplate: '<span></span>',
       footerTemplate:
         '<div style="font-size:8px;width:100%;padding:0 16mm;color:#888;display:flex;justify-content:space-between">' +
-        '<span>TEKO — Resumen ejecutivo</span><span class="pageNumber"></span></div>',
+        `<span>${doc.title}</span><span class="pageNumber"></span></div>`,
       margin: { top: '16mm', bottom: '18mm', left: '0', right: '0' },
     });
   } finally {
@@ -185,7 +208,7 @@ function syncSiblings() {
   }
 }
 
-await renderPdf();
+for (const doc of DOCS) await renderPdf(doc);
 writeManifest();
-console.log('PDF y MANIFEST.sha256 regenerados');
+console.log('PDFs y MANIFEST.sha256 regenerados');
 if (!process.argv.includes('--pdf-only')) syncSiblings();
