@@ -1,3 +1,9 @@
+## [1.3.0-develop.4](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.3...v1.3.0-develop.4) (2026-12-12)
+
+### Documentation
+
+* el Grupo TEKO reemplaza a holding y se generan PDF ejecutivo y PDF completo ([#92](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/92)) ([0997a0d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/0997a0d24c9fcbb03cca4983035be4784fdf6d69))
+
 ## [1.3.0-develop.3](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.2...v1.3.0-develop.3) (2026-12-11)
 
 ### Documentation
