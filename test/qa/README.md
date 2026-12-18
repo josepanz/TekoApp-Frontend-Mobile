@@ -13,6 +13,9 @@ Documentación de pruebas según `openspec/ecosystem/qa-doc-standard.md` (base I
 | `casos/CP-AUTH.md` | Auth y sesión: e2e de widgets + flujos Maestro (CP-MOB-AUTH-001..008) |
 | `casos/CP-CAT.md` | Catálogos (categorías y tipos de servicio) con Maestro + parser JUnit |
 | `casos/CP-PAY.md` | Pagos W3: monto del servidor, promotionCode, 409 i18n, reintento, details (CP-MOB-PAY-001..021) |
+| `casos/CP-RAT.md` | Ratings, propinas y disputas W4 (CP-MOB-RAT-001..030) |
+| `casos/CP-CUM.md` | Cumplimiento y bitácora W4: consentimientos, IA, eliminación de cuenta (CP-MOB-CUM-001..042) |
+| `casos/CP-ERR.md` | Envelope de error del backend (CP-MOB-ERR-001) |
 | `../../.maestro/` | Flujos Maestro (`config.yaml`, `subflows/login.yaml`, `subflows/logout.yaml`, M1 y M2) |
 | `../../tool/e2e_maestro.ps1` | Orquesta backend check, build, install, Maestro e informe |
 | `informes/` | Un informe por ejecución real, `AAAA-MM-DD_<tipo>_<rama-corta>.md` |
@@ -46,7 +49,7 @@ El `.jsonl` y `coverage/` no se commitean (`build/` y `coverage/` están en `.gi
 
 ## Convención de ids
 
-`CP-MOB-<MOD>-NNN` (MOD: A11Y, UI, LOC, AUTH). Cada test nuevo o modificado lleva un encabezado `//` con
+`CP-MOB-<MOD>-NNN` (MOD: A11Y, UI, LOC, AUTH, CAT, PAY, RAT, CUM, ERR, TRK). Cada test nuevo o modificado lleva un encabezado `//` con
 Suite, Casos, Tipo, Precondiciones y Trazabilidad (§4 del estándar). Los tests viejos se documentan al tocarlos.
 
 ## Maestro (e2e real, Mobile <-> backend e2e)

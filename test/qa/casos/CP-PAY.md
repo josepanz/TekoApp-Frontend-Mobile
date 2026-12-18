@@ -22,3 +22,5 @@ Todos son automatizados (unitaria/widget, Dio mockeado). Los flujos Maestro de p
 | CP-MOB-PAY-018 | Un valor que no son 4 dígitos se rechaza en el form | widget | P1 | error y sin POST | `add_payment_method_screen_test.dart` |
 | CP-MOB-PAY-019..020 | Pago FAILED/CANCELLED ofrece Reintentar y abre `/pagos/pagar/:serviceId` | widget | P0 | botón visible y navegación | `test/features/payments/widgets/payment_retry_test.dart` |
 | CP-MOB-PAY-021 | Pago PENDING/COMPLETED no ofrece reintento | widget | P0 | sin botón | `payment_retry_test.dart` |
+| CP-MOB-PAY-022 | La base del monto replica al servidor: finalAmount → oferta aceptada más reciente → fixedPrice → totalAmount (oferta aceptada sin precio cae a fixedPrice; pendientes no cuentan) | unitaria | P0 | 6 casos de orden de la base | `test/features/payments/models/payable_base_amount_test.dart` |
+| CP-MOB-PAY-023 | Sin finalAmount, el monto y el `serviceAmount` de la validación del cupón salen de la oferta aceptada (W4) | widget | P0 | se ve 80000 y `/promotions/validate` recibe `serviceAmount == 80000` | `pay_service_screen_test.dart` · sin finalAmount calcula el monto y valida el cupón... |

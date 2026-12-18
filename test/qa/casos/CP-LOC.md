@@ -114,3 +114,45 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Datos de prueba | Centro -25.3, -57.6; un profesional fixture |
 | Resultado esperado | Aviso presente (key `nearby_professionals_approximate_notice`) con el texto exacto |
 | Automatizado en | `test/features/locations/widgets/nearby_professionals_map_screen_test.dart` — `muestra el aviso de ubicación aproximada sobre el mapa` |
+
+## CP-MOB-TRK-001 — Aviso de ubicación aproximada en el detalle del servicio (W4)
+
+| Campo | Contenido |
+|---|---|
+| Título | Si la posición viene del canal global aproximado se avisa al usuario |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | M8; DEF-MOB-005 |
+| Precondiciones | `assignedProfessionalLocationProvider(2)` sobreescrito con `isApproximate: true` |
+| Pasos | 1. Abrir el detalle de un servicio IN_PROGRESS. 2. Revisar la sección de tracking. |
+| Datos de prueba | Posición -25.29, -57.62 |
+| Resultado esperado | Mapa visible y texto "Ubicación aproximada: el seguimiento exacto no está disponible en este momento" |
+| Automatizado en | `test/features/services/widgets/service_detail_screen_test.dart` — `avisa que la ubicación es aproximada cuando cae al canal global`; el provider marca `isApproximate` en `assigned_professional_location_provider_test.dart` (`ante subscriptionError cae a la posición aproximada`) |
+
+## CP-MOB-TRK-002 — Sin aviso con posición exacta
+
+| Campo | Contenido |
+|---|---|
+| Título | Con la posición exacta no aparece el aviso de aproximada |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | M8; DEF-MOB-005 |
+| Precondiciones | Igual, con `isApproximate: false` |
+| Pasos | Igual que CP-MOB-TRK-001 |
+| Datos de prueba | Posición -25.29, -57.62 |
+| Resultado esperado | Mapa visible, sin el aviso |
+| Automatizado en | `service_detail_screen_test.dart` — `no muestra el aviso de aproximada con la posición exacta` |
+
+## CP-MOB-TRK-010 / 011 — Flujos Maestro de tracking en vivo (escritos, sin ejecutar)
+
+| Campo | Contenido |
+|---|---|
+| Título | El profesional se pone en línea (010) y el cliente ve el mapa en vivo (011) |
+| Tipo / Nivel | e2e Maestro, dos emuladores |
+| Prioridad | P2 |
+| Trazabilidad | M8 |
+| Precondiciones | Servicio IN_PROGRESS de cliente_a con pro_aprobado; GPS del emulador del profesional con `adb emu geo fix <lon> <lat>` (el orden es longitud, latitud) |
+| Pasos | Ver los comentarios de cada flujo |
+| Resultado esperado | `services.detail.tracking_map` visible y el marcador se desplaza al mover el GPS |
+| Automatizado en | `.maestro/m8-tracking-profesional-emite.yaml`, `.maestro/m8-tracking-cliente-ve.yaml` (sin ejecutar: no hay emulador) |
+
