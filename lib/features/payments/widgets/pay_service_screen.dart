@@ -10,8 +10,11 @@ import '../../promotions/models/promotion_failure.dart';
 import '../../promotions/models/promotion_validation.dart';
 import '../../promotions/providers/promotions_repository_provider.dart';
 import '../../services/models/service.dart';
+import '../../services/models/service_request.dart';
 import '../../services/providers/service_detail_provider.dart';
+import '../../services/providers/service_requests_provider.dart';
 import '../models/payment_failure.dart';
+import '../models/payable_base_amount.dart';
 import '../models/payment_method.dart';
 import '../providers/pay_service_controller_provider.dart';
 import '../providers/payment_methods_provider.dart';
@@ -32,7 +35,7 @@ class PayServiceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.payServiceTitle)),
       body: switch (serviceAsync) {
-        AsyncData(:final value) => _PayServiceBody(service: value),
+        AsyncData(:final value) => _PayServiceLoader(service: value),
         AsyncError() => Center(child: Text(l10n.serviceDetailError)),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -40,10 +43,39 @@ class PayServiceScreen extends ConsumerWidget {
   }
 }
 
-class _PayServiceBody extends ConsumerStatefulWidget {
-  const _PayServiceBody({required this.service});
+/// Carga las ofertas del servicio solo cuando hacen falta para conocer la base del monto: con
+/// `finalAmount` ya definido el servidor no mira la oferta aceptada (ver [resolvePayableBaseAmount]).
+class _PayServiceLoader extends ConsumerWidget {
+  const _PayServiceLoader({required this.service});
 
   final Service service;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (service.finalAmount != null) {
+      return _PayServiceBody(service: service, requests: const []);
+    }
+    final requestsAsync = ref.watch(
+      serviceRequestsProvider(service.referenceId),
+    );
+    return switch (requestsAsync) {
+      AsyncData(:final value) => _PayServiceBody(
+          service: service,
+          requests: value,
+        ),
+      // Sin las ofertas no se puede conocer la oferta aceptada: se cae a fixedPrice/totalAmount
+      // y, si el precio difiere, el servidor responde 409 con el monto esperado (ya manejado).
+      AsyncError() => _PayServiceBody(service: service, requests: const []),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+}
+
+class _PayServiceBody extends ConsumerStatefulWidget {
+  const _PayServiceBody({required this.service, required this.requests});
+
+  final Service service;
+  final List<ServiceRequest> requests;
 
   @override
   ConsumerState<_PayServiceBody> createState() => _PayServiceBodyState();
@@ -57,7 +89,7 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
   bool _validatingPromo = false;
 
   double get _serviceAmount =>
-      widget.service.finalAmount ?? widget.service.totalAmount ?? 0;
+      resolvePayableBaseAmount(widget.service, widget.requests) ?? 0;
 
   /// Mismo criterio que `PaymentsService.assertPaymentMethodNotExpired` del backend
   /// (`method.expiresAt <= now`) — un método sin `expiresAt` nunca vence.
@@ -141,6 +173,7 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
       // El precio cambió en el servidor: se recarga el servicio para mostrar el monto vigente y,
       // si la promoción ya no aplica, se descarta el preview para forzar validarla de nuevo.
       ref.invalidate(serviceDetailProvider(widget.service.referenceId));
+      ref.invalidate(serviceRequestsProvider(widget.service.referenceId));
       if (state.error is PaymentPromotionNotApplicableFailure) {
         setState(() => _promoPreview = null);
       }
