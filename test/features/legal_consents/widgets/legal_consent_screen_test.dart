@@ -167,7 +167,8 @@ void main() {
     ),
     '400 con detalle por campo': (
       const LegalConsentsValidationFailure(
-          'legalDocumentVersionId must be a UUID'),
+        'legalDocumentVersionId must be a UUID',
+      ),
       'legalDocumentVersionId must be a UUID',
     ),
   };
@@ -188,7 +189,9 @@ void main() {
 
       expect(find.text(entry.value.$2), findsOneWidget);
       expect(
-          find.byKey(const Key('legal_consent_accept_button')), findsOneWidget);
+        find.byKey(const Key('legal_consent_accept_button')),
+        findsOneWidget,
+      );
     });
   }
 
