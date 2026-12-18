@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/api_client/backend_error_message.dart';
 import '../models/data_consents_history.dart';
 import '../models/legal_consents_failure.dart';
 import '../models/legal_document_version.dart';
@@ -65,7 +66,7 @@ class LegalConsentsRepository {
   LegalConsentsFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
     final errorCode = _extractErrorCode(error);
-    final backendMessage = _extractBackendMessage(error);
+    final backendMessage = extractBackendMessage(error);
 
     if (statusCode == 404) {
       return LegalConsentsNotFoundFailure(backendMessage);
@@ -80,13 +81,6 @@ class LegalConsentsRepository {
       return LegalConsentsValidationFailure(backendMessage);
     }
     return const LegalConsentsServiceUnavailableFailure();
-  }
-
-  /// El envelope de error del backend es `{success:false, error:{code,message,errorCode?,...}}` —
-  /// `EnvelopeInterceptor` solo desenvuelve respuestas exitosas, así que esto llega crudo.
-  String? _extractBackendMessage(DioException error) {
-    final errorField = _errorField(error);
-    return errorField == null ? null : errorField['message'] as String?;
   }
 
   /// `errorCode` — identificador estable para distinguir errores puntuales (`LEGAL_HOLD_ACTIVE`)

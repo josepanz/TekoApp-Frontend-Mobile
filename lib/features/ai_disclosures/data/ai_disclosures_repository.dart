@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/api_client/backend_error_message.dart';
 import '../../legal_consents/models/ai_disclosure_entity_type.dart';
 import '../models/ai_disclosure.dart';
 import '../models/ai_disclosure_failure.dart';
@@ -63,7 +64,7 @@ class AiDisclosuresRepository {
 
   AiDisclosureFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
-    final backendMessage = _extractBackendMessage(error);
+    final backendMessage = extractBackendMessage(error);
 
     if (statusCode == 404) {
       return AiDisclosureNotFoundFailure(backendMessage);
@@ -75,15 +76,5 @@ class AiDisclosuresRepository {
       return AiDisclosureValidationFailure(backendMessage);
     }
     return const AiDisclosureServiceUnavailableFailure();
-  }
-
-  /// El envelope de error del backend es `{success:false, error:{code,message,...}}` —
-  /// `EnvelopeInterceptor` solo desenvuelve respuestas exitosas, así que esto llega crudo.
-  String? _extractBackendMessage(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic> && data['error'] is Map<String, dynamic>) {
-      return (data['error'] as Map<String, dynamic>)['message'] as String?;
-    }
-    return null;
   }
 }

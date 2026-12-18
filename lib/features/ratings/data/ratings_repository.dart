@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/api_client/backend_error_message.dart';
 import '../models/professional_rating_stats.dart';
 import '../models/rating.dart';
 import '../models/rating_failure.dart';
@@ -111,21 +112,10 @@ class RatingsRepository {
 
   RatingFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
-    final backendMessage = _extractBackendMessage(error);
+    final backendMessage = extractBackendMessage(error);
     if (statusCode != null && statusCode >= 400 && statusCode < 500) {
       return RatingValidationFailure(backendMessage);
     }
     return const RatingServiceUnavailableFailure();
-  }
-
-  String? _extractBackendMessage(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic>) {
-      final errorField = data['error'];
-      if (errorField is Map<String, dynamic>) {
-        return errorField['message'] as String?;
-      }
-    }
-    return null;
   }
 }

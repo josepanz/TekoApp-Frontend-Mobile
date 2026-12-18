@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/api_client/backend_error_message.dart';
 import '../models/payment.dart';
 import '../models/payment_failure.dart';
 import '../models/payment_method.dart';
@@ -220,7 +221,7 @@ class PaymentsRepository {
   PaymentFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
     final errorCode = _extractErrorCode(error);
-    final backendMessage = _extractBackendMessage(error);
+    final backendMessage = extractBackendMessage(error);
     if (errorCode == 'PAYMENT_METHOD_EXPIRED') {
       return PaymentMethodExpiredFailure(backendMessage);
     }
@@ -244,14 +245,6 @@ class PaymentsRepository {
       return PaymentValidationFailure(backendMessage);
     }
     return const PaymentServiceUnavailableFailure();
-  }
-
-  /// El envelope de error del backend es `{success:false, error:{code,message,errorCode?,...}}` —
-  /// `EnvelopeInterceptor` solo desenvuelve respuestas exitosas, así que esto llega crudo (ver
-  /// `openspec/decisions.md`).
-  String? _extractBackendMessage(DioException error) {
-    final errorField = _errorField(error);
-    return errorField == null ? null : errorField['message'] as String?;
   }
 
   /// `errorCode` — identificador estable para distinguir errores puntuales
