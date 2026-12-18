@@ -105,6 +105,7 @@
   "nearbyProfessionalsMapEmpty": "No professionals online nearby right now",
   "nearbyProfessionalsMapUnavailable": "not taking new requests",
   "serviceDetailTrackingTitle": "Professional's live location",
+  "serviceDetailTrackingApproximateNotice": "Approximate location: exact tracking is not available right now",
   "serviceDetailTrackingReconnecting": "Connection lost, reconnecting…",
   "serviceDetailTrackingConnectionError": "Couldn't restore the connection",
   "serviceDetailClientContactTitle": "Client contact",

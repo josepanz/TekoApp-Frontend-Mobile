@@ -131,6 +131,7 @@
   "nearbyProfessionalsMapEmpty": "No hay profesionales conectados cerca tuyo por ahora",
   "nearbyProfessionalsMapUnavailable": "no está tomando pedidos nuevos",
   "serviceDetailTrackingTitle": "Ubicación del profesional en vivo",
+  "serviceDetailTrackingApproximateNotice": "Ubicación aproximada: el seguimiento exacto no está disponible en este momento",
   "serviceDetailTrackingReconnecting": "Se perdió la conexión, reintentando…",
   "serviceDetailTrackingConnectionError": "No se pudo restablecer la conexión",
   "serviceDetailClientContactTitle": "Contacto del cliente",

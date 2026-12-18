@@ -17,6 +17,8 @@ import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
 import 'package:tekoapp_mobile/core/auth/access_token_reader_provider.dart';
 import 'package:tekoapp_mobile/core/realtime/locations_socket_service.dart';
 import 'package:tekoapp_mobile/features/budgets/widgets/budget_comparison_screen.dart';
+import 'package:tekoapp_mobile/features/locations/models/professional_last_location.dart';
+import 'package:tekoapp_mobile/features/locations/providers/assigned_professional_location_provider.dart';
 import 'package:tekoapp_mobile/features/locations/providers/locations_socket_provider.dart';
 import 'package:tekoapp_mobile/features/services/widgets/service_detail_screen.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
@@ -375,6 +377,53 @@ void main() {
       expect(find.text('Se perdió la conexión, reintentando…'), findsNothing);
     },
   );
+
+  // CP-MOB-TRK-001..002 (W4, M8): aviso de ubicación aproximada (DEF-MOB-005).
+  for (final approximate in [true, false]) {
+    testWidgets(
+      approximate
+          ? 'avisa que la ubicación es aproximada cuando cae al canal global'
+          : 'no muestra el aviso de aproximada con la posición exacta',
+      (tester) async {
+        when(
+          () => dio.get<Map<String, dynamic>>('/services/service-uuid-1'),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/services/service-uuid-1'),
+            data: inProgressServiceJson(),
+          ),
+        );
+
+        await _pumpScreen(
+          tester,
+          dio,
+          extraOverrides: [
+            assignedProfessionalLocationProvider(2).overrideWith(
+              (ref) => Stream.value(
+                ProfessionalLastLocation(
+                  latitude: -25.29,
+                  longitude: -57.62,
+                  isApproximate: approximate,
+                ),
+              ),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('assigned_professional_tracking_map')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const Key('assigned_professional_tracking_approximate_notice'),
+          ),
+          approximate ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
 
   testWidgets(
     'muestra un aviso persistente cuando el socket agota los reintentos (M-03)',

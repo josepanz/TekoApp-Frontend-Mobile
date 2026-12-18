@@ -5,6 +5,7 @@ class ProfessionalLastLocation {
     required this.latitude,
     required this.longitude,
     this.lastUpdate,
+    this.isApproximate = false,
   });
 
   final double latitude;
@@ -16,6 +17,10 @@ class ProfessionalLastLocation {
   /// UI todavía, se expone para que quede disponible cuando alguna pantalla lo necesite (mismo
   /// criterio que `ratings`/`professional_profile` en M-04).
   final DateTime? lastUpdate;
+
+  /// `true` cuando la posición viene del canal global aproximado (el backend rechazó la
+  /// suscripción exacta): la UI lo avisa para que no se lea como una posición exacta.
+  final bool isApproximate;
 
   factory ProfessionalLastLocation.fromJson(Map<String, dynamic> json) {
     return ProfessionalLastLocation(

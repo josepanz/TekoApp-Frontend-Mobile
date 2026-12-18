@@ -240,6 +240,13 @@ void main() {
         container.read(assignedProfessionalLocationProvider(2)).value?.latitude,
         -25.29,
       );
+      expect(
+        container
+            .read(assignedProfessionalLocationProvider(2))
+            .value
+            ?.isApproximate,
+        isFalse,
+      );
 
       socket.errorController.add(
         const LocationsSubscriptionError(professionalId: 2, message: 'no'),
@@ -251,6 +258,7 @@ void main() {
       final state = container.read(assignedProfessionalLocationProvider(2));
       expect(state.hasError, isFalse);
       expect(state.value?.latitude, -25.5);
+      expect(state.value?.isApproximate, isTrue);
     });
 
     test('un subscriptionError de otro profesional no activa el fallback',

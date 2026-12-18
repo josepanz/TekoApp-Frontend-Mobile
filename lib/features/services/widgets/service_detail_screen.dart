@@ -201,6 +201,14 @@ class _AssignedProfessionalTrackingSection extends ConsumerWidget {
             ],
           ],
         ),
+        if (position.isApproximate) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.serviceDetailTrackingApproximateNotice,
+            key: const Key('assigned_professional_tracking_approximate_notice'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         const SizedBox(height: 8),
         SizedBox(
           height: 220,
