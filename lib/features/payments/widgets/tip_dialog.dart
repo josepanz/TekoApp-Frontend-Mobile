@@ -21,7 +21,26 @@ Future<void> showTipDialog(
   Payment payment,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final config = await ref.read(tipConfigProvider.future);
+  final TipConfig config;
+  try {
+    config = await ref.read(tipConfigProvider.future);
+  } on PaymentFailure catch (failure) {
+    // DEF-MOB-003: sin la config (sin red, 403, 404, 5xx) antes la excepción salía sin manejar
+    // del onPressed y el usuario no veía nada.
+    if (!context.mounted) return;
+    TekoToast.show(
+      context,
+      switch (failure) {
+        PaymentValidationFailure(:final backendMessage) =>
+          backendMessage ?? l10n.paymentTipError,
+        PaymentConflictFailure(:final backendMessage) =>
+          backendMessage ?? l10n.paymentTipError,
+        _ => l10n.paymentTipError,
+      },
+      variant: TekoToastVariant.error,
+    );
+    return;
+  }
   if (!context.mounted) return;
 
   final result = await showDialog<(TipMode, double)>(
