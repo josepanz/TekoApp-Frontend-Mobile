@@ -62,20 +62,23 @@ class AccountDeletionBanner extends ConsumerWidget {
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton(
-                key: const Key('account_deletion_banner_cancel_button'),
-                onPressed: cancelState.isLoading
-                    ? null
-                    : () => ref
-                        .read(cancelDeletionControllerProvider.notifier)
-                        .submit(),
-                child: cancelState.isLoading
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.accountDeletionBannerCancelButton),
+              child: Semantics(
+                identifier: 'account_deletion.banner.cancel_button',
+                child: TextButton(
+                  key: const Key('account_deletion_banner_cancel_button'),
+                  onPressed: cancelState.isLoading
+                      ? null
+                      : () => ref
+                          .read(cancelDeletionControllerProvider.notifier)
+                          .submit(),
+                  child: cancelState.isLoading
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.accountDeletionBannerCancelButton),
+                ),
               ),
             ),
           ],

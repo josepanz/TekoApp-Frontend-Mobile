@@ -126,11 +126,14 @@ class _TipDialogContentState extends State<_TipDialogContent> {
             spacing: 8,
             children: [
               for (final percentage in suggestedPercentages)
-                ChoiceChip(
-                  key: Key('tip_percentage_chip_$percentage'),
-                  label: Text('$percentage%'),
-                  selected: _selectedPercentage == percentage,
-                  onSelected: (_) => _selectPercentage(percentage),
+                Semantics(
+                  identifier: 'payments.tip.percentage_chip_$percentage',
+                  child: ChoiceChip(
+                    key: Key('tip_percentage_chip_$percentage'),
+                    label: Text('$percentage%'),
+                    selected: _selectedPercentage == percentage,
+                    onSelected: (_) => _selectPercentage(percentage),
+                  ),
                 ),
             ],
           ),
@@ -138,6 +141,7 @@ class _TipDialogContentState extends State<_TipDialogContent> {
             const SizedBox(height: 12),
             TekoInput(
               key: const Key('tip_custom_amount_field'),
+              semanticsIdentifier: 'payments.tip.custom_amount_field',
               label: l10n.paymentTipCustomAmountLabel,
               controller: _customAmountController,
               keyboardType: const TextInputType.numberWithOptions(
@@ -153,23 +157,26 @@ class _TipDialogContentState extends State<_TipDialogContent> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.paymentTipCancel),
         ),
-        TextButton(
-          key: const Key('tip_dialog_submit_button'),
-          onPressed: _canSubmit
-              ? () {
-                  final selected = _selectedPercentage;
-                  if (selected != null) {
-                    Navigator.of(
-                      context,
-                    ).pop((TipMode.percentage, selected.toDouble()));
-                  } else {
-                    Navigator.of(
-                      context,
-                    ).pop((TipMode.free, _customAmount!));
+        Semantics(
+          identifier: 'payments.tip.submit_button',
+          child: TextButton(
+            key: const Key('tip_dialog_submit_button'),
+            onPressed: _canSubmit
+                ? () {
+                    final selected = _selectedPercentage;
+                    if (selected != null) {
+                      Navigator.of(
+                        context,
+                      ).pop((TipMode.percentage, selected.toDouble()));
+                    } else {
+                      Navigator.of(
+                        context,
+                      ).pop((TipMode.free, _customAmount!));
+                    }
                   }
-                }
-              : null,
-          child: Text(l10n.paymentTipSubmit),
+                : null,
+            child: Text(l10n.paymentTipSubmit),
+          ),
         ),
       ],
     );

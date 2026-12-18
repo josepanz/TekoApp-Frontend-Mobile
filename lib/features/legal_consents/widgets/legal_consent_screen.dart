@@ -94,6 +94,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
             const SizedBox(height: 24),
             TekoButton(
               key: const Key('legal_consent_accept_button'),
+              semanticsIdentifier: 'legal.consent.accept_button',
               label: l10n.legalConsentAcceptButton,
               loading: controllerState.isLoading,
               onPressed: documents.isNotEmpty &&
@@ -104,6 +105,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
             const SizedBox(height: 12),
             TekoButton(
               key: const Key('legal_consent_decline_button'),
+              semanticsIdentifier: 'legal.consent.decline_button',
               label: l10n.legalConsentCancelButton,
               variant: TekoButtonVariant.ghost,
               onPressed: () => context.pop(false),
@@ -160,13 +162,16 @@ class _PendingDocumentTile extends StatelessWidget {
               ),
               child: Text(l10n.legalConsentOpenDocumentButton),
             ),
-            CheckboxListTile(
-              key: Key('legal_consent_checkbox_${document.referenceId}'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: checked,
-              onChanged: (value) => onCheckedChanged(value ?? false),
-              title: Text(l10n.legalConsentAcceptCheckboxLabel),
+            Semantics(
+              identifier: 'legal.consent.document_checkbox',
+              child: CheckboxListTile(
+                key: Key('legal_consent_checkbox_${document.referenceId}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: checked,
+                onChanged: (value) => onCheckedChanged(value ?? false),
+                title: Text(l10n.legalConsentAcceptCheckboxLabel),
+              ),
             ),
           ],
         ),
