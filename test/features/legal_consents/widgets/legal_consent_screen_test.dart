@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tekoapp_mobile/features/legal_consents/data/legal_consents_repository.dart';
+import 'package:tekoapp_mobile/features/legal_consents/models/legal_consents_failure.dart';
 import 'package:tekoapp_mobile/features/legal_consents/models/legal_document_type.dart';
 import 'package:tekoapp_mobile/features/legal_consents/models/legal_document_version.dart';
 import 'package:tekoapp_mobile/features/legal_consents/models/user_consent.dart';
@@ -152,5 +153,54 @@ void main() {
 
     // Assert
     expect(find.text('No tenés documentos pendientes'), findsOneWidget);
+  });
+  // CP-MOB-CUM-020..023 (W4, M9): fallos al aceptar (DEF-MOB-004) y al cargar los pendientes.
+  const acceptError = 'No pudimos registrar tu aceptación — intentá de nuevo';
+  final acceptFailures = <String, (LegalConsentsFailure, String)>{
+    'sin red / 5xx': (
+      const LegalConsentsServiceUnavailableFailure(),
+      acceptError,
+    ),
+    '409 explicado': (
+      const LegalConsentsConflictFailure('Esa versión ya no está vigente'),
+      'Esa versión ya no está vigente',
+    ),
+    '400 con detalle por campo': (
+      const LegalConsentsValidationFailure(
+          'legalDocumentVersionId must be a UUID'),
+      'legalDocumentVersionId must be a UUID',
+    ),
+  };
+  for (final entry in acceptFailures.entries) {
+    testWidgets('aceptar con error ${entry.key} avisa al usuario', (
+      tester,
+    ) async {
+      when(
+        () => repository.fetchPendingConsents(),
+      ).thenAnswer((_) async => [_version]);
+      when(() => repository.acceptConsent('ver-1')).thenThrow(entry.value.$1);
+      await _pumpScreen(tester, repository);
+
+      await tester.tap(find.byKey(const Key('legal_consent_checkbox_ver-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('legal_consent_accept_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(entry.value.$2), findsOneWidget);
+      expect(
+          find.byKey(const Key('legal_consent_accept_button')), findsOneWidget);
+    });
+  }
+
+  testWidgets('si no se pueden cargar los pendientes ofrece reintentar', (
+    tester,
+  ) async {
+    when(() => repository.fetchPendingConsents())
+        .thenThrow(const LegalConsentsServiceUnavailableFailure());
+
+    await _pumpScreen(tester, repository);
+
+    expect(find.text('No tenés documentos pendientes'), findsNothing);
+    expect(find.text('Reintentar'), findsOneWidget);
   });
 }
