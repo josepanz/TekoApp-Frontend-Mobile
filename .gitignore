@@ -1,6 +1,8 @@
 # Miscellaneous
 *.class
 *.lock
+# App (no paquete): el lock se versiona para builds reproducibles y para que Trivy/osv-scanner/Dependabot lo lean.
+!pubspec.lock
 *.log
 *.pyc
 *.swp
