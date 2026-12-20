@@ -69,8 +69,8 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Trazabilidad | M8; degradación controlada |
 | Precondiciones | Stream `subscriptionError` controlable; repositorio con última ubicación conocida |
 | Pasos | 1. Emitir `subscriptionError` del asignado y verificar el fallback. 2. Repetir con otro profesional. |
-| Datos de prueba | Ids y coordenadas del test |
-| Resultado esperado | Fallback activo solo para el asignado |
+| Datos de prueba | Ids numéricos y `referenceId` (UUID) del test; `subscriptionError` trae el UUID tal como se mandó |
+| Resultado esperado | Fallback activo solo para el asignado (comparación por `referenceId`) |
 | Automatizado en | `test/features/locations/providers/assigned_professional_location_provider_test.dart` — `ante subscriptionError cae a la posición aproximada` y `un subscriptionError de otro profesional no activa el fallback` |
 
 ## CP-MOB-LOC-006 — Servicio socket suscribe antes de conectar y re-suscribe al reconectar
@@ -83,7 +83,7 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Trazabilidad | M8 (WS subscribe/unsubscribe); M-03 |
 | Precondiciones | Socket.IO falso en el test |
 | Pasos | 1. Suscribir y luego conectar. 2. Simular reconexión. 3. Desuscribir y reconectar. |
-| Datos de prueba | Id de profesional del test |
+| Datos de prueba | `referenceId` (UUID) del profesional: `subscribeToProfessional`/`unsubscribeFromProfessional` mandan `{ professionalId: "<UUID>" }` (el `id` numérico da `subscriptionError`) |
 | Resultado esperado | Emisión al conectar, re-emisión al reconectar, ninguna tras unsubscribe |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `suscribir antes de conectar emite al conectarse`, `re-suscribe tras reconectar` y `unsubscribe saca al profesional de las re-suscripciones` (grupo `SocketIoLocationsSocketService — salas de ubicación exacta`) |
 
@@ -97,8 +97,8 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Trazabilidad | M8 |
 | Precondiciones | Igual que CP-MOB-LOC-006 |
 | Pasos | 1. Emitir cada evento desde el socket falso. 2. Escuchar el stream correspondiente. |
-| Datos de prueba | Payloads del test |
-| Resultado esperado | Cada evento llega por su stream |
+| Datos de prueba | Payloads del test: `exactLocationUpdated` con `professionalId` numérico; `subscriptionError` con el UUID enviado |
+| Resultado esperado | Cada evento llega por su stream; `subscriptionError.professionalId` es String |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `expone exactLocationUpdated y subscriptionError como streams` |
 
 ## CP-MOB-LOC-008 — El mapa muestra el aviso de ubicación aproximada
@@ -156,3 +156,16 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Resultado esperado | `services.detail.tracking_map` visible y el marcador se desplaza al mover el GPS |
 | Automatizado en | `.maestro/m8-tracking-profesional-emite.yaml`, `.maestro/m8-tracking-cliente-ve.yaml` (sin ejecutar: no hay emulador) |
 
+## CP-MOB-LOC-009 — `connect_error: unauthorized` del socket de ubicaciones
+
+| Campo | Contenido |
+|---|---|
+| Título | Un token inválido rechazado por el middleware del gateway (`connect_error` con mensaje `unauthorized`) se maneja: con token renovado se reconecta; con el mismo token se pasa a `error` y se corta sin esperar los reintentos |
+| Tipo / Nivel | unitaria · servicio |
+| Prioridad | P1 |
+| Trazabilidad | BE PR #64 (handshake autenticado por middleware); M-03 |
+| Precondiciones | Socket.IO falso y `tokenReader` controlable |
+| Pasos | 1. Emitir `connect_error` `unauthorized` con el mismo token. 2. Repetir con un token distinto en el storage. 3. Emitir un `connect_error` que no es `unauthorized`. |
+| Datos de prueba | Mensaje como `String` y como objeto `{message}` |
+| Resultado esperado | 1. `error` + `disconnected`. 2. `reconnecting` y se reintenta. 3. Sigue el conteo normal de reintentos |
+| Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — grupo `SocketIoLocationsSocketService — connect_error unauthorized` |
