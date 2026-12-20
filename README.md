@@ -176,6 +176,9 @@ sin volver a abrir Xcode. Usar la IP LAN de la Mac en `API_BASE_URL`, no `localh
 
 - `.github/workflows/ci.yml` — `flutter analyze` + `flutter test` en cada push/PR a
   `develop`/`qa`/`master`.
+- `.github/workflows/security.yml` — seguridad automática (CodeQL, Semgrep, Trivy, osv-scanner,
+  gitleaks) en push/PR y semanal; más `.github/dependabot.yml`. Detalle en `ARCHITECTURE.md`
+  (sección CI/CD) y `.github/SECURITY.md`.
 - `.github/workflows/build.yml` — build de validación por ambiente (disparo manual, elegís
   `dev`/`qa`/`prod` — mismo mapeo de ramas que el resto del ecosistema, ver
   `openspec/decisions.md`): APK debug de Android + build de iOS para simulador, sin firma.

@@ -21,3 +21,20 @@ Incluí, si es posible:
 ## Alcance
 
 Rama `develop` y la última versión publicada. Las credenciales nunca se versionan: si encontrás un secreto en el historial, reportalo por este mismo canal.
+
+## Controles automáticos
+
+- **Análisis estático**: CodeQL (workflows y código nativo Android), Semgrep con reglas propias
+  en `.semgrep/` (logs de datos sensibles, `http://`, certificados sin validar, tokens fuera de
+  `flutter_secure_storage`).
+- **Dependencias**: Trivy y osv-scanner sobre `pubspec.lock`; Dependabot semanal.
+- **Secretos**: gitleaks sobre toda la historia en cada push/PR. Nunca se versionan
+  `dart_defines*.json` reales ni `key.properties`/keystores (ver `.gitignore`).
+- **Cadena de suministro**: acciones fijadas por SHA, `permissions:` mínimos y SBOM CycloneDX
+  adjunto a cada release.
+- **App Android**: sin backups (`allowBackup=false`), tráfico solo HTTPS en release
+  (`network_security_config`) y release ofuscado (`--obfuscate --split-debug-info`).
+
+Para suprimir un hallazgo de una herramienta: justificación escrita junto a la supresión
+(`# nosemgrep: <regla>` con motivo, `.trivyignore` o allowlist de `.gitleaks.toml`) y revisión
+en el PR.
