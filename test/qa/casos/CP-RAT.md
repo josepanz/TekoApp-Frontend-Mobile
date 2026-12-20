@@ -17,6 +17,14 @@ Automatizados con Dio mockeado, locale es. Los flujos Maestro están escritos y 
 | CP-MOB-RAT-015/016 | La config de propinas falla (sin red, 403, 404): se avisa y no se abre el diálogo | widget | P1 | toast, sin excepción sin manejar | `tip_dialog_test.dart` · si la config de propinas falla (...) |
 | CP-MOB-RAT-020 | Flujo: calificar 5 estrellas + propina PERCENTAGE 10 % | e2e Maestro | P2 | "Calificación enviada" y "¡Gracias! Propina enviada" | `.maestro/m7-calificar-propina.yaml` (escrito, sin ejecutar) |
 | CP-MOB-RAT-021 | Flujo: propina FREE | e2e Maestro | P2 | "¡Gracias! Propina enviada" | `.maestro/m7-propina-libre.yaml` (escrito, sin ejecutar) |
-| CP-MOB-RAT-030 | Flujo: abrir disputa de pago | e2e Maestro | P2 | BLOQUEADO: la app no tiene UI de disputas (DEF-MOB-006) | `.maestro/pendientes/m7-abrir-disputa.yaml` (ids tentativos, no ejecutable) |
+| CP-MOB-RAT-030 | Flujo: abrir disputa de pago | e2e Maestro | P2 | Ver CP-MOB-DSP-040 en `CP-DSP.md` (DEF-MOB-006 resuelto) | `.maestro/m7-abrir-disputa.yaml` (escrito, sin ejecutar) |
 
 Cobertura previa que se mantiene: `payment_detail_screen_test.dart` (propina PERCENTAGE con chip, propina ya dejada, reembolso) y `ratings_repository_test.dart` / `rate` en `service_detail_screen_test.dart`.
+
+Propinas según la configuración del servidor (DEF-MOB-007): ver CP-MOB-RAT-017..019 abajo.
+
+| ID | Título | Tipo | Prio | Resultado esperado | Automatizado en |
+|---|---|---|---|---|---|
+| CP-MOB-RAT-017 | Con `isEnabled=false` no se ofrece la propina | widget | P1 | no existe el botón de propina | `tip_dialog_test.dart` · con propinas deshabilitadas no ofrece el botón de propina |
+| CP-MOB-RAT-018 | Con `isMandatory=true` el diálogo no se puede omitir | widget | P1 | aviso de obligatoria, sin "Cancelar", tocar afuera/atrás no cierra, confirmar deshabilitado hasta elegir | `tip_dialog_test.dart` · con propina obligatoria avisa y el diálogo no se puede omitir |
+| CP-MOB-RAT-019 | Con propina opcional el diálogo se puede cancelar | widget | P2 | existe "Cancelar" y cierra | `tip_dialog_test.dart` · con propina opcional el diálogo se puede cancelar |
