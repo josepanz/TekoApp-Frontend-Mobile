@@ -1,3 +1,9 @@
+## [1.3.0-develop.6](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.5...v1.3.0-develop.6) (2026-12-20)
+
+### Documentation
+
+* cierre de W4 en el estado del ecosistema y el roadmap ([#94](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/94)) ([e94d7c4](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e94d7c496cdc11541915e3d6ffab79c68f229b17))
+
 ## [1.3.0-develop.5](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.4...v1.3.0-develop.5) (2026-12-20)
 
 ### Features
