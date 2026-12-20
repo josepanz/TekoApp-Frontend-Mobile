@@ -407,6 +407,8 @@
       }
     }
   },
+  "paymentTipMandatoryNote": "La propina es obligatoria para este pago: elegí un porcentaje o un monto.",
+  "paymentTipDisabled": "Las propinas están deshabilitadas por ahora.",
   "paymentTipButton": "Dejar propina",
   "paymentTipDialogTitle": "Dejar propina",
   "paymentTipCustomAmountLabel": "Otro monto",

@@ -315,6 +315,8 @@
   "paymentRefundError": "Could not process the refund — try again",
   "paymentRefundSuccess": "Refund processed",
   "paymentTipLabel": "Tip: Gs. {amount}",
+  "paymentTipMandatoryNote": "A tip is required for this payment: choose a percentage or an amount.",
+  "paymentTipDisabled": "Tips are currently disabled.",
   "paymentTipButton": "Leave a tip",
   "paymentTipDialogTitle": "Leave a tip",
   "paymentTipCustomAmountLabel": "Custom amount",
