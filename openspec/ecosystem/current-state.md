@@ -73,12 +73,20 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | W1 | Autenticación y catálogos | Mergeada (2026-10-13) |
 | W2 | Onboarding profesional y marketplace multi-rol | Mergeada (2026-11-20) |
 | **W3** | Presupuesto, contrato, pagos, promociones, pasarela + 8 pantallas web + rediseño UI | **Mergeada 2026-12-11** (BE #55, Web #39, Mobile #86) |
-| W4 | Calificaciones, seguimiento GPS y bitácora, cumplimiento | Pendiente |
+| **W4** | Calificaciones, propinas y disputas, seguimiento en vivo, cumplimiento | **Mergeada 2026-12-20** (BE #62, Web #46, Mobile #93) |
 | W5 | Admin y auditoría, notificaciones, accesibilidad y capturas completas | Pendiente |
 | W6 | Auditoría de performance y UI/UX → backlog priorizado | Pendiente |
 | W7 | e2e real nightly en GitHub Actions, con interruptor `E2E_NIGHTLY_ENABLED` | Pendiente, aprobado para el final |
 
-### 4.3 Números de W3
+### 4.3 Números de W4
+
+| Repo | Unitarias | e2e real | Otros |
+|---|---|---|---|
+| Backend | 1936/1936 | 453/453 × 3 corridas | Lint, format y build sin observaciones |
+| Web | 553/553 | 139/139 × 3 corridas | Visual 273/273 sin diferencias; axe sin violaciones graves |
+| Mobile | 709/709 | — (Maestro sin dispositivo) | `flutter analyze` sin observaciones |
+
+### 4.4 Números de W3
 
 | Repo | Unitarias | e2e real | Otros |
 |---|---|---|---|
@@ -102,6 +110,9 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | Robustez | Errores de validación devolvían 500 | Envelope de error uniforme con 400 |
 | Producto | No se llegaba a Mi perfil ni al logout en mobile | Acceso desde la barra superior |
 | Auth | El logout no invalidaba el token | Lista de tokens revocados en Redis |
+| Auth | Cinco intentos fallidos bloqueaban la cuenta para siempre (y un tercero podía bloquear a cualquiera) | Bloqueo temporal con espera creciente y aviso por correo |
+| Privacidad | Las reseñas públicas exponían email y teléfono del autor | Solo nombre y apellido |
+| Privacidad | La anonimización dejaba las contraseñas guardadas | Se borran en la misma transacción |
 
 ## 6. Funcionalidades agregadas durante el plan
 - Reactivación de profesionales suspendidos con motivo obligatorio e historial de estados auditado.
@@ -133,7 +144,7 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | Auditoría | `AuditInterceptor` existe pero no está registrado: muchas acciones no guardan el actor | W5 |
 | Cobertura backend | Funciones 75 % (umbral 80) y ramas 67 % (umbral 70) | Refuerzo de tests |
 | Mobile | Ejecutar los flujos Maestro en un emulador liviano | Al final del plan |
-| Mobile | Aplicar el cupón con el mismo precio que usa el servidor | W4 |
+| Mobile | Aplicar el cupón con el mismo precio que usa el servidor | W5 |
 | Mobile | Secret de Basic Auth embebido en la app | Decisión técnica pendiente |
 | Mobile | CI fijado en Flutter 3.44.8: desde 3.47 `material.dart` está deprecado (migrar a `material_ui`) | Decisión técnica pendiente |
 | Web | UI-WEB-005/007/008/010 parciales: geocoding pago, endpoint de nombres en pagos, serie histórica para el dashboard | José (costo) y backend |
@@ -145,8 +156,8 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 ## 9. Próximos pasos
 El detalle con checklist está en [`roadmap.md`](roadmap.md).
 
-1. Arrancar W4 (W3 mergeada el 2026-12-11) y, en paralelo, la Fase S de seguridad y calidad (S0 y S1).
-2. W4 → W5 → W6 → W7 según [`e2e-master-plan.md`](e2e-master-plan.md), cada una con su par de la Fase S.
+1. Arrancar W5 (W4 mergeada el 2026-12-20) y, en paralelo, S1 de la Fase S (herramientas en CI).
+2. W5 → W6 → W7 según [`e2e-master-plan.md`](e2e-master-plan.md), cada una con su par de la Fase S.
 3. Emulador liviano y corrida de Maestro en mobile.
 4. Promoción a `master` sin hallazgos críticos ni altos; después, conexión real con Dinelco.
 5. Facturación electrónica SIFEN (referencias y pasos en `roadmap.md`).
