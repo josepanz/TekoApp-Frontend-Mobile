@@ -20,3 +20,26 @@ class NoConnectionFailure extends LoginFailure {
 class ServiceUnavailableFailure extends LoginFailure {
   const ServiceUnavailableFailure();
 }
+
+/// 429 `ACCOUNT_TEMPORARILY_LOCKED` (DEF-BE-070) — demasiados intentos fallidos consecutivos; el
+/// backend bloquea el login un tiempo (5 min, se duplica en cada bloqueo sucesivo) y avisa al
+/// dueño por email. [retryAfter] es `null` si el backend no informó cuánto falta.
+class AccountLockedFailure extends LoginFailure {
+  const AccountLockedFailure({this.retryAfter, this.lockedUntil});
+
+  final Duration? retryAfter;
+  final DateTime? lockedUntil;
+
+  /// Minutos de espera redondeados hacia arriba (mínimo 1); `null` si se desconoce.
+  int? get retryAfterMinutes {
+    final wait = retryAfter;
+    if (wait == null) return null;
+    final minutes = (wait.inSeconds / 60).ceil();
+    return minutes < 1 ? 1 : minutes;
+  }
+}
+
+/// 401 `USER_BLOCKED` — bloqueo administrativo de la cuenta (no se levanta esperando).
+class AccountBlockedFailure extends LoginFailure {
+  const AccountBlockedFailure();
+}

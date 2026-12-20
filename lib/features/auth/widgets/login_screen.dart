@@ -53,6 +53,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String _errorMessage(AppLocalizations l10n, Object? error) {
     return switch (error) {
       InvalidCredentialsFailure() => l10n.loginErrorInvalidCredentials,
+      AccountLockedFailure(:final retryAfterMinutes) =>
+        retryAfterMinutes == null
+            ? l10n.loginErrorAccountLockedNoTime
+            : l10n.loginErrorAccountLocked(retryAfterMinutes),
+      AccountBlockedFailure() => l10n.loginErrorAccountBlocked,
       NoConnectionFailure() => l10n.loginErrorNoConnection,
       ServiceUnavailableFailure() => l10n.loginErrorServiceUnavailable,
       _ => l10n.loginErrorServiceUnavailable,

@@ -190,6 +190,51 @@ void main() {
   );
 
   testWidgets(
+    'muestra el bloqueo temporal con los minutos redondeados hacia arriba',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(
+        tester,
+        error: const AccountLockedFailure(retryAfter: Duration(seconds: 301)),
+      );
+
+      // Assert
+      expect(
+        find.textContaining('Acceso bloqueado temporalmente'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('6 minutos'), findsOneWidget);
+      expect(find.textContaining('Revisá tu correo'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'muestra el bloqueo temporal sin minutos si el backend no informó el tiempo',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(tester, error: const AccountLockedFailure());
+
+      // Assert
+      expect(find.textContaining('unos minutos'), findsOneWidget);
+      expect(find.textContaining('Revisá tu correo'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'muestra el mensaje de cuenta bloqueada por soporte',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(tester, error: const AccountBlockedFailure());
+
+      // Assert
+      expect(
+        find.text('Tu cuenta está bloqueada. Contactá a soporte.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
     'deshabilita el formulario y muestra el spinner mientras carga',
     (tester) async {
       // Arrange & Act
