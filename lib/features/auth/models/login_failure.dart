@@ -43,3 +43,20 @@ class AccountLockedFailure extends LoginFailure {
 class AccountBlockedFailure extends LoginFailure {
   const AccountBlockedFailure();
 }
+
+/// 429 sin `ACCOUNT_TEMPORARILY_LOCKED` — límite general de pedidos (rate limit del servidor), no
+/// un bloqueo de la cuenta: no se avisa por email ni hay que revisar el correo. [retryAfter] sale
+/// del header `Retry-After` (o `details.retryAfter`) y es `null` si no vino.
+class RateLimitedFailure extends LoginFailure {
+  const RateLimitedFailure({this.retryAfter});
+
+  final Duration? retryAfter;
+
+  /// Segundos de espera redondeados hacia arriba (mínimo 1); `null` si se desconoce.
+  int? get retryAfterSeconds {
+    final wait = retryAfter;
+    if (wait == null) return null;
+    final seconds = wait.inSeconds;
+    return seconds < 1 ? 1 : seconds;
+  }
+}

@@ -258,7 +258,7 @@ void main() {
     );
 
     test(
-      'lanza AccountLockedFailure con el header Retry-After cuando el 429 no trae código',
+      'un 429 sin errorCode es RateLimitedFailure con el header Retry-After, no bloqueo de cuenta',
       () async {
         // Arrange
         stubLoginError(
@@ -275,24 +275,20 @@ void main() {
         await expectLater(
           repository.login(email: 'user@test.com', password: 'x'),
           throwsA(
-            isA<AccountLockedFailure>()
+            isA<RateLimitedFailure>()
                 .having(
                   (f) => f.retryAfter,
                   'retryAfter',
                   const Duration(seconds: 61),
                 )
-                .having(
-                  (f) => f.retryAfterMinutes,
-                  'minutos (redondeo hacia arriba)',
-                  2,
-                ),
+                .having((f) => f.retryAfterSeconds, 'segundos', 61),
           ),
         );
       },
     );
 
     test(
-      'AccountLockedFailure sin tiempo informado cuando el 429 no trae ningún dato',
+      'un 429 sin ningún dato es RateLimitedFailure sin tiempo informado',
       () async {
         // Arrange
         stubLoginError(status: 429);
@@ -301,12 +297,31 @@ void main() {
         await expectLater(
           repository.login(email: 'user@test.com', password: 'x'),
           throwsA(
-            isA<AccountLockedFailure>().having(
-              (f) => f.retryAfterMinutes,
-              'minutos',
+            isA<RateLimitedFailure>().having(
+              (f) => f.retryAfterSeconds,
+              'segundos',
               isNull,
             ),
           ),
+        );
+      },
+    );
+
+    test(
+      'un 429 con otro errorCode (no el de bloqueo de cuenta) tampoco es AccountLockedFailure',
+      () async {
+        // Arrange
+        stubLoginError(
+          status: 429,
+          data: {
+            'error': {'errorCode': 'THROTTLED', 'message': 'ThrottlerException'},
+          },
+        );
+
+        // Act & Assert
+        await expectLater(
+          repository.login(email: 'user@test.com', password: 'x'),
+          throwsA(isA<RateLimitedFailure>()),
         );
       },
     );
