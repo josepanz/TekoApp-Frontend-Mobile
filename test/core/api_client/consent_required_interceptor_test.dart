@@ -191,6 +191,46 @@ void main() {
   );
 
   test(
+    'CP-MOB-CUM-059: no vuelve a pedir consentimiento si el request reintentado da CONSENT_REQUIRED otra vez',
+    () async {
+      // Arrange — reintentar solo una vez: evita un loop si falta otro documento.
+      final first = errorWith(
+        path: '/services',
+        statusCode: 403,
+        errorCode: 'CONSENT_REQUIRED',
+      );
+      var calls = 0;
+      final interceptor = ConsentRequiredInterceptor(dio, () async {
+        calls++;
+        return true;
+      });
+      late RequestOptions retried;
+      when(() => dio.fetch<dynamic>(any())).thenAnswer((invocation) async {
+        retried = invocation.positionalArguments.first as RequestOptions;
+        throw errorWith(
+          path: '/services',
+          statusCode: 403,
+          errorCode: 'CONSENT_REQUIRED',
+        );
+      });
+
+      // Act
+      interceptor.onError(first, handler);
+      await pumpEventQueue();
+      final second = DioException(
+        requestOptions: retried,
+        response: first.response,
+      );
+      interceptor.onError(second, handler);
+      await pumpEventQueue();
+
+      // Assert
+      expect(calls, 1);
+      verify(() => handler.next(second)).called(1);
+    },
+  );
+
+  test(
     'si el flujo de consentimiento nunca resuelve, no se cuelga: falla por timeout (M-06)',
     () async {
       // Arrange — el bridge nunca completa su Completer (bridge sin listener, push

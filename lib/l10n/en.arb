@@ -362,6 +362,7 @@
   "legalConsentCancelButton": "Not now",
   "legalConsentAcceptError": "We couldn't record your acceptance — try again",
   "legalConsentNoPendingDocuments": "You have no pending documents",
+  "userContentConsentDeclined": "You need to accept the user content liability disclaimer to continue",
   "privacyAndDataScreenTitle": "Privacy and data",
   "privacyDataConsentsHistoryTitle": "Accepted documents",
   "privacyDataConsentsHistoryEmpty": "You haven't accepted any document yet",

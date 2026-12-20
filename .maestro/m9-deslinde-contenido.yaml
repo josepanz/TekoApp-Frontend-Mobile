@@ -1,0 +1,51 @@
+# CP-MOB-CUM-060 (test/qa/casos/CP-CUM.md) - M9: aceptar el deslinde de responsabilidad por
+# contenido (USER_CONTENT_LIABILITY_DISCLAIMER) antes de calificar.
+# ESCRITO, SIN EJECUTAR (sin emulador ni dispositivo).
+# Prerrequisitos (los crea el helper e2e del backend, NO el seed base):
+#   - staff publico una version de USER_CONTENT_LIABILITY_DISCLAIMER que cliente_a NO acepto;
+#   - CONSENT_USER_CONTENT_LIABILITY_REQUIRED no esta en "false";
+#   - servicio "Reparación E2E W4" de cliente_a en COMPLETED, con pro_aprobado, sin calificar.
+# Antes de enviar la calificacion la app consulta GET /legal/consents/pending y, al haber un
+# deslinde pendiente, abre /legal/consentimiento; al aceptar sigue sola con el POST /ratings.
+appId: py.com.tekoapp.mobile
+tags:
+  - m9
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cliente_a@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.my_services_button
+- tapOn: "Reparación E2E W4"
+- scrollUntilVisible:
+    element:
+      id: services.detail.rate_button
+    timeout: 20000
+- tapOn:
+    id: services.detail.rate_button
+- tapOn:
+    id: ratings.rate.star_5
+- tapOn:
+    id: ratings.rate.comment_field
+- inputText: "Muy buen trabajo"
+- hideKeyboard
+- tapOn:
+    id: ratings.rate.submit_button
+# Aparece el documento pendiente con su nombre antes de calificar.
+- extendedWaitUntil:
+    visible: "Deslinde de responsabilidad por contenido"
+    timeout: 20000
+# Boton deshabilitado hasta tildar el documento.
+- tapOn:
+    id: legal.consent.document_checkbox
+- tapOn:
+    id: legal.consent.accept_button
+# Al aceptar se envia la calificacion original sin que el usuario repita nada.
+- extendedWaitUntil:
+    visible: "Calificación enviada"
+    timeout: 20000
+- takeScreenshot: build/qa/maestro/m9-deslinde-aceptado

@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_state_view.dart';
 import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_input.dart';
+import '../../legal_consents/models/consent_declined_failure.dart';
 import '../../categories/models/category.dart';
 import '../../categories/models/service_type.dart';
 import '../../categories/providers/categories_provider.dart';
@@ -98,6 +99,7 @@ class _RequestServiceScreenState extends ConsumerState<RequestServiceScreen> {
   String _submitErrorMessage(AppLocalizations l10n, Object? error) {
     return switch (error) {
       ServiceValidationFailure() => l10n.requestServiceErrorValidation,
+      ConsentDeclinedFailure() => l10n.userContentConsentDeclined,
       _ => l10n.requestServiceErrorServiceUnavailable,
     };
   }

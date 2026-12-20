@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../legal_consents/providers/user_content_consent_preflight_provider.dart';
 import 'ratings_repository_provider.dart';
 import 'service_ratings_provider.dart';
 
@@ -46,6 +47,8 @@ class RateController extends AsyncNotifier<void> {
   Future<void> _run(String serviceId, Future<void> Function() action) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
+      // Ver `userContentConsentPreflightProvider`: si el usuario rechaza el deslinde lanza y no se manda.
+      await ref.read(userContentConsentPreflightProvider)();
       await action();
       ref.invalidate(serviceRatingsProvider(serviceId));
     });

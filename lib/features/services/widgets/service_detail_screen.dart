@@ -15,6 +15,7 @@ import '../../../shared/widgets/teko_card.dart';
 import '../../legal_consents/models/ai_disclosure_entity_type.dart';
 import '../../locations/providers/assigned_professional_location_provider.dart';
 import '../../locations/providers/locations_socket_provider.dart';
+import '../../legal_consents/models/consent_declined_failure.dart';
 import '../../ratings/models/rating_failure.dart';
 import '../../ratings/models/rating_type.dart';
 import '../../ratings/providers/rate_controller_provider.dart';
@@ -102,7 +103,10 @@ class _ServiceDetailBody extends StatelessWidget {
               service.professional != null) ...[
             const SizedBox(height: 24),
             _AssignedProfessionalTrackingSection(
-              professionalId: service.professional!.id,
+              professional: (
+                id: service.professional!.id,
+                referenceId: service.professional!.referenceId,
+              ),
             ),
           ],
           if (service.professional != null) ...[
@@ -154,15 +158,15 @@ class _ServiceDetailBody extends StatelessWidget {
 /// de dejar el mapa congelado en silencio. Vuelve a la normalidad sola (el badge desaparece) en
 /// cuanto el socket reconecta.
 class _AssignedProfessionalTrackingSection extends ConsumerWidget {
-  const _AssignedProfessionalTrackingSection({required this.professionalId});
+  const _AssignedProfessionalTrackingSection({required this.professional});
 
-  final int professionalId;
+  final AssignedProfessionalKey professional;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final location = ref.watch(
-      assignedProfessionalLocationProvider(professionalId),
+      assignedProfessionalLocationProvider(professional),
     );
     final position = location.valueOrNull;
     if (position == null) return const SizedBox.shrink();
@@ -348,6 +352,7 @@ class _RateProfessionalButton extends ConsumerWidget {
       null => l10n.ratingSuccessMessage,
       RatingValidationFailure(:final backendMessage) =>
         backendMessage ?? l10n.ratingError,
+      ConsentDeclinedFailure() => l10n.userContentConsentDeclined,
       _ => l10n.ratingError,
     };
     TekoToast.show(

@@ -267,4 +267,79 @@ void main() {
       expect(find.text('Revisá los datos ingresados'), findsOneWidget);
     },
   );
+
+  // CP-MOB-CUM-056 (W4 deslinde): deslinde de contenido pendiente y el usuario no lo acepta.
+  testWidgets(
+    'con el deslinde de contenido pendiente y sin aceptarlo no crea el servicio y avisa',
+    (tester) async {
+      // Arrange — sin `ConsentGateway` en el árbol el puente resuelve "no aceptó".
+      when(
+        () => dio.get<List<dynamic>>('/legal/consents/pending'),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/legal/consents/pending'),
+          data: [
+            {
+              'referenceId': 'ver-disclaimer',
+              'documentType': 'USER_CONTENT_LIABILITY_DISCLAIMER',
+              'countryId': null,
+              'version': '1.0.0',
+              'contentUrl': 'https://tekoapp.com.py/legal/deslinde',
+              'publishedAt': '2026-12-01T00:00:00.000Z',
+              'isActive': true,
+            },
+          ],
+        ),
+      );
+      await _pumpScreen(
+        tester,
+        dio: dio,
+        locationFetcher: () async =>
+            const DeviceLatLng(latitude: -25.2, longitude: -57.5),
+      );
+
+      // Act
+      await tester.tap(find.byKey(const Key('request_service_category_field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plomería').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('request_service_type_field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Instalación').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Título'),
+        'Reparación',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Descripción'),
+        'Necesito una reparación',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Dirección'),
+        'Calle 1',
+      );
+      await tester.tap(find.byKey(const Key('request_service_locate_button')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('request_service_submit_button')),
+      );
+      await tester.tap(find.byKey(const Key('request_service_submit_button')));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        find.text(
+          'Necesitás aceptar el deslinde de responsabilidad por contenido para continuar',
+        ),
+        findsOneWidget,
+      );
+      verifyNever(
+        () => dio.post<Map<String, dynamic>>(
+          '/services',
+          data: any(named: 'data'),
+        ),
+      );
+    },
+  );
 }

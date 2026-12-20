@@ -45,10 +45,10 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   void emit(ProfessionalLocationUpdate update) => _listener?.call(update);
 
   @override
-  void subscribeToProfessional(int professionalId) {}
+  void subscribeToProfessional(String professionalId) {}
 
   @override
-  void unsubscribeFromProfessional(int professionalId) {}
+  void unsubscribeFromProfessional(String professionalId) {}
 
   @override
   Stream<ProfessionalLocationUpdate> get exactLocationUpdates =>

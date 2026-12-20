@@ -468,6 +468,7 @@
   "legalConsentCancelButton": "Ahora no",
   "legalConsentAcceptError": "No pudimos registrar tu aceptación — intentá de nuevo",
   "legalConsentNoPendingDocuments": "No tenés documentos pendientes",
+  "userContentConsentDeclined": "Necesitás aceptar el deslinde de responsabilidad por contenido para continuar",
   "privacyAndDataScreenTitle": "Privacidad y datos",
   "privacyDataConsentsHistoryTitle": "Documentos aceptados",
   "privacyDataConsentsHistoryEmpty": "Todavía no aceptaste ningún documento",

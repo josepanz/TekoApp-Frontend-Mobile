@@ -13,13 +13,23 @@ import 'locations_socket_provider.dart';
 /// - Carga inicial: `GET /locations/professional/:id` (coordenada exacta, el backend la autoriza
 ///   por servicio activo). `null` = todavía no compartió ubicación (404 esperado).
 /// - En vivo: se suscribe a la sala del profesional (`subscribeToProfessional`) y escucha
-///   `exactLocationUpdated`. El `professionalId` es el `id` interno (Int) del profesional, el que
-///   ya trae `Service.professionalId`. Se desuscribe al dispose (pantalla cerrada, otro servicio
+///   `exactLocationUpdated`. La suscripción se hace con el `referenceId` (UUID) del profesional
+///   (`professional.referenceId` del detalle del servicio); el backend ya no acepta el `id`
+///   numérico ahí. En cambio los eventos emitidos (`locationUpdated`, `exactLocationUpdated`)
+///   siguen trayendo el `professionalId` NUMÉRICO, así que el `id` sigue sirviendo para el GET
+///   inicial y para filtrar eventos. Se desuscribe al dispose (pantalla cerrada, otro servicio
 ///   o servicio terminado: `autoDispose` + family por profesional).
 /// - Si el backend rechaza la suscripción (`subscriptionError`) cae a la posición APROXIMADA del
 ///   canal global `locationUpdated` — sin romper el stream.
+/// Identifica al profesional asignado con las dos claves que necesita el tracking: [id] (numérico,
+/// GET inicial y matching de eventos emitidos) y [referenceId] (UUID, suscripción por socket).
+typedef AssignedProfessionalKey = ({int id, String referenceId});
+
 final assignedProfessionalLocationProvider = StreamProvider.autoDispose
-    .family<ProfessionalLastLocation?, int>((ref, professionalId) async* {
+    .family<ProfessionalLastLocation?, AssignedProfessionalKey>(
+        (ref, key) async* {
+  final professionalId = key.id;
+  final professionalReferenceId = key.referenceId;
   // `autoDispose` puede tirar abajo este provider mientras alguno de los `await` de abajo está en
   // vuelo (pantalla cerrada antes de que resuelva el fetch inicial) — riverpod 2.x no expone
   // `ref.mounted` (recién en 3.x), así que se rastrea a mano para evitar el "Bad state: Tried to
@@ -53,7 +63,10 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
     );
   });
   final errorSubscription = socket.subscriptionErrors.listen((error) {
-    if (error.professionalId == professionalId) useApproximateFallback = true;
+    // `subscriptionError` devuelve el valor tal como se mandó: el `referenceId` (UUID).
+    if (error.professionalId == professionalReferenceId) {
+      useApproximateFallback = true;
+    }
   });
   socket.onLocationUpdated((update) {
     if (!useApproximateFallback ||
@@ -71,11 +84,11 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
     );
   });
 
-  socket.subscribeToProfessional(professionalId);
+  socket.subscribeToProfessional(professionalReferenceId);
   ref.onDispose(() {
     unawaited(exactSubscription.cancel());
     unawaited(errorSubscription.cancel());
-    socket.unsubscribeFromProfessional(professionalId);
+    socket.unsubscribeFromProfessional(professionalReferenceId);
     unawaited(controller.close());
   });
   yield* controller.stream;
