@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_toast.dart';
 import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_input.dart';
+import '../../payment_disputes/widgets/payment_disputes_section.dart';
 import '../models/payment.dart';
 import '../models/payment_failure.dart';
 import '../models/payment_status.dart';
@@ -214,6 +215,11 @@ class _PaymentDetailBody extends ConsumerWidget {
               onPressed: () => showTipDialog(context, ref, payment),
             ),
           ],
+          const SizedBox(height: 32),
+          PaymentDisputesSection(
+            paymentId: payment.referenceId,
+            paymentStatus: payment.status,
+          ),
         ],
       ),
     );

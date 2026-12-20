@@ -314,7 +314,10 @@ void main() {
         stubLoginError(
           status: 429,
           data: {
-            'error': {'errorCode': 'THROTTLED', 'message': 'ThrottlerException'},
+            'error': {
+              'errorCode': 'THROTTLED',
+              'message': 'ThrottlerException',
+            },
           },
         );
 

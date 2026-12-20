@@ -1,0 +1,44 @@
+# CP-MOB-DSP-040 (test/qa/casos/CP-DSP.md) - M7: abrir una disputa de pago y retirarla.
+# ESCRITO, SIN EJECUTAR (no hay emulador ni dispositivo).
+# Prerrequisito (lo crea el helper e2e del backend, no el seed base): pago COMPLETED de cliente_a
+# sin disputa activa.
+appId: py.com.tekoapp.mobile
+tags:
+  - m7
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cliente_a@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.payment_history_button
+- tapOn:
+    id: payments.history.item
+- scrollUntilVisible:
+    element:
+      id: payments.dispute.open_button
+    timeout: 20000
+- tapOn:
+    id: payments.dispute.open_button
+- tapOn:
+    id: payments.dispute.description_field
+- inputText: "El servicio no se realizó como se acordó"
+- hideKeyboard
+- tapOn:
+    id: payments.dispute.submit_button
+- assertVisible: "Disputa abierta."
+- assertVisible:
+    id: payments.dispute.status_badge
+- assertVisible: "Abierta"
+- takeScreenshot: build/qa/maestro/m7-disputa-abierta
+# Retirarla mientras sigue OPEN
+- tapOn:
+    id: payments.dispute.withdraw_button
+- tapOn:
+    id: payments.dispute.withdraw_confirm_button
+- assertVisible: "Disputa retirada."
+- assertVisible: "Retirada"
+- takeScreenshot: build/qa/maestro/m7-disputa-retirada
