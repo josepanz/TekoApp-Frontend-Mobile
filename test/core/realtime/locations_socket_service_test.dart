@@ -334,8 +334,12 @@ void main() {
     test('si el token se renovó, reintenta la conexión en vez de rendirse',
         () async {
       var token = 'tok-viejo';
+      // Tope alto: el `socket.connect()` del reintento sale a la red de verdad y, según la
+      // máquina, puede fallar enseguida y sumar otro `reconnecting` (fallo de red normal). Lo que
+      // importa acá es que el `unauthorized` con token renovado reintenta en vez de cortar.
       final service = SocketIoLocationsSocketService(
         tokenReader: () async => token,
+        maxConsecutiveFailures: 99,
       );
       service.wireSocketForTesting(socket);
       service.resolveAuthForTesting(fallbackToken: 'x', callback: (_) {});
@@ -347,7 +351,9 @@ void main() {
       socket.emit('connect_error', 'unauthorized');
       await pumpEventQueue();
 
-      expect(states, [LocationsSocketConnectionState.reconnecting]);
+      expect(states, isNotEmpty);
+      expect(states.first, LocationsSocketConnectionState.reconnecting);
+      expect(states, isNot(contains(LocationsSocketConnectionState.error)));
       service.disconnect();
     });
 
