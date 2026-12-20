@@ -26,6 +26,11 @@ env:
   # inservible para instalar en un dispositivo real.
   API_BASE_URL: https://tekoapp-backend.onrender.com/tekoapp-backend/api
 
+# Mínimo por defecto; los jobs que necesitan más lo declaran (release). Los uploads al GitHub
+# Release usan el secret GH_TOKEN, no el GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   # ================================================================
   # El contexto `secrets` no se puede evaluar directo en un `if:` de job/step (GitHub Actions lo
@@ -68,7 +73,7 @@ jobs:
       new_version: ${{ steps.version.outputs.new_version }}
       released: ${{ steps.version.outputs.released }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_TOKEN }}
@@ -79,7 +84,7 @@ jobs:
           git fetch origin develop:develop qa:qa master:master --update-head-ok 2>/dev/null || true
           git fetch origin --tags --force
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
@@ -116,11 +121,11 @@ jobs:
     if: needs.release.outputs.released == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.release.outputs.new_version }}
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: "3.44.8"
@@ -148,7 +153,7 @@ jobs:
       - name: Resolver ambiente segun branch (APP_ENVIRONMENT)
         id: environment
         run: |
-          case "${{ github.ref_name }}" in
+          case "$GITHUB_REF_NAME" in
             master) echo "value=prod" >> "$GITHUB_OUTPUT" ;;
             qa) echo "value=qa" >> "$GITHUB_OUTPUT" ;;
             *) echo "value=dev" >> "$GITHUB_OUTPUT" ;;
@@ -190,13 +195,13 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "release-artifacts/tekoapp-mobile-${{ needs.release.outputs.new_version }}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "release-artifacts/tekoapp-mobile-${{ needs.release.outputs.new_version }}.aab"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-release-artifacts
           path: release-artifacts/
 
       - name: Archivar simbolos de debug (Android)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-debug-symbols-${{ needs.release.outputs.new_version }}
           path: build/symbols/
@@ -217,11 +222,11 @@ jobs:
     if: needs.release.outputs.released == 'true' && github.ref_name != 'develop' && needs.check-secrets.outputs.has_ios_signing == 'true'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.release.outputs.new_version }}
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: "3.44.8"
@@ -233,7 +238,7 @@ jobs:
       - name: Resolver ambiente segun branch (APP_ENVIRONMENT)
         id: environment
         run: |
-          case "${{ github.ref_name }}" in
+          case "$GITHUB_REF_NAME" in
             master) echo "value=prod" >> "$GITHUB_OUTPUT" ;;
             *) echo "value=qa" >> "$GITHUB_OUTPUT" ;;
           esac
@@ -300,13 +305,13 @@ jobs:
           mkdir -p release-artifacts
           cp build/ios/ipa/*.ipa "release-artifacts/tekoapp-mobile-${{ needs.release.outputs.new_version }}.ipa"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-release-artifacts
           path: release-artifacts/
 
       - name: Archivar simbolos de debug (iOS)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-debug-symbols-${{ needs.release.outputs.new_version }}
           path: build/symbols/
@@ -325,7 +330,7 @@ jobs:
     if: needs.release.outputs.released == 'true' && needs.check-secrets.outputs.has_play_publish == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: android-release-artifacts
           path: release-artifacts
@@ -333,13 +338,13 @@ jobs:
       - name: Resolver track segun branch
         id: track
         run: |
-          case "${{ github.ref_name }}" in
+          case "$GITHUB_REF_NAME" in
             master) echo "track=production" >> "$GITHUB_OUTPUT" ;;
             qa) echo "track=internal" >> "$GITHUB_OUTPUT" ;;
             *) echo "track=internal" >> "$GITHUB_OUTPUT" ;;
           esac
 
-      - uses: r0adkll/upload-google-play@v1
+      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: py.com.tekoapp.mobile
@@ -356,7 +361,7 @@ jobs:
     if: needs.release.outputs.released == 'true' && needs.check-secrets.outputs.has_appstore_publish == 'true'
     runs-on: macos-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ios-release-artifacts
           path: release-artifacts
@@ -383,3 +388,36 @@ jobs:
           echo "la revision/publicacion final en la App Store requiere confirmarla a mano en"
           echo "App Store Connect (no se automatiza por default, para no publicar sin revisión"
           echo "humana de las release notes/capturas exigidas por Apple)."
+
+  # ================================================================
+  # SBOM CycloneDX del release: inventario de dependencias (pubspec.lock, Gradle y npm de
+  # tooling) adjunto al GitHub Release, para auditar qué librerías trae cada versión.
+  # ================================================================
+  sbom:
+    name: SBOM CycloneDX
+    needs: [release]
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.release.outputs.new_version }}
+
+      - name: Generar SBOM (Trivy, CycloneDX)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: cyclonedx
+          output: tekoapp-mobile-${{ needs.release.outputs.new_version }}.cdx.json
+          skip-dirs: graphify-out,build
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sbom-${{ needs.release.outputs.new_version }}
+          path: tekoapp-mobile-*.cdx.json
+
+      - name: Subir al GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: gh release upload "${{ needs.release.outputs.new_version }}" tekoapp-mobile-*.cdx.json --clobber
