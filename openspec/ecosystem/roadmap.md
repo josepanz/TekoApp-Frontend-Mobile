@@ -8,11 +8,11 @@
 
 **Orden sugerido: las oleadas W no se frenan**
 
-Las oleadas E2E (W1–W3) encontraron y cerraron más de 60 defectos reales, así que siguen como el
+Las oleadas E2E (W1–W4) encontraron y cerraron más de 80 defectos reales, así que siguen como el
 eje del trabajo. La Fase S corre **en paralelo**, sin frenarlas, y cada oleada aporta a ella:
 
-1. **W4** (siguiente oleada) junto con **S0 y S1**: herramientas en CI y modelo de amenazas. Son
-   baratos y producen el backlog real de hallazgos.
+1. **W4** junto con **S0**: cerradas el 2026-12-20. **S1** (herramientas en CI) sigue pendiente
+   de las decisiones de herramientas.
 2. **W5** junto con **S4**: crear las tareas de seguridad y registrar el `AuditInterceptor`
    (S2-A09).
 3. **W6** junto con **S2 y S3**, en oleadas de corrección como W1–W3. La auditoría de performance
@@ -35,6 +35,15 @@ limit en los módulos que toca. Ninguna oleada arranca sin la orden de José.
 - **Ningún repo** tiene Dependabot ni SonarQube.
 - **GitHub:** el escaneo de secretos con bloqueo en el push está activo.
 
+### Cerrado el 2026-12-20
+
+- [x] W4 mergeada en los tres repos (BE #62, Web #46, Mobile #93).
+- [x] Bloqueo temporal de login con espera creciente y aviso por correo, en lugar del bloqueo
+  permanente de la cuenta.
+- [x] Las reseñas públicas solo muestran el nombre del autor.
+- [x] Al anonimizar una cuenta se borran sus contraseñas guardadas.
+- [x] Headers de seguridad en Web con CSP en modo Report-Only.
+
 ### Cerrado el 2026-12-11
 
 - [x] W3 mergeada en los tres repos (BE #55, Web #39, Mobile #86).
@@ -53,8 +62,9 @@ Recomendada antes de promover a `master` y antes de activar Dinelco real.
 
 ### S0. Preparación
 
-- [ ] Modelo de amenazas STRIDE por flujo crítico: auth, pagos y pasarela, uploads y documentos
-  de identidad, ubicación en vivo, admin y backoffice. Salida: `threat-model.md` en esta carpeta.
+- [x] Modelo de amenazas STRIDE por flujo crítico: auth, pagos y pasarela, uploads y documentos
+  de identidad, ubicación en vivo, admin y backoffice. Se guarda fuera de los repos (son públicos)
+  mientras tenga brechas abiertas.
 - [ ] Inventario de superficie de ataque:
   - [ ] endpoints públicos (Basic Auth y sin auth), WebSockets, webhooks y callbacks de la pasarela;
   - [ ] rutas del BFF de Web;
@@ -220,7 +230,7 @@ Haiku documenta; Opus valida cada hallazgo contra el código.
 
 ## Plan de pruebas E2E
 
-- [ ] **W4**: M7 (ratings, propinas y disputas), M8 (tracking en vivo y bitácora) y M9
+- [x] **W4** (mergeada 2026-12-20): M7 (ratings, propinas y disputas), M8 (tracking en vivo y bitácora) y M9
   (cumplimiento: consentimientos, disclosure de IA y eliminación de cuenta), más los tests de
   autenticación de WebSockets de S2-A01.
 - [ ] **W5**: módulos restantes, accesibilidad, capturas y `AuditInterceptor` (S2-A09).
@@ -273,7 +283,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
   Maestro quedan escritos pero sin correr, como en W1–W3.
 - M9: `USER_CONTENT_LIABILITY` no se exige hoy. Es un hallazgo ya conocido y su corrección espera
   la decisión del equipo legal; registrarlo, no "arreglarlo" por cuenta propia.
-- Pendiente de Mobile que conviene cerrar en W4: aplicar el cupón con el mismo precio que calcula
+- Pendiente de Mobile que pasa a W5: aplicar el cupón con el mismo precio que calcula
   el servidor (oferta aceptada o precio fijo), no con `finalAmount ?? totalAmount`.
 - Sumar desde la Fase S: IDOR negativo en ratings, propinas y disputas, y auth del WebSocket.
 
