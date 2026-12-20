@@ -51,10 +51,10 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {}
 
   @override
-  void subscribeToProfessional(int professionalId) {}
+  void subscribeToProfessional(String professionalId) {}
 
   @override
-  void unsubscribeFromProfessional(int professionalId) {}
+  void unsubscribeFromProfessional(String professionalId) {}
 
   @override
   Stream<ProfessionalLocationUpdate> get exactLocationUpdates =>
@@ -398,7 +398,9 @@ void main() {
           tester,
           dio,
           extraOverrides: [
-            assignedProfessionalLocationProvider(2).overrideWith(
+            assignedProfessionalLocationProvider(
+              (id: 2, referenceId: 'prof-uuid-1'),
+            ).overrideWith(
               (ref) => Stream.value(
                 ProfessionalLastLocation(
                   latitude: -25.29,

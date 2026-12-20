@@ -222,8 +222,9 @@ class AuthRepository {
     }
   }
 
-  /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` (o 429 a secas, con fallback al header `Retry-After`)
-  /// → bloqueo temporal por intentos fallidos. 401 `USER_BLOCKED` → bloqueo administrativo.
+  /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` → bloqueo temporal por intentos fallidos. Un 429 sin ese
+  /// código es el límite general de pedidos del servidor → [RateLimitedFailure] (con el header
+  /// `Retry-After` si viene), nunca el aviso de "revisá tu correo". 401 `USER_BLOCKED` → bloqueo administrativo.
   /// Cualquier otro 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa).
   /// Cualquier otra respuesta del servidor → servicio no disponible. Sin respuesta (timeout/sin
   /// red) → sin conexión. Nunca colapsar estos casos (ver `specs/auth-and-session.md`).
@@ -235,8 +236,15 @@ class AuthRepository {
     final errorMap = errorBody is Map ? errorBody : const <Object?, Object?>{};
     final errorCode = errorMap['errorCode'];
 
-    if (errorCode == 'ACCOUNT_TEMPORARILY_LOCKED' || status == 429) {
+    if (errorCode == 'ACCOUNT_TEMPORARILY_LOCKED') {
       return _lockedFailure(response!, errorMap);
+    }
+    if (status == 429) {
+      final seconds = _retryAfterSeconds(response!, errorMap);
+      return RateLimitedFailure(
+        retryAfter:
+            seconds == null || seconds < 0 ? null : Duration(seconds: seconds),
+      );
     }
     if (status == 401) {
       if (errorCode == 'USER_BLOCKED') return const AccountBlockedFailure();
@@ -256,9 +264,7 @@ class AuthRepository {
     final detailsMap = details is Map ? details : const <Object?, Object?>{};
     final lockedUntil = DateTime.tryParse('${detailsMap['lockedUntil'] ?? ''}');
 
-    int? seconds = _asSeconds(detailsMap['retryAfter']) ??
-        _asSeconds(errorMap['retryAfter']) ??
-        _asSeconds(response.headers.value('retry-after'));
+    int? seconds = _retryAfterSeconds(response, errorMap);
     if (seconds == null && lockedUntil != null) {
       seconds = lockedUntil.difference(DateTime.now()).inSeconds;
     }
@@ -267,6 +273,17 @@ class AuthRepository {
           seconds == null || seconds < 0 ? null : Duration(seconds: seconds),
       lockedUntil: lockedUntil,
     );
+  }
+
+  int? _retryAfterSeconds(
+    Response<dynamic> response,
+    Map<Object?, Object?> errorMap,
+  ) {
+    final details = errorMap['details'];
+    final detailsMap = details is Map ? details : const <Object?, Object?>{};
+    return _asSeconds(detailsMap['retryAfter']) ??
+        _asSeconds(errorMap['retryAfter']) ??
+        _asSeconds(response.headers.value('retry-after'));
   }
 
   int? _asSeconds(Object? value) {

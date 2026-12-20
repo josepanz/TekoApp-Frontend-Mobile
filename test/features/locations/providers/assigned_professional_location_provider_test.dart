@@ -17,6 +17,10 @@ import 'package:tekoapp_mobile/features/locations/providers/assigned_professiona
 import 'package:tekoapp_mobile/features/locations/providers/locations_repository_provider.dart';
 import 'package:tekoapp_mobile/features/locations/providers/locations_socket_provider.dart';
 
+// Los eventos emitidos traen el `id` numérico; la suscripción usa el `referenceId` (UUID).
+const _pro2 = (id: 2, referenceId: 'pro-uuid-2');
+const _pro3 = (id: 3, referenceId: 'pro-uuid-3');
+
 class _MockLocationsRepository extends Mock implements LocationsRepository {}
 
 class _FakeLocationsSocketService implements LocationsSocketService {
@@ -25,8 +29,8 @@ class _FakeLocationsSocketService implements LocationsSocketService {
       StreamController<ProfessionalLocationUpdate>.broadcast();
   final errorController =
       StreamController<LocationsSubscriptionError>.broadcast();
-  final subscribed = <int>[];
-  final unsubscribed = <int>[];
+  final subscribed = <String>[];
+  final unsubscribed = <String>[];
 
   @override
   Stream<LocationsSocketConnectionState> get connectionState =>
@@ -41,11 +45,11 @@ class _FakeLocationsSocketService implements LocationsSocketService {
       errorController.stream;
 
   @override
-  void subscribeToProfessional(int professionalId) =>
+  void subscribeToProfessional(String professionalId) =>
       subscribed.add(professionalId);
 
   @override
-  void unsubscribeFromProfessional(int professionalId) =>
+  void unsubscribeFromProfessional(String professionalId) =>
       unsubscribed.add(professionalId);
 
   @override
@@ -98,7 +102,7 @@ void main() {
   // `_AssignedProfessionalTrackingSection` en la app real — se llama DESPUÉS de armar el stub de
   // cada test (si no, dispara el fetch inicial contra un mock todavía sin `when()`).
   void keepAlive() =>
-      container.listen(assignedProfessionalLocationProvider(2), (_, __) {});
+      container.listen(assignedProfessionalLocationProvider(_pro2), (_, __) {});
 
   void stubLocation(int id) => when(
         () => repository.fetchProfessionalLocation(id),
@@ -110,7 +114,7 @@ void main() {
     stubLocation(2);
 
     final first = await container.read(
-      assignedProfessionalLocationProvider(2).future,
+      assignedProfessionalLocationProvider(_pro2).future,
     );
 
     expect(first?.latitude, -25.29);
@@ -125,7 +129,7 @@ void main() {
       ).thenThrow(const LocationsValidationFailure());
 
       final first = await container.read(
-        assignedProfessionalLocationProvider(2).future,
+        assignedProfessionalLocationProvider(_pro2).future,
       );
 
       expect(first, isNull);
@@ -136,7 +140,7 @@ void main() {
       () async {
     stubLocation(2);
     keepAlive();
-    await container.read(assignedProfessionalLocationProvider(2).future);
+    await container.read(assignedProfessionalLocationProvider(_pro2).future);
     // `.future` solo espera el primer valor, no el resto de la configuración en vuelo.
     await settle();
 
@@ -149,7 +153,7 @@ void main() {
     );
     await settle();
     final updated =
-        container.read(assignedProfessionalLocationProvider(2)).value;
+        container.read(assignedProfessionalLocationProvider(_pro2)).value;
 
     expect(updated?.latitude, -25.1);
     expect(updated?.longitude, -57.1);
@@ -158,7 +162,7 @@ void main() {
   test('ignora eventos exactos de otro profesional', () async {
     stubLocation(2);
     keepAlive();
-    await container.read(assignedProfessionalLocationProvider(2).future);
+    await container.read(assignedProfessionalLocationProvider(_pro2).future);
     await settle();
 
     socket.exactController.add(
@@ -171,7 +175,10 @@ void main() {
     await settle();
 
     expect(
-      container.read(assignedProfessionalLocationProvider(2)).value?.latitude,
+      container
+          .read(assignedProfessionalLocationProvider(_pro2))
+          .value
+          ?.latitude,
       -25.29,
     );
   });
@@ -180,26 +187,26 @@ void main() {
     test('se suscribe al montar con el id interno del profesional', () async {
       stubLocation(2);
       keepAlive();
-      await container.read(assignedProfessionalLocationProvider(2).future);
+      await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
 
-      expect(socket.subscribed, [2]);
+      expect(socket.subscribed, ['pro-uuid-2']);
       expect(socket.unsubscribed, isEmpty);
     });
 
     test('se desuscribe al dispose', () async {
       stubLocation(2);
       final subscription = container.listen(
-        assignedProfessionalLocationProvider(2),
+        assignedProfessionalLocationProvider(_pro2),
         (_, __) {},
       );
-      await container.read(assignedProfessionalLocationProvider(2).future);
+      await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
 
       subscription.close();
       await settle();
 
-      expect(socket.unsubscribed, [2]);
+      expect(socket.unsubscribed, ['pro-uuid-2']);
     });
 
     test('al cambiar de profesional se cierra el anterior y abre el nuevo',
@@ -207,25 +214,25 @@ void main() {
       stubLocation(2);
       stubLocation(3);
       final first = container.listen(
-        assignedProfessionalLocationProvider(2),
+        assignedProfessionalLocationProvider(_pro2),
         (_, __) {},
       );
-      await container.read(assignedProfessionalLocationProvider(2).future);
+      await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
 
       first.close();
-      container.listen(assignedProfessionalLocationProvider(3), (_, __) {});
-      await container.read(assignedProfessionalLocationProvider(3).future);
+      container.listen(assignedProfessionalLocationProvider(_pro3), (_, __) {});
+      await container.read(assignedProfessionalLocationProvider(_pro3).future);
       await settle();
 
-      expect(socket.unsubscribed, [2]);
-      expect(socket.subscribed, [2, 3]);
+      expect(socket.unsubscribed, ['pro-uuid-2']);
+      expect(socket.subscribed, ['pro-uuid-2', 'pro-uuid-3']);
     });
 
     test('ante subscriptionError cae a la posición aproximada', () async {
       stubLocation(2);
       keepAlive();
-      await container.read(assignedProfessionalLocationProvider(2).future);
+      await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
       const approx = ProfessionalLocationUpdate(
         professionalId: 2,
@@ -237,25 +244,31 @@ void main() {
       socket.emit(approx);
       await settle();
       expect(
-        container.read(assignedProfessionalLocationProvider(2)).value?.latitude,
+        container
+            .read(assignedProfessionalLocationProvider(_pro2))
+            .value
+            ?.latitude,
         -25.29,
       );
       expect(
         container
-            .read(assignedProfessionalLocationProvider(2))
+            .read(assignedProfessionalLocationProvider(_pro2))
             .value
             ?.isApproximate,
         isFalse,
       );
 
       socket.errorController.add(
-        const LocationsSubscriptionError(professionalId: 2, message: 'no'),
+        const LocationsSubscriptionError(
+          professionalId: 'pro-uuid-2',
+          message: 'no',
+        ),
       );
       await settle();
       socket.emit(approx);
       await settle();
 
-      final state = container.read(assignedProfessionalLocationProvider(2));
+      final state = container.read(assignedProfessionalLocationProvider(_pro2));
       expect(state.hasError, isFalse);
       expect(state.value?.latitude, -25.5);
       expect(state.value?.isApproximate, isTrue);
@@ -265,11 +278,14 @@ void main() {
         () async {
       stubLocation(2);
       keepAlive();
-      await container.read(assignedProfessionalLocationProvider(2).future);
+      await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
 
       socket.errorController.add(
-        const LocationsSubscriptionError(professionalId: 9, message: 'no'),
+        const LocationsSubscriptionError(
+          professionalId: 'pro-uuid-9',
+          message: 'no',
+        ),
       );
       await settle();
       socket.emit(
@@ -282,7 +298,10 @@ void main() {
       await settle();
 
       expect(
-        container.read(assignedProfessionalLocationProvider(2)).value?.latitude,
+        container
+            .read(assignedProfessionalLocationProvider(_pro2))
+            .value
+            ?.latitude,
         -25.29,
       );
     });

@@ -6,7 +6,7 @@ Maestro: `tapOn: { id: 'auth.login.submit_button' }`.
 
 Los ids de quick access de Home se derivan de la Key (`home_X_button` -> `home.home.X_button`): `nearby_map_button`, `my_services_button`, `payment_methods_button`, `payment_history_button`, `my_contracts_button`, `my_rating_stats_button`.
 
-Sin id propio (usar texto): el diálogo de confirmación de revocar consentimiento (botón "Revocar") y las acciones de la bitácora. La UI de disputas de pago no existe en Mobile todavía (ver DEF-MOB-006 en el informe W4), así que no hay ids de disputas.
+Sin id propio (usar texto): el diálogo de confirmación de revocar consentimiento (botón "Revocar") y las acciones de la bitácora.
 
 | Id | Archivo |
 |---|---|
@@ -43,6 +43,13 @@ Sin id propio (usar texto): el diálogo de confirmación de revocar consentimien
 | `legal.privacy.revoke_button` | `lib/features/legal_consents/widgets/privacy_and_data_screen.dart` |
 | `payments.detail.retry_button` | `lib/features/payments/widgets/payment_detail_screen.dart` |
 | `payments.detail.tip_button` | `lib/features/payments/widgets/payment_detail_screen.dart` |
+| `payments.dispute.description_field` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
+| `payments.dispute.open_button` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
+| `payments.dispute.reason_field` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
+| `payments.dispute.status_badge` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
+| `payments.dispute.submit_button` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
+| `payments.dispute.withdraw_button` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
+| `payments.dispute.withdraw_confirm_button` | `lib/features/payment_disputes/widgets/payment_disputes_section.dart` |
 | `payments.history.item` | `lib/features/payments/widgets/payment_history_screen.dart` |
 | `payments.pay.add_method_button` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.confirm_button` | `lib/features/payments/widgets/pay_service_screen.dart` |

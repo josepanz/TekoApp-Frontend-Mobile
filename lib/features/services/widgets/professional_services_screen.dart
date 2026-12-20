@@ -7,6 +7,7 @@ import '../../../shared/widgets/async_state_view.dart';
 import '../../../shared/widgets/teko_skeleton.dart';
 import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_card.dart';
+import '../../legal_consents/models/consent_declined_failure.dart';
 import '../../ratings/models/rating_failure.dart';
 import '../../ratings/models/rating_type.dart';
 import '../../ratings/providers/rate_controller_provider.dart';
@@ -161,6 +162,7 @@ class _RateClientButton extends ConsumerWidget {
       null => l10n.ratingSuccessMessage,
       RatingValidationFailure(:final backendMessage) =>
         backendMessage ?? l10n.ratingError,
+      ConsentDeclinedFailure() => l10n.userContentConsentDeclined,
       _ => l10n.ratingError,
     };
     TekoToast.show(

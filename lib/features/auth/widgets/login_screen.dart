@@ -57,6 +57,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         retryAfterMinutes == null
             ? l10n.loginErrorAccountLockedNoTime
             : l10n.loginErrorAccountLocked(retryAfterMinutes),
+      RateLimitedFailure(:final retryAfterSeconds) => retryAfterSeconds == null
+          ? l10n.loginErrorRateLimitedNoTime
+          : l10n.loginErrorRateLimited(retryAfterSeconds),
       AccountBlockedFailure() => l10n.loginErrorAccountBlocked,
       NoConnectionFailure() => l10n.loginErrorNoConnection,
       ServiceUnavailableFailure() => l10n.loginErrorServiceUnavailable,

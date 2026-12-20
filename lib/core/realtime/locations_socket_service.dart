@@ -38,7 +38,8 @@ class ProfessionalLocationUpdate {
 }
 
 /// Rechazo del backend a `subscribeToProfessional` (`subscriptionError`): el usuario no es el
-/// profesional, ni admin, ni cliente con un servicio ACCEPTED/IN_PROGRESS con él.
+/// profesional, ni admin, ni cliente con un servicio ACCEPTED/IN_PROGRESS con él, o el
+/// `professionalId` mandado no era un `referenceId` (UUID) válido.
 class LocationsSubscriptionError {
   const LocationsSubscriptionError({
     required this.professionalId,
@@ -46,15 +47,17 @@ class LocationsSubscriptionError {
   });
 
   factory LocationsSubscriptionError.fromJson(Map<String, dynamic> json) {
-    // El backend devuelve el `professionalId` tal cual lo mandó el cliente (string) — o `null`
-    // si venía inválido.
+    // El backend devuelve el `professionalId` tal cual lo mandó el cliente: el `referenceId`
+    // (UUID) del profesional. No se parsea (antes era un `int`); es la clave con la que se
+    // suscribió, no el `id` numérico de los eventos emitidos.
     return LocationsSubscriptionError(
-      professionalId: int.tryParse('${json['professionalId']}'),
+      professionalId: json['professionalId']?.toString(),
       message: json['error']?.toString() ?? '',
     );
   }
 
-  final int? professionalId;
+  /// `referenceId` (UUID) del profesional, tal como se mandó en la suscripción.
+  final String? professionalId;
   final String message;
 }
 
@@ -73,13 +76,16 @@ abstract class LocationsSocketService {
   /// mapa de cercanos; nunca es la coordenada exacta.
   void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener);
 
-  /// Se une a la sala `professional:<id>` para recibir [exactLocationUpdates]. [professionalId]
-  /// es el `id` INTERNO (Int) del profesional — el gateway hace `Number(professionalId)`, un
-  /// `referenceId` UUID no sirve. El backend lo autoriza solo para el propio profesional, admin o
-  /// un cliente con servicio ACCEPTED/IN_PROGRESS con él; si no, llega [subscriptionErrors].
-  /// Se re-emite solo en cada reconexión (las salas se pierden al caerse el socket).
-  void subscribeToProfessional(int professionalId);
-  void unsubscribeFromProfessional(int professionalId);
+  /// Se une a la sala del profesional para recibir [exactLocationUpdates]. [professionalReferenceId]
+  /// es el `referenceId` (UUID) del profesional — el gateway ya NO acepta el `id` numérico (un
+  /// número da `subscriptionError`). OJO: los eventos que el backend emite (`locationUpdated`,
+  /// `exactLocationUpdated`, `subscriptionRevoked`) siguen trayendo el `professionalId` NUMÉRICO,
+  /// así que el matching de eventos usa el `id` y la suscripción usa el `referenceId`.
+  /// El backend lo autoriza solo para el propio profesional, admin o un cliente con servicio
+  /// ACCEPTED/IN_PROGRESS con él; si no, llega [subscriptionErrors]. Se re-emite solo en cada
+  /// reconexión (las salas se pierden al caerse el socket).
+  void subscribeToProfessional(String professionalReferenceId);
+  void unsubscribeFromProfessional(String professionalReferenceId);
 
   /// `exactLocationUpdated`: coordenada exacta, solo para suscripciones autorizadas.
   Stream<ProfessionalLocationUpdate> get exactLocationUpdates;
@@ -113,7 +119,8 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
       StreamController<ProfessionalLocationUpdate>.broadcast();
   final _subscriptionErrorController =
       StreamController<LocationsSubscriptionError>.broadcast();
-  final _subscribedProfessionals = <int>{};
+  final _subscribedProfessionals = <String>{};
+  String? _lastTokenUsed;
   bool _intentionalDisconnect = false;
   int _consecutiveFailures = 0;
 
@@ -162,7 +169,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
       _consecutiveFailures = 0;
       // Las salas del servidor no sobreviven a una caída del socket: re-suscribir todo.
       for (final id in _subscribedProfessionals) {
-        socket.emit('subscribeToProfessional', {'professionalId': '$id'});
+        socket.emit('subscribeToProfessional', {'professionalId': id});
       }
       _connectionStateController.add(LocationsSocketConnectionState.connected);
     });
@@ -180,11 +187,43 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
         ),
       );
     });
-    socket.on('connect_error', (_) => _onConnectionFailure());
+    socket.on('connect_error', (error) {
+      if (_isUnauthorized(error)) {
+        unawaited(_onUnauthorized(socket));
+        return;
+      }
+      _onConnectionFailure();
+    });
     socket.on('disconnect', (_) {
       if (_intentionalDisconnect) return;
       _onConnectionFailure();
     });
+  }
+
+  /// El middleware del gateway rechaza un JWT inválido/vencido con `connect_error` y mensaje
+  /// `unauthorized` (antes conectaba y desconectaba después). `error` puede ser el mensaje
+  /// (`String`) o un objeto con `message`.
+  bool _isUnauthorized(Object? error) {
+    final message = error is Map ? error['message'] : error;
+    return '$message'.contains('unauthorized');
+  }
+
+  /// Reintentar con el MISMO token inválido es inútil: se relee el token (el refresh vive en el
+  /// interceptor HTTP y deja el token nuevo en el storage) y, si cambió, se reconecta una vez; si
+  /// es el mismo (o no hay), la sesión no sirve para el socket → `error` y corte inmediato, sin
+  /// esperar los [maxConsecutiveFailures] reintentos.
+  Future<void> _onUnauthorized(io.Socket socket) async {
+    if (_intentionalDisconnect) return;
+    final fresh = await _tokenReader?.call();
+    if (_intentionalDisconnect || !identical(_socket, socket)) return;
+    if (fresh != null && fresh != _lastTokenUsed) {
+      _connectionStateController
+          .add(LocationsSocketConnectionState.reconnecting);
+      socket.connect();
+      return;
+    }
+    _connectionStateController.add(LocationsSocketConnectionState.error);
+    disconnect();
   }
 
   /// Expone [_resolveAuth] para tests — el resto de la clase no necesita llamarlo directo.
@@ -219,6 +258,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   }) {
     final reader = _tokenReader;
     if (reader == null) {
+      _lastTokenUsed = fallbackToken;
       callback({'token': fallbackToken});
       return;
     }
@@ -230,6 +270,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
           disconnect();
           return;
         }
+        _lastTokenUsed = token;
         callback({'token': token});
       }),
     );
@@ -262,26 +303,26 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
       _subscriptionErrorController.stream;
 
   @override
-  void subscribeToProfessional(int professionalId) {
-    _subscribedProfessionals.add(professionalId);
+  void subscribeToProfessional(String professionalReferenceId) {
+    _subscribedProfessionals.add(professionalReferenceId);
     // Si todavía no conectó, el handler de `connect` la emite.
     final socket = _socket;
     if (socket != null && socket.connected) {
       socket.emit(
         'subscribeToProfessional',
-        {'professionalId': '$professionalId'},
+        {'professionalId': professionalReferenceId},
       );
     }
   }
 
   @override
-  void unsubscribeFromProfessional(int professionalId) {
-    _subscribedProfessionals.remove(professionalId);
+  void unsubscribeFromProfessional(String professionalReferenceId) {
+    _subscribedProfessionals.remove(professionalReferenceId);
     final socket = _socket;
     if (socket != null && socket.connected) {
       socket.emit(
         'unsubscribeFromProfessional',
-        {'professionalId': '$professionalId'},
+        {'professionalId': professionalReferenceId},
       );
     }
   }

@@ -221,6 +221,35 @@ void main() {
   );
 
   testWidgets(
+    'muestra el límite general de pedidos sin pedir que revise el correo',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(
+        tester,
+        error: const RateLimitedFailure(retryAfter: Duration(seconds: 30)),
+      );
+
+      // Assert
+      expect(find.textContaining('Demasiados intentos'), findsOneWidget);
+      expect(find.textContaining('30 segundos'), findsOneWidget);
+      expect(find.textContaining('Revisá tu correo'), findsNothing);
+      expect(find.textContaining('bloqueado'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'muestra el límite general de pedidos sin tiempo si no vino Retry-After',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(tester, error: const RateLimitedFailure());
+
+      // Assert
+      expect(find.textContaining('esperá un momento'), findsOneWidget);
+      expect(find.textContaining('Revisá tu correo'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'muestra el mensaje de cuenta bloqueada por soporte',
     (tester) async {
       // Arrange & Act

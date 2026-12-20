@@ -1,5 +1,5 @@
 // Suite: servicio socket de ubicaciones (estado de conexión, reintentos, salas de ubicación exacta)
-// Casos: CP-MOB-LOC-006..007 (ver test/qa/casos/CP-LOC.md)
+// Casos: CP-MOB-LOC-006..007, CP-MOB-LOC-009 (ver test/qa/casos/CP-LOC.md)
 // Tipo: unitaria   Prioridad: P1
 // Precondiciones: Socket.IO falso, sin red
 // Trazabilidad: M8 tracking en vivo; M-03; exactLocationUpdated
@@ -11,6 +11,8 @@ import 'package:tekoapp_mobile/core/realtime/locations_socket_service.dart';
 /// el `Manager` intente abrir nada al construirlo, y como los tests nunca llaman a `.connect()`
 /// sobre él, tampoco lo hace después. Los eventos se simulan a mano con `.emit(...)`, que solo
 /// invoca los listeners registrados (sin tocar sockets/DNS reales).
+const _uuid = '5f1c2b9e-1111-4222-8333-444455556666';
+
 io.Socket buildDisconnectedSocket() => io.io(
       'http://127.0.0.1:0/locations',
       io.OptionBuilder().disableAutoConnect().build(),
@@ -213,7 +215,7 @@ void main() {
 
     const subscribeSeven = [
       'subscribeToProfessional',
-      {'professionalId': '7'},
+      {'professionalId': _uuid},
     ];
 
     setUp(() {
@@ -223,7 +225,7 @@ void main() {
     });
 
     test('suscribir antes de conectar emite al conectarse', () {
-      service.subscribeToProfessional(7);
+      service.subscribeToProfessional(_uuid);
       expect(buffered(), isEmpty);
 
       socket.emit('connect');
@@ -232,7 +234,7 @@ void main() {
     });
 
     test('re-suscribe tras reconectar', () {
-      service.subscribeToProfessional(7);
+      service.subscribeToProfessional(_uuid);
       socket.emit('connect');
       socket.sendBuffer.clear();
 
@@ -243,8 +245,8 @@ void main() {
     });
 
     test('unsubscribe saca al profesional de las re-suscripciones', () {
-      service.subscribeToProfessional(7);
-      service.unsubscribeFromProfessional(7);
+      service.subscribeToProfessional(_uuid);
+      service.unsubscribeFromProfessional(_uuid);
 
       socket.emit('connect');
 
@@ -273,15 +275,103 @@ void main() {
       socket.onevent({
         'data': [
           'subscriptionError',
-          {'professionalId': '7', 'error': 'forbidden'},
+          {'professionalId': _uuid, 'error': 'forbidden'},
         ],
       });
       await pumpEventQueue();
 
       expect(exact.single.professionalId, 7);
       expect(exact.single.latitude, -25.1);
-      expect(errors.single.professionalId, 7);
+      expect(errors.single.professionalId, _uuid);
       expect(errors.single.message, 'forbidden');
+    });
+  });
+
+  // CP-MOB-LOC-009: `connect_error: unauthorized` (token inválido en el middleware del gateway).
+  group('SocketIoLocationsSocketService — connect_error unauthorized', () {
+    late io.Socket socket;
+
+    setUp(() {
+      socket = buildDisconnectedSocket();
+    });
+
+    test(
+        'con el mismo token inválido pasa a error y corta sin esperar reintentos',
+        () async {
+      final service = SocketIoLocationsSocketService(
+        tokenReader: () async => 'tok-viejo',
+        maxConsecutiveFailures: 3,
+      );
+      service.wireSocketForTesting(socket);
+      service.resolveAuthForTesting(fallbackToken: 'x', callback: (_) {});
+      await pumpEventQueue();
+      final states = <LocationsSocketConnectionState>[];
+      service.connectionState.listen(states.add);
+
+      socket.emit('connect_error', 'unauthorized');
+      await pumpEventQueue();
+
+      expect(states, [
+        LocationsSocketConnectionState.error,
+        LocationsSocketConnectionState.disconnected,
+      ]);
+    });
+
+    test('acepta el mensaje dentro de un objeto con `message`', () async {
+      final service = SocketIoLocationsSocketService(
+        tokenReader: () async => null,
+      );
+      service.wireSocketForTesting(socket);
+      final states = <LocationsSocketConnectionState>[];
+      service.connectionState.listen(states.add);
+
+      socket.emit('connect_error', {'message': 'unauthorized'});
+      await pumpEventQueue();
+
+      expect(states.first, LocationsSocketConnectionState.error);
+    });
+
+    test('si el token se renovó, reintenta la conexión en vez de rendirse',
+        () async {
+      var token = 'tok-viejo';
+      // Tope alto: el `socket.connect()` del reintento sale a la red de verdad y, según la
+      // máquina, puede fallar enseguida y sumar otro `reconnecting` (fallo de red normal). Lo que
+      // importa acá es que el `unauthorized` con token renovado reintenta en vez de cortar.
+      final service = SocketIoLocationsSocketService(
+        tokenReader: () async => token,
+        maxConsecutiveFailures: 99,
+      );
+      service.wireSocketForTesting(socket);
+      service.resolveAuthForTesting(fallbackToken: 'x', callback: (_) {});
+      await pumpEventQueue();
+      token = 'tok-nuevo';
+      final states = <LocationsSocketConnectionState>[];
+      service.connectionState.listen(states.add);
+
+      socket.emit('connect_error', 'unauthorized');
+      await pumpEventQueue();
+
+      expect(states, isNotEmpty);
+      expect(states.first, LocationsSocketConnectionState.reconnecting);
+      expect(states, isNot(contains(LocationsSocketConnectionState.error)));
+      service.disconnect();
+    });
+
+    test(
+        'un connect_error que no es unauthorized sigue el conteo de reintentos',
+        () async {
+      final service = SocketIoLocationsSocketService(
+        tokenReader: () async => 'tok',
+        maxConsecutiveFailures: 3,
+      );
+      service.wireSocketForTesting(socket);
+      final states = <LocationsSocketConnectionState>[];
+      service.connectionState.listen(states.add);
+
+      socket.emit('connect_error', 'timeout');
+      await pumpEventQueue();
+
+      expect(states, [LocationsSocketConnectionState.reconnecting]);
     });
   });
 }

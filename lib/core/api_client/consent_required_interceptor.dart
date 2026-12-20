@@ -27,13 +27,18 @@ class ConsentRequiredInterceptor extends Interceptor {
 
   static const _excludedPathPrefix = '/legal/consents';
 
+  /// Marca el request reintentado: si el reintento vuelve a dar `CONSENT_REQUIRED` (p.ej. falta
+  /// otro documento que el usuario no aceptó) se propaga ese error, no se abre otro flujo.
+  static const _retriedExtraKey = 'consentRetried';
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     final path = err.requestOptions.path;
     final errorCode = _extractErrorCode(err);
     if (err.response?.statusCode != 403 ||
         errorCode != 'CONSENT_REQUIRED' ||
-        path.startsWith(_excludedPathPrefix)) {
+        path.startsWith(_excludedPathPrefix) ||
+        err.requestOptions.extra[_retriedExtraKey] == true) {
       return handler.next(err);
     }
 
@@ -46,7 +51,11 @@ class ConsentRequiredInterceptor extends Interceptor {
     }
 
     try {
-      final retryResponse = await _dio.fetch<dynamic>(err.requestOptions);
+      final retryResponse = await _dio.fetch<dynamic>(
+        err.requestOptions.copyWith(
+          extra: {...err.requestOptions.extra, _retriedExtraKey: true},
+        ),
+      );
       return handler.resolve(retryResponse);
     } on DioException catch (retryError) {
       return handler.next(retryError);

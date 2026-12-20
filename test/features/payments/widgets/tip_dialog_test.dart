@@ -94,13 +94,13 @@ void main() {
     );
   });
 
-  void stubConfig() {
+  void stubConfig({bool isEnabled = true, bool isMandatory = false}) {
     when(() => dio.get<Map<String, dynamic>>('/tips/config')).thenAnswer(
       (_) async => Response(
         requestOptions: RequestOptions(path: '/tips/config'),
         data: {
-          'isEnabled': true,
-          'isMandatory': false,
+          'isEnabled': isEnabled,
+          'isMandatory': isMandatory,
           'suggestedPercentages': [10, 15],
           'allowFreeAmount': true,
         },
@@ -262,4 +262,62 @@ void main() {
       expect(find.text(entry.value.$2), findsOneWidget);
     });
   }
+
+  // DEF-MOB-007: la config de propinas manda sobre la UI.
+  testWidgets('con propinas deshabilitadas no ofrece el botón de propina',
+      (tester) async {
+    // Arrange
+    stubConfig(isEnabled: false);
+
+    // Act
+    await _pumpScreen(tester, dio);
+
+    // Assert
+    expect(find.byKey(const Key('payment_tip_button')), findsNothing);
+  });
+
+  testWidgets('con propina obligatoria avisa y el diálogo no se puede omitir',
+      (tester) async {
+    // Arrange
+    stubConfig(isMandatory: true);
+    await _pumpScreen(tester, dio);
+    expect(
+      find.byKey(const Key('payment_tip_mandatory_note')),
+      findsOneWidget,
+    );
+
+    // Act
+    await openDialog(tester);
+
+    // Assert: sin "Cancelar", y tocar afuera / volver no lo cierra
+    expect(find.byKey(const Key('tip_dialog_mandatory_note')), findsOneWidget);
+    expect(find.byKey(const Key('tip_dialog_cancel_button')), findsNothing);
+    await tester.tapAt(const Offset(2, 2));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tip_dialog_submit_button')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tip_dialog_submit_button')), findsOneWidget);
+    final submit = tester.widget<TextButton>(
+      find.byKey(const Key('tip_dialog_submit_button')),
+    );
+    expect(submit.onPressed, isNull);
+  });
+
+  testWidgets('con propina opcional el diálogo se puede cancelar',
+      (tester) async {
+    // Arrange
+    stubConfig();
+    await _pumpScreen(tester, dio);
+    expect(find.byKey(const Key('payment_tip_mandatory_note')), findsNothing);
+
+    // Act
+    await openDialog(tester);
+    expect(find.byKey(const Key('tip_dialog_mandatory_note')), findsNothing);
+    await tester.tap(find.byKey(const Key('tip_dialog_cancel_button')));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byKey(const Key('tip_dialog_submit_button')), findsNothing);
+  });
 }

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
+import 'package:tekoapp_mobile/features/legal_consents/models/consent_declined_failure.dart';
+import 'package:tekoapp_mobile/features/legal_consents/providers/user_content_consent_preflight_provider.dart';
 import 'package:tekoapp_mobile/features/services/providers/request_service_controller_provider.dart';
 
 class _MockDio extends Mock implements Dio {}
@@ -195,6 +197,38 @@ void main() {
         '/ai-disclosures',
         data: any(named: 'data'),
       ),
+    );
+  });
+
+  // CP-MOB-CUM-054: el deslinde de contenido se pide antes del POST /services.
+  test(
+      'si el usuario rechaza el deslinde no hace el POST y deja ConsentDeclinedFailure',
+      () async {
+    final declined = ProviderContainer(
+      overrides: [
+        apiClientProvider.overrideWithValue(ApiClient(dio: dio)),
+        userContentConsentPreflightProvider.overrideWithValue(
+          () async => throw const ConsentDeclinedFailure(),
+        ),
+      ],
+    );
+    addTearDown(declined.dispose);
+
+    await declined.read(requestServiceControllerProvider.notifier).submit(
+          title: 'Reparación',
+          description: 'desc',
+          categoryId: 3,
+          serviceTypeId: 4,
+          latitude: -25.2,
+          longitude: -57.5,
+          address: 'Calle 1',
+        );
+
+    final state = declined.read(requestServiceControllerProvider);
+    expect(state.error, isA<ConsentDeclinedFailure>());
+    verifyNever(
+      () =>
+          dio.post<Map<String, dynamic>>('/services', data: any(named: 'data')),
     );
   });
 }

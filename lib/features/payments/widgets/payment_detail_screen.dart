@@ -6,11 +6,13 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_toast.dart';
 import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_input.dart';
+import '../../payment_disputes/widgets/payment_disputes_section.dart';
 import '../models/payment.dart';
 import '../models/payment_failure.dart';
 import '../models/payment_status.dart';
 import '../providers/payment_detail_provider.dart';
 import '../providers/refund_payment_controller_provider.dart';
+import '../providers/tip_config_provider.dart';
 import 'payment_status_badge.dart';
 import 'tip_dialog.dart';
 
@@ -135,6 +137,14 @@ class _PaymentDetailBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
     final refundState = ref.watch(refundPaymentControllerProvider);
+    // DEF-MOB-007: la config de propinas decide si se ofrece (isEnabled) y si es obligatoria
+    // (isMandatory). Mientras carga o si falla se mantiene el botón: el diálogo reintenta la config
+    // y avisa el error; el backend igual rechaza con `tips.TIPS_DISABLED`.
+    final tipConfig =
+        _isTippable ? ref.watch(tipConfigProvider).valueOrNull : null;
+    final tipsDisabled = tipConfig != null && !tipConfig.isEnabled;
+    final tipMandatory =
+        tipConfig != null && tipConfig.isEnabled && tipConfig.isMandatory;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -185,16 +195,31 @@ class _PaymentDetailBody extends ConsumerWidget {
                   context.push('/pagos/pagar/${payment.serviceId}'),
             ),
           ],
-          if (_isTippable) ...[
+          if (_isTippable && !tipsDisabled) ...[
             const SizedBox(height: 12),
+            if (tipMandatory) ...[
+              Text(
+                key: const Key('payment_tip_mandatory_note'),
+                l10n.paymentTipMandatoryNote,
+                style: textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 8),
+            ],
             TekoButton(
               key: const Key('payment_tip_button'),
               semanticsIdentifier: 'payments.detail.tip_button',
               label: l10n.paymentTipButton,
-              variant: TekoButtonVariant.outline,
+              variant: tipMandatory
+                  ? TekoButtonVariant.primary
+                  : TekoButtonVariant.outline,
               onPressed: () => showTipDialog(context, ref, payment),
             ),
           ],
+          const SizedBox(height: 32),
+          PaymentDisputesSection(
+            paymentId: payment.referenceId,
+            paymentStatus: payment.status,
+          ),
         ],
       ),
     );

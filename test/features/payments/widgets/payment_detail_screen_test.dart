@@ -353,4 +353,39 @@ void main() {
       expect(sentData['percentage'], 10);
     },
   );
+
+  // CP-MOB-DSP-030 (DEF-MOB-006): el detalle del pago incluye las disputas.
+  testWidgets('el detalle del pago muestra la sección de disputas',
+      (tester) async {
+    // Arrange
+    when(
+      () => dio.get<Map<String, dynamic>>('/payments/pay-uuid-1'),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/payments/pay-uuid-1'),
+        data: _paymentJson(),
+      ),
+    );
+    when(
+      () => dio.get<Map<String, dynamic>>('/payments/pay-uuid-1/disputes'),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/payments/pay-uuid-1/disputes'),
+        data: {'data': <Map<String, dynamic>>[]},
+      ),
+    );
+
+    // Act
+    await _pumpScreen(tester, dio);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('dispute_open_button')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    // Assert
+    expect(find.text('Disputas'), findsOneWidget);
+    expect(find.byKey(const Key('dispute_open_button')), findsOneWidget);
+  });
 }

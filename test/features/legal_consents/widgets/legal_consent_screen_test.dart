@@ -161,10 +161,6 @@ void main() {
       const LegalConsentsServiceUnavailableFailure(),
       acceptError,
     ),
-    '409 explicado': (
-      const LegalConsentsConflictFailure('Esa versión ya no está vigente'),
-      'Esa versión ya no está vigente',
-    ),
     '400 con detalle por campo': (
       const LegalConsentsValidationFailure(
         'legalDocumentVersionId must be a UUID',
@@ -194,6 +190,53 @@ void main() {
       );
     });
   }
+
+  // CP-MOB-CUM-057: el deslinde de contenido se muestra con su nombre y el 409 cuenta como éxito.
+  testWidgets(
+    'muestra el deslinde de contenido pendiente y trata el 409 al aceptar como éxito',
+    (tester) async {
+      final disclaimer = LegalDocumentVersion(
+        referenceId: 'ver-disc',
+        documentType: LegalDocumentType.userContentLiabilityDisclaimer,
+        countryId: null,
+        version: '1.0.0',
+        contentUrl: 'https://tekoapp.com.py/legal/deslinde-1.0.0',
+        publishedAt: DateTime(2026, 12, 1),
+        isActive: true,
+      );
+      var accepted = false;
+      when(() => repository.fetchPendingConsents()).thenAnswer(
+        (_) async => accepted ? [] : [disclaimer],
+      );
+      when(() => repository.acceptConsent('ver-disc')).thenAnswer((_) async {
+        accepted = true;
+        throw const LegalConsentsConflictFailure('ya aceptada');
+      });
+      await _pumpScreen(tester, repository);
+
+      expect(
+        find.text('Deslinde de responsabilidad por contenido'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('legal_consent_open_ver-disc')),
+        findsOneWidget,
+      );
+
+      await tester
+          .tap(find.byKey(const Key('legal_consent_checkbox_ver-disc')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('legal_consent_accept_button')));
+      await tester.pumpAndSettle();
+
+      // Sin toast de error y la pantalla se cerró (volvió a 'home').
+      expect(
+        find.text('No pudimos registrar tu aceptación — intentá de nuevo'),
+        findsNothing,
+      );
+      expect(find.byType(LegalConsentScreen), findsNothing);
+    },
+  );
 
   testWidgets('si no se pueden cargar los pendientes ofrece reintentar', (
     tester,
