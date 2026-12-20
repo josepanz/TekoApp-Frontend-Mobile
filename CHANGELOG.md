@@ -1,3 +1,9 @@
+## [1.3.0-develop.7](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.6...v1.3.0-develop.7) (2026-12-20)
+
+### Features
+
+* decisiones posteriores a w4, disputas, deslinde y socket por referenceid ([#95](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/95)) ([8c72493](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/8c72493bb4aa1253d620a94bd4e0f2563d5b8990)), closes [#64](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/64)
+
 ## [1.3.0-develop.6](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.5...v1.3.0-develop.6) (2026-12-20)
 
 ### Documentation
