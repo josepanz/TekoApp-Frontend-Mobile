@@ -1,3 +1,9 @@
+## [1.3.0-develop.5](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.4...v1.3.0-develop.5) (2026-12-20)
+
+### Features
+
+* mensajes de bloqueo temporal y de cuenta bloqueada en el login ([#93](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/93)) ([e2cab86](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e2cab86735dea48993d1663612c2243bbfc1b315))
+
 ## [1.3.0-develop.4](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.3...v1.3.0-develop.4) (2026-12-12)
 
 ### Documentation
