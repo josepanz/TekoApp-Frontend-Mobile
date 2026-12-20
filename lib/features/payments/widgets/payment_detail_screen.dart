@@ -189,6 +189,7 @@ class _PaymentDetailBody extends ConsumerWidget {
             const SizedBox(height: 12),
             TekoButton(
               key: const Key('payment_tip_button'),
+              semanticsIdentifier: 'payments.detail.tip_button',
               label: l10n.paymentTipButton,
               variant: TekoButtonVariant.outline,
               onPressed: () => showTipDialog(context, ref, payment),

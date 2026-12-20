@@ -6,8 +6,14 @@ Maestro: `tapOn: { id: 'auth.login.submit_button' }`.
 
 Los ids de quick access de Home se derivan de la Key (`home_X_button` -> `home.home.X_button`): `nearby_map_button`, `my_services_button`, `payment_methods_button`, `payment_history_button`, `my_contracts_button`, `my_rating_stats_button`.
 
+Sin id propio (usar texto): el diálogo de confirmación de revocar consentimiento (botón "Revocar") y las acciones de la bitácora. La UI de disputas de pago no existe en Mobile todavía (ver DEF-MOB-006 en el informe W4), así que no hay ids de disputas.
+
 | Id | Archivo |
 |---|---|
+| `account_deletion.banner.cancel_button` | `lib/features/account_deletion/widgets/account_deletion_banner.dart` |
+| `account_deletion.screen.confirm_button` | `lib/features/account_deletion/widgets/account_deletion_screen.dart` |
+| `account_deletion.screen.success_back_button` | `lib/features/account_deletion/widgets/account_deletion_screen.dart` |
+| `account_deletion.screen.understood_checkbox` | `lib/features/account_deletion/widgets/account_deletion_screen.dart` |
 | `auth.login.biometric_button` | `lib/features/auth/widgets/login_screen.dart` |
 | `auth.login.email_field` | `lib/features/auth/widgets/login_screen.dart` |
 | `auth.login.error_message` | `lib/features/auth/widgets/login_screen.dart` |
@@ -27,17 +33,25 @@ Los ids de quick access de Home se derivan de la Key (`home_X_button` -> `home.h
 | `budgets.comparison.toggle_details_button` | `lib/features/budgets/widgets/budget_comparison_screen.dart` |
 | `home.home.${quickAccessKey.replaceFirst(` | `lib/features/home/widgets/home_screen.dart` |
 | `home.home.<quick_access>` | `lib/features/home/widgets/home_screen.dart` |
-| `home.home.profile_button` | `lib/features/home/widgets/home_screen.dart` |
 | `home.home.professional_mode_button` | `lib/features/home/widgets/home_screen.dart` |
+| `home.home.profile_button` | `lib/features/home/widgets/home_screen.dart` |
 | `home.home.recruit_professional_cta` | `lib/features/home/widgets/home_screen.dart` |
 | `home.home.request_service_cta` | `lib/features/home/widgets/home_screen.dart` |
+| `legal.consent.accept_button` | `lib/features/legal_consents/widgets/legal_consent_screen.dart` |
+| `legal.consent.decline_button` | `lib/features/legal_consents/widgets/legal_consent_screen.dart` |
+| `legal.consent.document_checkbox` | `lib/features/legal_consents/widgets/legal_consent_screen.dart` |
+| `legal.privacy.revoke_button` | `lib/features/legal_consents/widgets/privacy_and_data_screen.dart` |
+| `payments.detail.retry_button` | `lib/features/payments/widgets/payment_detail_screen.dart` |
+| `payments.detail.tip_button` | `lib/features/payments/widgets/payment_detail_screen.dart` |
 | `payments.history.item` | `lib/features/payments/widgets/payment_history_screen.dart` |
 | `payments.pay.add_method_button` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.confirm_button` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.method_field` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.promo_code_field` | `lib/features/payments/widgets/pay_service_screen.dart` |
 | `payments.pay.validate_promo_button` | `lib/features/payments/widgets/pay_service_screen.dart` |
-| `payments.detail.retry_button` | `lib/features/payments/widgets/payment_detail_screen.dart` |
+| `payments.tip.custom_amount_field` | `lib/features/payments/widgets/tip_dialog.dart` |
+| `payments.tip.percentage_chip_$percentage` | `lib/features/payments/widgets/tip_dialog.dart` |
+| `payments.tip.submit_button` | `lib/features/payments/widgets/tip_dialog.dart` |
 | `professional.home.back_to_client_button` | `lib/features/professional_profile/widgets/professional_home_screen.dart` |
 | `professional.home.my_contracts_button` | `lib/features/professional_profile/widgets/professional_home_screen.dart` |
 | `professional.home.my_documents_button` | `lib/features/professional_profile/widgets/professional_home_screen.dart` |
@@ -62,6 +76,7 @@ Los ids de quick access de Home se derivan de la Key (`home_X_button` -> `home.h
 | `ratings.rate.submit_button` | `lib/features/ratings/widgets/rate_dialog.dart` |
 | `services.detail.pay_button` | `lib/features/services/widgets/service_detail_screen.dart` |
 | `services.detail.rate_button` | `lib/features/services/widgets/service_detail_screen.dart` |
+| `services.detail.tracking_map` | `lib/features/services/widgets/service_detail_screen.dart` |
 | `services.request.address_field` | `lib/features/services/widgets/request_service_screen.dart` |
 | `services.request.ai_assisted_checkbox` | `lib/features/services/widgets/request_service_screen.dart` |
 | `services.request.category_field` | `lib/features/services/widgets/request_service_screen.dart` |

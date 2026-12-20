@@ -1,0 +1,56 @@
+# CP-MOB-RAT-020 (test/qa/casos/CP-RAT.md) - M7: calificar al profesional y dejar propina PERCENTAGE.
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+# Prerrequisitos (los crea el helper e2e del backend, NO el seed base):
+#   - servicio "Reparación E2E W4" de cliente_a en COMPLETED, con pro_aprobado asignado, sin calificar;
+#   - pago de ese servicio en COMPLETED sin propina;
+#   - config de propinas activa (GET /tips/config con suggestedPercentages [10, ...]).
+appId: py.com.tekoapp.mobile
+tags:
+  - m7
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cliente_a@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+# Calificar: 5 estrellas + comentario
+- tapOn:
+    id: home.home.my_services_button
+- tapOn: "Reparación E2E W4"
+- scrollUntilVisible:
+    element:
+      id: services.detail.rate_button
+    timeout: 20000
+- tapOn:
+    id: services.detail.rate_button
+- tapOn:
+    id: ratings.rate.star_5
+- tapOn:
+    id: ratings.rate.comment_field
+- inputText: "Muy buen trabajo"
+- hideKeyboard
+- tapOn:
+    id: ratings.rate.submit_button
+- assertVisible: "Calificación enviada"
+- takeScreenshot: build/qa/maestro/m7-calificacion-enviada
+# Propina por porcentaje desde el detalle del pago
+- back
+- back
+- tapOn:
+    id: home.home.payment_history_button
+- tapOn:
+    id: payments.history.item
+- scrollUntilVisible:
+    element:
+      id: payments.detail.tip_button
+    timeout: 20000
+- tapOn:
+    id: payments.detail.tip_button
+- tapOn:
+    id: payments.tip.percentage_chip_10
+- tapOn:
+    id: payments.tip.submit_button
+- assertVisible: "¡Gracias! Propina enviada"
+- takeScreenshot: build/qa/maestro/m7-propina-enviada

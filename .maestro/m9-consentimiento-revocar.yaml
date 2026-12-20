@@ -1,0 +1,34 @@
+# CP-MOB-CUM-040 - M9: revocar un consentimiento de uso de contenido desde "Privacidad y datos".
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+# Prerrequisito: pro_aprobado con al menos un ContentUsageGrant activo (p. ej. una foto de
+# portafolio publicada tras aceptar IMAGE_USAGE_CONSENT), sin retencion legal.
+appId: py.com.tekoapp.mobile
+tags:
+  - m9
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: pro_aprobado@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.profile_button
+- scrollUntilVisible:
+    element:
+      id: profile.profile.privacy_button
+    timeout: 20000
+- tapOn:
+    id: profile.profile.privacy_button
+- assertVisible:
+    id: legal.privacy.revoke_button
+- takeScreenshot: build/qa/maestro/m9-privacidad-antes
+- tapOn:
+    id: legal.privacy.revoke_button
+- assertVisible: "¿Revocar este consentimiento?"
+# El boton del dialogo no tiene id propio (ver docs/e2e-selectors.md): se usa el texto.
+- tapOn:
+    text: "Revocar"
+    index: 1
+- takeScreenshot: build/qa/maestro/m9-privacidad-despues

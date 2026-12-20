@@ -92,12 +92,15 @@ class _ContentGrantTile extends ConsumerWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(grant.contentType.toJson()),
       subtitle: Text(grant.usageScope.toJson()),
-      trailing: TextButton(
-        key: Key('privacy_data_revoke_${grant.referenceId}'),
-        onPressed: controllerState.isLoading
-            ? null
-            : () => _confirmAndRevoke(context, ref, l10n),
-        child: Text(l10n.privacyDataRevokeButton),
+      trailing: Semantics(
+        identifier: 'legal.privacy.revoke_button',
+        child: TextButton(
+          key: Key('privacy_data_revoke_${grant.referenceId}'),
+          onPressed: controllerState.isLoading
+              ? null
+              : () => _confirmAndRevoke(context, ref, l10n),
+          child: Text(l10n.privacyDataRevokeButton),
+        ),
       ),
     );
   }

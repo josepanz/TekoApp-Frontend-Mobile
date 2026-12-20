@@ -222,16 +222,56 @@ class AuthRepository {
     }
   }
 
-  /// 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa). Cualquier otra
-  /// respuesta del servidor → servicio no disponible. Sin respuesta (timeout/sin red) → sin
-  /// conexión. Nunca colapsar estos 3 casos (ver `specs/auth-and-session.md`).
+  /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` (o 429 a secas, con fallback al header `Retry-After`)
+  /// → bloqueo temporal por intentos fallidos. 401 `USER_BLOCKED` → bloqueo administrativo.
+  /// Cualquier otro 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa).
+  /// Cualquier otra respuesta del servidor → servicio no disponible. Sin respuesta (timeout/sin
+  /// red) → sin conexión. Nunca colapsar estos casos (ver `specs/auth-and-session.md`).
   LoginFailure _classifyLogin(DioException error) {
-    if (error.response?.statusCode == 401) {
+    final response = error.response;
+    final status = response?.statusCode;
+    final body = response?.data;
+    final errorBody = body is Map ? body['error'] : null;
+    final errorMap = errorBody is Map ? errorBody : const <Object?, Object?>{};
+    final errorCode = errorMap['errorCode'];
+
+    if (errorCode == 'ACCOUNT_TEMPORARILY_LOCKED' || status == 429) {
+      return _lockedFailure(response!, errorMap);
+    }
+    if (status == 401) {
+      if (errorCode == 'USER_BLOCKED') return const AccountBlockedFailure();
       return const InvalidCredentialsFailure();
     }
-    if (error.response != null) {
+    if (response != null) {
       return const ServiceUnavailableFailure();
     }
     return const NoConnectionFailure();
+  }
+
+  AccountLockedFailure _lockedFailure(
+    Response<dynamic> response,
+    Map<Object?, Object?> errorMap,
+  ) {
+    final details = errorMap['details'];
+    final detailsMap = details is Map ? details : const <Object?, Object?>{};
+    final lockedUntil = DateTime.tryParse('${detailsMap['lockedUntil'] ?? ''}');
+
+    int? seconds = _asSeconds(detailsMap['retryAfter']) ??
+        _asSeconds(errorMap['retryAfter']) ??
+        _asSeconds(response.headers.value('retry-after'));
+    if (seconds == null && lockedUntil != null) {
+      seconds = lockedUntil.difference(DateTime.now()).inSeconds;
+    }
+    return AccountLockedFailure(
+      retryAfter:
+          seconds == null || seconds < 0 ? null : Duration(seconds: seconds),
+      lockedUntil: lockedUntil,
+    );
+  }
+
+  int? _asSeconds(Object? value) {
+    if (value is num) return value.ceil();
+    if (value is String) return int.tryParse(value);
+    return null;
   }
 }

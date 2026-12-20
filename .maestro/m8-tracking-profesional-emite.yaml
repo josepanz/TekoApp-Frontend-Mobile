@@ -1,0 +1,36 @@
+# CP-MOB-TRK-010 - M8: el profesional asignado se pone en linea y emite su posicion.
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+#
+# Mock de GPS del emulador Android (correr ANTES y DURANTE el flujo, en otra terminal):
+#   adb -s emulator-5554 emu geo fix -57.6359 -25.2867      # OJO: el orden es LONGITUD LATITUD
+#   adb -s emulator-5554 emu geo fix -57.6340 -25.2850      # segundo punto: simula movimiento
+# Hay que conceder el permiso de ubicacion a la app (adb shell pm grant py.com.tekoapp.mobile
+# android.permission.ACCESS_FINE_LOCATION) o aceptar el dialogo del sistema.
+#
+# Prerrequisito: servicio de cliente_a en ACCEPTED o IN_PROGRESS asignado a pro_aprobado.
+# El cliente lo ve con m8-tracking-cliente-ve.yaml corriendo en un SEGUNDO emulador
+# (emulator-5556), sin mock de GPS.
+appId: py.com.tekoapp.mobile
+tags:
+  - m8
+---
+- launchApp:
+    clearState: true
+    permissions:
+      location: allow
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: pro_aprobado@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.professional_mode_button
+- extendedWaitUntil:
+    visible:
+      id: professional.home.online_switch
+    timeout: 20000
+- tapOn:
+    id: professional.home.online_switch
+- takeScreenshot: build/qa/maestro/m8-profesional-en-linea
+# El flujo termina con el profesional en linea; la app sigue abierta y emitiendo mientras el
+# cliente observa en el otro emulador.

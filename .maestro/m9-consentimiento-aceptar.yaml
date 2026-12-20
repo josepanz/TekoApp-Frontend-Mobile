@@ -1,0 +1,44 @@
+# CP-MOB-CUM-041 - M9: aceptar un documento legal pendiente (pantalla /legal/consentimiento).
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+# El backend responde 403 CONSENT_REQUIRED al subir un documento profesional si hay una version
+# nueva de DATA_PROCESSING_CONSENT sin aceptar; el interceptor abre esta pantalla.
+# Prerrequisito: publicar una version nueva de DATA_PROCESSING_CONSENT; pro_aprobado la tiene
+# pendiente. El selector de archivos del sistema depende del emulador: los pasos de galeria son
+# best effort (la imagen se carga antes con `adb push foto.jpg /sdcard/Download/`).
+appId: py.com.tekoapp.mobile
+tags:
+  - m9
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: pro_aprobado@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.professional_mode_button
+- tapOn:
+    id: professional.home.my_documents_button
+- tapOn:
+    text: "Subir"
+    index: 0
+- tapOn: "Elegir de la galería"
+- tapOn:
+    text: "foto.jpg"
+- tapOn: "Enviar"
+- extendedWaitUntil:
+    visible:
+      id: legal.consent.accept_button
+    timeout: 20000
+# Boton deshabilitado hasta tildar el documento.
+- tapOn:
+    id: legal.consent.document_checkbox
+- tapOn:
+    id: legal.consent.accept_button
+# Al aceptar se reintenta la subida original sin que el usuario repita nada.
+- extendedWaitUntil:
+    notVisible:
+      id: legal.consent.accept_button
+    timeout: 20000
+- takeScreenshot: build/qa/maestro/m9-consentimiento-aceptado

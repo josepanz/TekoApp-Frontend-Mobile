@@ -188,6 +188,167 @@ void main() {
       },
     );
 
+    void stubLoginError({
+      required int status,
+      Object? data,
+      Map<String, List<String>> headers = const {},
+    }) {
+      mockPreLoginCalls();
+      when(
+        () => dio.post<Map<String, dynamic>>(
+          '/auth/login',
+          data: any(named: 'data'),
+          options: any(named: 'options'),
+        ),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/auth/login'),
+          response: Response(
+            requestOptions: RequestOptions(path: '/auth/login'),
+            statusCode: status,
+            data: data,
+            headers: Headers.fromMap(headers),
+          ),
+        ),
+      );
+    }
+
+    test(
+      'lanza AccountLockedFailure con retryAfter cuando el 429 trae ACCOUNT_TEMPORARILY_LOCKED',
+      () async {
+        // Arrange
+        stubLoginError(
+          status: 429,
+          data: {
+            'success': false,
+            'error': {
+              'code': 429,
+              'errorCode': 'ACCOUNT_TEMPORARILY_LOCKED',
+              'retryAfter': 300,
+              'details': {
+                'retryAfter': 300,
+                'lockedUntil': '2026-12-20T10:05:00.000Z',
+              },
+            },
+          },
+          headers: {
+            'retry-after': ['300'],
+          },
+        );
+
+        // Act & Assert
+        await expectLater(
+          repository.login(email: 'user@test.com', password: 'x'),
+          throwsA(
+            isA<AccountLockedFailure>()
+                .having(
+                  (f) => f.retryAfter,
+                  'retryAfter',
+                  const Duration(minutes: 5),
+                )
+                .having((f) => f.retryAfterMinutes, 'minutos', 5)
+                .having(
+                  (f) => f.lockedUntil,
+                  'lockedUntil',
+                  DateTime.utc(2026, 12, 20, 10, 5),
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'lanza AccountLockedFailure con el header Retry-After cuando el 429 no trae código',
+      () async {
+        // Arrange
+        stubLoginError(
+          status: 429,
+          data: {
+            'error': {'message': 'Too Many Requests'},
+          },
+          headers: {
+            'retry-after': ['61'],
+          },
+        );
+
+        // Act & Assert
+        await expectLater(
+          repository.login(email: 'user@test.com', password: 'x'),
+          throwsA(
+            isA<AccountLockedFailure>()
+                .having(
+                  (f) => f.retryAfter,
+                  'retryAfter',
+                  const Duration(seconds: 61),
+                )
+                .having(
+                  (f) => f.retryAfterMinutes,
+                  'minutos (redondeo hacia arriba)',
+                  2,
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'AccountLockedFailure sin tiempo informado cuando el 429 no trae ningún dato',
+      () async {
+        // Arrange
+        stubLoginError(status: 429);
+
+        // Act & Assert
+        await expectLater(
+          repository.login(email: 'user@test.com', password: 'x'),
+          throwsA(
+            isA<AccountLockedFailure>().having(
+              (f) => f.retryAfterMinutes,
+              'minutos',
+              isNull,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'lanza AccountBlockedFailure cuando el 401 trae USER_BLOCKED',
+      () async {
+        // Arrange
+        stubLoginError(
+          status: 401,
+          data: {
+            'error': {'errorCode': 'USER_BLOCKED'},
+          },
+        );
+
+        // Act & Assert
+        await expectLater(
+          repository.login(email: 'user@test.com', password: 'x'),
+          throwsA(isA<AccountBlockedFailure>()),
+        );
+      },
+    );
+
+    test(
+      'un 401 con otro errorCode sigue siendo InvalidCredentialsFailure',
+      () async {
+        // Arrange
+        stubLoginError(
+          status: 401,
+          data: {
+            'error': {'errorCode': 'OTHER', 'message': 'Unauthorized'},
+          },
+        );
+
+        // Act & Assert
+        await expectLater(
+          repository.login(email: 'user@test.com', password: 'x'),
+          throwsA(isA<InvalidCredentialsFailure>()),
+        );
+      },
+    );
+
     test(
       'lanza ServiceUnavailableFailure cuando el backend responde 5xx',
       () async {

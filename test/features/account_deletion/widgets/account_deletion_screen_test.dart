@@ -253,4 +253,40 @@ void main() {
       );
     },
   );
+  // CP-MOB-CUM-010..011 (W4, M9): sin red y 403/404/5xx caen al mensaje genérico, sin éxito falso.
+  final genericFailures = <String, AccountDeletionFailure>{
+    'sin red': const AccountDeletionNoConnectionFailure(),
+    '403/404/5xx': const AccountDeletionServiceUnavailableFailure(),
+  };
+  for (final entry in genericFailures.entries) {
+    testWidgets('error ${entry.key} muestra el mensaje genérico y no el éxito',
+        (
+      tester,
+    ) async {
+      when(() => repository.requestDeletion()).thenThrow(entry.value);
+      await _pumpScreen(
+        tester,
+        repository: repository,
+        authRepository: authRepository,
+      );
+
+      await tester.tap(
+        find.byKey(const Key('account_deletion_understood_checkbox')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('account_deletion_confirm_button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No pudimos procesar tu solicitud — intentá de nuevo.'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('account_deletion_success_back_button')),
+        findsNothing,
+      );
+    });
+  }
 }

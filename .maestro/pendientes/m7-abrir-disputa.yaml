@@ -1,0 +1,32 @@
+# CP-MOB-RAT-030 - M7: abrir una disputa de pago. BLOQUEADO, NO EJECUTABLE.
+# Mobile no tiene UI de disputas (el backend expone POST/GET /payments/:id/disputes y
+# POST /payments/:id/disputes/:ref/withdraw, pero no hay pantalla, repositorio ni ids en la app):
+# ver DEF-MOB-006 en test/qa/informes/2026-12-18_unit_e2e-w4-ratings-tracking-cumplimiento.md.
+# Este flujo fija el recorrido esperado con ids TENTATIVOS (payments.dispute.*) que NO existen
+# todavia; vive en .maestro/pendientes/ para que `maestro test .maestro` no lo tome.
+# Prerrequisito (cuando exista la UI): pago COMPLETED de cliente_a sin disputa abierta.
+appId: py.com.tekoapp.mobile
+tags:
+  - m7
+  - bloqueado
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../subflows/login.yaml
+    env:
+      EMAIL: cliente_a@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.payment_history_button
+- tapOn:
+    id: payments.history.item
+- tapOn:
+    id: payments.dispute.open_button        # tentativo, no existe
+- tapOn:
+    id: payments.dispute.reason_field       # tentativo, no existe
+- inputText: "El servicio no se realizo como se acordo"
+- tapOn:
+    id: payments.dispute.submit_button      # tentativo, no existe
+- assertVisible:
+    id: payments.dispute.status_badge       # tentativo, no existe

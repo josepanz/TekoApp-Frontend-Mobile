@@ -58,7 +58,12 @@ Future<void> _pumpScreen(WidgetTester tester, _MockDio dio) async {
   await tester.pumpAndSettle();
 }
 
-Map<String, dynamic> _serviceJson({double? finalAmount = 100000}) => {
+Map<String, dynamic> _serviceJson({
+  double? finalAmount = 100000,
+  double? fixedPrice,
+  double? totalAmount,
+}) =>
+    {
       'id': 1,
       'referenceId': 'svc-uuid-1',
       'userId': 1,
@@ -75,6 +80,8 @@ Map<String, dynamic> _serviceJson({double? finalAmount = 100000}) => {
       'isUrgent': false,
       'createdAt': '2026-08-08T10:00:00.000Z',
       if (finalAmount != null) 'finalAmount': finalAmount,
+      if (fixedPrice != null) 'fixedPrice': fixedPrice,
+      if (totalAmount != null) 'totalAmount': totalAmount,
       'users': {
         'id': 10,
         'referenceId': 'client-uuid-1',
@@ -570,6 +577,82 @@ void main() {
     ).captured.single as Map<String, dynamic>;
     expect(sent['promotionCode'], 'PROMO2025');
     expect(sent.containsKey('amount'), false);
+  });
+
+  // CP-MOB-PAY-023 (W4): sin finalAmount la base y el preview del cupón salen de la oferta aceptada.
+  testWidgets(
+      'sin finalAmount calcula el monto y valida el cupón sobre la oferta aceptada',
+      (tester) async {
+    // Arrange
+    when(
+      () => dio.get<Map<String, dynamic>>('/services/svc-uuid-1'),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/services/svc-uuid-1'),
+        data: _serviceJson(
+          finalAmount: null,
+          fixedPrice: 70000,
+          totalAmount: 60000,
+        ),
+      ),
+    );
+    when(
+      () => dio.get<Map<String, dynamic>>('/services/svc-uuid-1/requests'),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/services/svc-uuid-1/requests'),
+        data: {
+          'data': [
+            {
+              'id': 5,
+              'referenceId': 'req-uuid-1',
+              'serviceId': 'svc-uuid-1',
+              'professionalId': 2,
+              'status': 'ACCEPTED',
+              'proposedPrice': 80000,
+              'createdAt': '2026-08-08T10:00:00.000Z',
+            },
+          ],
+        },
+      ),
+    );
+    when(() => dio.get<List<dynamic>>('/payments/methods')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/payments/methods'),
+        data: [_methodJson()],
+      ),
+    );
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/promotions/validate',
+        data: any(named: 'data'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/promotions/validate'),
+        data: {'isValid': true, 'discountAmount': 8000},
+      ),
+    );
+
+    // Act
+    await _pumpScreen(tester, dio);
+    await tester.enterText(
+      find.byKey(const Key('pay_service_promo_code_field')),
+      'PROMO2025',
+    );
+    await tester
+        .tap(find.byKey(const Key('pay_service_validate_promo_button')));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.textContaining('80000'), findsOneWidget);
+    final sent = verify(
+      () => dio.post<Map<String, dynamic>>(
+        '/promotions/validate',
+        data: captureAny(named: 'data'),
+      ),
+    ).captured.single as Map<String, dynamic>;
+    expect(sent['serviceAmount'], 80000);
   });
 
   // CP-MOB-PAY-011: MISMATCH muestra el monto esperado (es).

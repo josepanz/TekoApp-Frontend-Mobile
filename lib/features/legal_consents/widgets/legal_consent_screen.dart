@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_state_view.dart';
 import '../../../shared/widgets/teko_button.dart';
+import '../../../shared/widgets/teko_toast.dart';
+import '../models/legal_consents_failure.dart';
 import '../models/legal_document_version.dart';
 import '../providers/legal_consents_controller_provider.dart';
 import '../providers/pending_consents_provider.dart';
@@ -45,6 +47,21 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
       }
     });
 
+    // DEF-MOB-004: si aceptar falla (sin red, 409, 5xx) antes no se mostraba nada: el botón dejaba
+    // de cargar y el usuario no sabía si había quedado registrado.
+    ref.listen(legalConsentsControllerProvider, (previous, next) {
+      final error = next.error;
+      if (error == null || previous?.error == error) return;
+      final message = switch (error) {
+        LegalConsentsConflictFailure(:final backendMessage) =>
+          backendMessage ?? l10n.legalConsentAcceptError,
+        LegalConsentsValidationFailure(:final backendMessage) =>
+          backendMessage ?? l10n.legalConsentAcceptError,
+        _ => l10n.legalConsentAcceptError,
+      };
+      TekoToast.show(context, message, variant: TekoToastVariant.error);
+    });
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.legalConsentScreenTitle)),
       body: AsyncStateView<List<LegalDocumentVersion>>(
@@ -77,6 +94,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
             const SizedBox(height: 24),
             TekoButton(
               key: const Key('legal_consent_accept_button'),
+              semanticsIdentifier: 'legal.consent.accept_button',
               label: l10n.legalConsentAcceptButton,
               loading: controllerState.isLoading,
               onPressed: documents.isNotEmpty &&
@@ -87,6 +105,7 @@ class _LegalConsentScreenState extends ConsumerState<LegalConsentScreen> {
             const SizedBox(height: 12),
             TekoButton(
               key: const Key('legal_consent_decline_button'),
+              semanticsIdentifier: 'legal.consent.decline_button',
               label: l10n.legalConsentCancelButton,
               variant: TekoButtonVariant.ghost,
               onPressed: () => context.pop(false),
@@ -143,13 +162,16 @@ class _PendingDocumentTile extends StatelessWidget {
               ),
               child: Text(l10n.legalConsentOpenDocumentButton),
             ),
-            CheckboxListTile(
-              key: Key('legal_consent_checkbox_${document.referenceId}'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: checked,
-              onChanged: (value) => onCheckedChanged(value ?? false),
-              title: Text(l10n.legalConsentAcceptCheckboxLabel),
+            Semantics(
+              identifier: 'legal.consent.document_checkbox',
+              child: CheckboxListTile(
+                key: Key('legal_consent_checkbox_${document.referenceId}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: checked,
+                onChanged: (value) => onCheckedChanged(value ?? false),
+                title: Text(l10n.legalConsentAcceptCheckboxLabel),
+              ),
             ),
           ],
         ),

@@ -201,38 +201,50 @@ class _AssignedProfessionalTrackingSection extends ConsumerWidget {
             ],
           ],
         ),
+        if (position.isApproximate) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.serviceDetailTrackingApproximateNotice,
+            key: const Key('assigned_professional_tracking_approximate_notice'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         const SizedBox(height: 8),
         SizedBox(
           height: 220,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: FlutterMap(
-              key: const Key('assigned_professional_tracking_map'),
-              options: MapOptions(
-                initialCenter: ll.LatLng(
-                  position.latitude,
-                  position.longitude,
+            child: Semantics(
+              identifier: 'services.detail.tracking_map',
+              child: FlutterMap(
+                key: const Key('assigned_professional_tracking_map'),
+                options: MapOptions(
+                  initialCenter: ll.LatLng(
+                    position.latitude,
+                    position.longitude,
+                  ),
+                  initialZoom: 14,
                 ),
-                initialZoom: 14,
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.tekoapp.mobile',
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: ll.LatLng(position.latitude, position.longitude),
-                      child: const Icon(
-                        Icons.location_pin,
-                        color: Colors.red,
-                        size: 36,
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.tekoapp.mobile',
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: ll.LatLng(position.latitude, position.longitude),
+                        child: const Icon(
+                          Icons.location_pin,
+                          color: Colors.red,
+                          size: 36,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

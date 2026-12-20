@@ -66,6 +66,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
       ProfessionalLastLocation(
         latitude: update.latitude,
         longitude: update.longitude,
+        isApproximate: true,
       ),
     );
   });
