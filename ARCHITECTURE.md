@@ -176,6 +176,20 @@ Tres workflows, cada uno con un propósito distinto:
   ver más abajo por qué no en `develop`). Si además existen los secrets de las stores, sube el
   build a Google Play / App Store Connect automáticamente.
 
+- **`security.yml`** (Fase S1) — push a `develop`/`qa`/`master`, PR y cron semanal (lunes). Jobs:
+  **CodeQL** (`actions` y `java-kotlin`; Dart no está soportado por CodeQL), **Semgrep** (reglas
+  del registro `p/secrets`, `p/kotlin`, `p/swift`, `p/github-actions` + reglas propias de
+  `.semgrep/`, falla en ERROR, SARIF a code scanning), **Trivy** `fs` (`pubspec.lock`, Gradle,
+  config y secretos; falla en HIGH/CRITICAL con fix disponible), **osv-scanner** sobre
+  `pubspec.lock` y **gitleaks** sobre toda la historia (`fetch-depth: 0`, config en
+  `.gitleaks.toml`). El release (`release.yml`, job `sbom`) adjunta un **SBOM CycloneDX**
+  (`tekoapp-mobile-<version>.cdx.json`) al GitHub Release.
+- **Dependabot** (`.github/dependabot.yml`): `pub`, `gradle` (`android/`), `github-actions` y
+  `npm` (tooling de release), semanal, minors/patches agrupados, prefijo `chore(deps)`.
+- Todas las acciones de terceros van **fijadas por SHA** (el tag queda en el comentario) y cada
+  workflow declara `permissions:` mínimos. `pubspec.lock` se versiona (es una app) para que los
+  escáneres y Dependabot lo lean.
+
 ### Cómo queda el release sin ningún secret cargado (estado de hoy)
 
 `release.yml` funciona igual — crea el GitHub Release y adjunta APK/AAB firmados con la **key de
