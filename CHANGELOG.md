@@ -1,3 +1,9 @@
+## [1.3.0-develop.8](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.7...v1.3.0-develop.8) (2026-12-21)
+
+### CI/CD
+
+* fase s1 de seguridad con codeql, semgrep, trivy, gitleaks y dependabot ([#96](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/96)) ([38f30aa](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/38f30aaa11d8512333bb4450b79b9234d24020fb))
+
 ## [1.3.0-develop.7](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.6...v1.3.0-develop.7) (2026-12-20)
 
 ### Features
