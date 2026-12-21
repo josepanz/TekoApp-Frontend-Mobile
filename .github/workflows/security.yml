@@ -1,9 +1,9 @@
 name: Security
 
 # Fase S1 (openspec/ecosystem/roadmap.md): análisis estático y de dependencias/secretos.
-# - CodeQL: Dart no está soportado, así que se analiza `actions` (los workflows) y
-#   `java-kotlin` (el código nativo propio de android/, hoy solo MainActivity.kt, pero cualquier
-#   plugin nativo propio futuro queda cubierto).
+# - CodeQL: Dart no está soportado, así que se analiza `actions` (los workflows). `java-kotlin`
+#   no se analiza: el modo sin build no soporta Kotlin y el nativo propio es solo MainActivity.kt.
+#   Si se agrega código nativo propio, sumar java-kotlin con build-mode autobuild.
 # - Semgrep: reglas del registro + reglas propias de .semgrep/. Falla en severidad ERROR.
 # - Trivy fs + osv-scanner: dependencias (pubspec.lock, Gradle) y configuración. Falla en
 #   HIGH/CRITICAL con fix disponible.
@@ -36,8 +36,6 @@ jobs:
       matrix:
         include:
           - language: actions
-            build-mode: none
-          - language: java-kotlin
             build-mode: none
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -128,7 +126,8 @@ jobs:
       # Solo pubspec.lock: es lo que viaja en la app. El package-lock.json es tooling de release
       # (semantic-release, devDependencies) y lo cubre Dependabot (ecosistema npm).
       - name: Escanear pubspec.lock
-        run: osv-scanner scan source --lockfile=pubspec.lock
+        # La imagen deja el binario en /osv-scanner, fuera del PATH del contenedor del job.
+        run: /osv-scanner scan source --lockfile=pubspec.lock
 
   gitleaks:
     name: gitleaks (historia completa)
