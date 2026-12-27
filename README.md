@@ -172,6 +172,29 @@ flutter run \
 gratuita alcanza para correr en tu propio dispositivo) y después `flutter run` funciona directo
 sin volver a abrir Xcode. Usar la IP LAN de la Mac en `API_BASE_URL`, no `localhost`.
 
+### Build de release de Android sin keystore
+
+Un build de release sin `android/key.properties` falla. Para una prueba local firmada con la key de
+debug (no distribuir ese APK):
+
+```bash
+flutter build apk --release -P allowDebugSigning=true
+```
+
+### Dependencias Android (lockfile)
+
+`android/app/gradle.lockfile` fija las versiones transitivas de lo que se compila y empaqueta en el
+release de `:app` (no los classpaths de herramientas, debug ni tests). Si cambia un plugin en
+`pubspec.yaml`, la versión de Flutter o una dependencia en Gradle, hay que regenerarlo y commitearlo
+en el mismo cambio (si no, el build de release falla al resolver):
+
+```bash
+flutter pub get
+flutter build apk --config-only      # genera android/gradlew y local.properties
+cd android
+./gradlew :app:dependencies --write-locks
+```
+
 ### CI/CD
 
 - `.github/workflows/ci.yml` — `flutter analyze` + `flutter test` en cada push/PR a

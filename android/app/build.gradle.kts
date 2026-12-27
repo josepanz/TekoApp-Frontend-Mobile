@@ -16,6 +16,18 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// Versiones transitivas de lo que se compila y empaqueta en release, fijadas en gradle.lockfile (ver
+// README, "Dependencias Android"). El engine de Flutter se ignora: su version la fija el SDK.
+dependencyLocking {
+    ignoredDependencies.add("io.flutter:*")
+}
+
+configurations.matching {
+    it.name == "releaseCompileClasspath" || it.name == "releaseRuntimeClasspath"
+}.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}
+
 dependencies {
   // Import the Firebase BoM
   implementation(platform("com.google.firebase:firebase-bom:34.18.0"))
@@ -27,9 +39,8 @@ dependencies {
 
 // key.properties no se commitea (ver .gitignore) - lo genera release.yml a partir de los
 // secrets ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD/ANDROID_KEY_ALIAS/ANDROID_KEY_PASSWORD
-// (ver ARCHITECTURE.md, seccion CI/CD, para como cargarlos). Sin esos secrets, el build de
-// release sigue firmando con la key de debug (mismo fallback que deja flutter create por
-// default) - válido para sideload/testing, no para publicar en las stores.
+// (ver ARCHITECTURE.md, seccion CI/CD). Sin ese archivo un build de release falla, salvo que se
+// pida firmar con la key de debug para una prueba local (ver checkReleaseSigning mas abajo).
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 val hasReleaseSigning = keystorePropertiesFile.exists()
@@ -71,8 +82,7 @@ android {
 
     buildTypes {
         release {
-            // Firma real solo si key.properties existe (ver arriba) - sin eso, debug keys
-            // (permite `flutter run --release`/sideload, pero las stores rechazan este build).
+            // La key de debug solo llega a usarse si checkReleaseSigning dejo pasar el build.
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
@@ -80,6 +90,29 @@ android {
             }
         }
     }
+}
+
+// Flag explicito para builds de release locales sin keystore:
+// `flutter build apk --release -P allowDebugSigning=true` (o -PallowDebugSigning=true en gradlew).
+val allowDebugSigning = providers.gradleProperty("allowDebugSigning").orNull == "true"
+
+val checkReleaseSigning = tasks.register("checkReleaseSigning") {
+    val canSign = hasReleaseSigning || allowDebugSigning
+    doLast {
+        if (!canSign) {
+            throw GradleException(
+                "Build de release sin keystore: falta android/key.properties. " +
+                    "Para una prueba local firmada con la key de debug, agregar " +
+                    "-P allowDebugSigning=true al comando de flutter.",
+            )
+        }
+    }
+}
+
+// preReleaseBuild es la primera tarea de la variante release (APK y AAB); debug y profile no
+// pasan por aca.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(checkReleaseSigning)
 }
 
 kotlin {

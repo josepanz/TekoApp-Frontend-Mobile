@@ -192,13 +192,11 @@ Tres workflows, cada uno con un propósito distinto:
 
 ### Cómo queda el release sin ningún secret cargado (estado de hoy)
 
-`release.yml` funciona igual — crea el GitHub Release y adjunta APK/AAB firmados con la **key de
-debug** (el mismo fallback que deja `flutter create` por default: sirve para instalar el APK a
-mano/sideload y para `flutter run --release`, pero **Google Play rechaza un AAB sin firma de
-release real**). El job de iOS directamente no corre (necesita los secrets de certificado, ver
-abajo), así que no hay IPA hasta que se carguen. Los jobs de publicación a las stores tampoco
-corren sin sus secrets — todo el pipeline es aditivo: cargás un grupo de secrets y esa parte se
-activa sola, sin tocar el workflow.
+`release.yml` necesita los 4 secrets de firma de Android: sin ellos el build de release falla (no se
+publica un APK firmado con la key de debug). El job de iOS directamente no corre sin sus secrets de
+certificado, así que no hay IPA hasta que se carguen. Los jobs de publicación a las stores tampoco
+corren sin sus secrets. Junto al APK se publica su `.sha256`, que la app verifica antes de instalar
+una actualización (ver `openspec/specs/app-version-update.md`).
 
 ### Secrets a cargar — Android (firma de release)
 
