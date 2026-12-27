@@ -1337,3 +1337,23 @@ Alineado con los contratos de `TekoApp-Backend` PR #64.
 - **409 al aceptar = éxito**: `POST /legal/consents/:id/accept` con 409 significa "ya aceptada" (el 409 de retención legal viaja con `errorCode` y es otra clase). `LegalConsentsController.accept` lo trata como éxito. Reemplaza el criterio anterior (toast "409 explicado").
 - **WS `/locations` — `referenceId` en la suscripción**: `subscribeToProfessional`/`unsubscribeFromProfessional` mandan `{ professionalId: "<referenceId UUID>" }` (un número da `subscriptionError`). `LocationsSocketService` recibe `String`. `subscriptionConfirmed`/`subscriptionError` devuelven el UUID tal como se mandó: `LocationsSubscriptionError.professionalId` pasó de `int?` a `String?`. **Los eventos emitidos** (`locationUpdated`, `exactLocationUpdated`, `subscriptionRevoked`) **siguen con el `professionalId` numérico**, así que el matching de eventos y el `GET /locations/professional/:id` siguen usando el `id` numérico. Por eso `assignedProfessionalLocationProvider` ahora se indexa con un record `({int id, String referenceId})` (`AssignedProfessionalKey`) tomado de `Service.professional` (`id` + `referenceId`); el `subscriptionError` propio se reconoce comparando contra el UUID.
 - **`connect_error: unauthorized`**: el middleware del gateway rechaza el handshake con `connect_error` y mensaje `unauthorized` (antes conectaba y desconectaba después). `SocketIoLocationsSocketService` lo detecta (mensaje `String` o `{message}`), relee el token con el `tokenReader`: si cambió respecto del usado en el último intento (el refresh vive en el interceptor HTTP y deja el token nuevo en el storage) reconecta una vez; si es el mismo, estado `error` y corte inmediato, sin gastar los `maxConsecutiveFailures` reintentos con un token que no sirve. El socket no hace su propio refresh (no hay un refresher inyectable fuera del interceptor HTTP): la sesión inválida la limpia el `RefreshTokenInterceptor` en la próxima llamada HTTP.
+
+## Distribución por GitHub Releases: firma obligatoria, hash verificado y versiones fijadas
+
+**Decisión (2026-12-27)**: la app se distribuye por GitHub Releases y se auto-actualiza desde ahí
+hasta que existan las cuentas de Play Store / App Store.
+
+- Un build de release de Android exige `android/key.properties`. La firma con la key de debug solo
+  se admite con un flag explícito (`allowDebugSigning`) para pruebas locales.
+- El auto-update instala solo si el SHA-256 del APK coincide con el `.sha256` del mismo release y
+  las URLs son del repo y de los hosts de assets de GitHub.
+- Segunda capa: Android rechaza instalar sobre la app actual un APK firmado con otro certificado.
+  El hash no la reemplaza (se publica en el mismo release que el APK); por eso la keystore de
+  release tiene que ser siempre la misma y estar resguardada fuera del repo.
+- Las dependencias de `:app` se fijan con dependency locking (`android/app/gradle.lockfile`), solo
+  en `releaseCompileClasspath` y `releaseRuntimeClasspath`: es lo que termina en la app. Los
+  classpaths de herramientas, debug y tests no se fijan (los determina la versión de AGP y de los
+  plugins). Se excluye `io.flutter:*`: su versión la fija el SDK de Flutter.
+- El dependency locking fija versiones, no verifica el contenido de los artefactos.
+
+**Estado**: implementado.
