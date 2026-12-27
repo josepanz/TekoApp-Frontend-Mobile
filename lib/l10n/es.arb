@@ -168,6 +168,7 @@
   "updateCancelButton": "Cancelar",
   "updateNowButton": "Actualizar",
   "updateDownloadError": "No se pudo descargar la actualización — intentá de nuevo",
+  "updateIntegrityError": "No se pudo verificar la actualización — no se instaló nada",
   "updateInstallError": "No se pudo abrir el instalador — verificá el permiso de instalar apps desconocidas e intentá de nuevo",
   "professionalOnboardingTitle": "Activar perfil profesional",
   "professionalOnboardingCategoryLabel": "Categoría",

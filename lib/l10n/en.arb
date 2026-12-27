@@ -135,6 +135,7 @@
   "updateCancelButton": "Cancel",
   "updateNowButton": "Update",
   "updateDownloadError": "Could not download the update — try again",
+  "updateIntegrityError": "Could not verify the update — nothing was installed",
   "updateInstallError": "Could not open the installer — check the \"install unknown apps\" permission and try again",
   "professionalOnboardingTitle": "Activate professional profile",
   "professionalOnboardingCategoryLabel": "Category",

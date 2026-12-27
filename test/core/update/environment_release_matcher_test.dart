@@ -104,4 +104,33 @@ void main() {
     // Assert
     expect(match?.tagName, 'v1.0.0');
   });
+
+  test('toma la URL del .sha256 publicado junto al APK', () {
+    // Arrange
+    final release = _release(tagName: 'v1.0.0');
+    release['assets'] = [
+      ...release['assets'] as List<dynamic>,
+      {
+        'name': 'tekoapp-mobile-v1.0.0.apk.sha256',
+        'browser_download_url': 'https://github.com/releases/app.apk.sha256',
+      },
+    ];
+
+    // Act
+    final match = EnvironmentReleaseMatcher.matchLatest([release], 'prod');
+
+    // Assert
+    expect(match?.sha256Url, 'https://github.com/releases/app.apk.sha256');
+  });
+
+  test('deja vacía la URL del .sha256 cuando el release no lo publica', () {
+    // Arrange
+    final releases = [_release(tagName: 'v1.0.0')];
+
+    // Act
+    final match = EnvironmentReleaseMatcher.matchLatest(releases, 'prod');
+
+    // Assert
+    expect(match?.sha256Url, isEmpty);
+  });
 }
