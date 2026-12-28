@@ -116,6 +116,21 @@ El release trae 1+ assets (`tekoapp-mobile-<tag>.apk`/`.aab`, y `.ipa` en qa/mas
 subido), no ofrecer la actualización (fail-open: no mostrar el modal, no romper el arranque de la
 app).
 
+## Verificación de integridad antes de instalar
+
+1. `release.yml` publica `tekoapp-mobile-<tag>.apk.sha256` (salida de `sha256sum`) en el mismo
+   release, antes que el APK.
+2. La app baja ese archivo, calcula el SHA-256 del APK descargado y solo abre el instalador si
+   coinciden. Si no coincide o el release no publica el `.sha256`, borra lo descargado, no instala
+   y muestra un error (es/en).
+3. Las dos URLs tienen que ser `https://github.com/<repo>/releases/download/...`. Las
+   redirecciones se siguen a mano y solo hacia `objects.githubusercontent.com` o
+   `release-assets.githubusercontent.com` (o de vuelta al mismo repo).
+4. Segunda capa: Android solo instala una actualización firmada con el mismo certificado que la app
+   instalada (ver `openspec/decisions.md`).
+
+A diferencia del chequeo de versión (fail-open), la instalación es fail-closed.
+
 ## Flujo del modal
 
 1. Al terminar de cargar la pantalla de inicio (después del primer frame, no bloquea el arranque),

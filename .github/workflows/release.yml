@@ -4,8 +4,8 @@ name: Release
 # instaladores (APK + AAB Android, IPA iOS) y los publica como assets de un GitHub Release.
 # Cuando existen los secrets de firma/tienda correspondientes (ver ARCHITECTURE.md, seccion
 # "CI/CD"), tambien sube el build a Google Play / App Store Connect - sin esos secrets, el
-# release en GitHub igual se crea, con instaladores sin firmar/debug-firmados (utiles para
-# sideload/testing directo, no para las stores).
+# release en GitHub igual se crea. Android exige los secrets ANDROID_KEYSTORE_*: sin keystore
+# el build de release falla (ver android/app/build.gradle.kts).
 #
 # Mapeo de ambientes (igual que backend/web): develop -> dev, qa -> qa, master -> prod.
 on:
@@ -194,6 +194,9 @@ jobs:
           mkdir -p release-artifacts
           cp build/app/outputs/flutter-apk/app-release.apk "release-artifacts/tekoapp-mobile-${{ needs.release.outputs.new_version }}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "release-artifacts/tekoapp-mobile-${{ needs.release.outputs.new_version }}.aab"
+          # La app verifica este hash antes de instalar una actualización.
+          cd release-artifacts
+          sha256sum "tekoapp-mobile-${{ needs.release.outputs.new_version }}.apk" > "tekoapp-mobile-${{ needs.release.outputs.new_version }}.apk.sha256"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -209,7 +212,10 @@ jobs:
       - name: Subir al GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: gh release upload "${{ needs.release.outputs.new_version }}" release-artifacts/* --clobber
+        # El .sha256 primero: cuando el APK aparece en el release, su hash ya está publicado.
+        run: |
+          gh release upload "${{ needs.release.outputs.new_version }}" release-artifacts/*.sha256 --clobber
+          gh release upload "${{ needs.release.outputs.new_version }}" release-artifacts/*.apk release-artifacts/*.aab --clobber
 
   # ================================================================
   # iOS: IPA firmado - solo en qa/master (ver ARCHITECTURE.md por que no en develop) y solo si

@@ -9,6 +9,7 @@ import 'package:tekoapp_mobile/core/update/apk_downloader.dart';
 import 'package:tekoapp_mobile/core/update/apk_installer.dart';
 import 'package:tekoapp_mobile/core/update/app_release.dart';
 import 'package:tekoapp_mobile/core/update/update_available_dialog.dart';
+import 'package:tekoapp_mobile/core/update/update_integrity_exception.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
 
 class _MockApkDownloader extends Mock implements ApkDownloader {}
@@ -19,6 +20,7 @@ final _release = AppRelease(
   tagName: 'v1.0.0-develop.31',
   version: Version.parse('1.0.0-develop.31'),
   apkDownloadUrl: 'https://github.com/releases/app.apk',
+  sha256Url: 'https://github.com/releases/app.apk.sha256',
   notes: 'Notas del release',
 );
 
@@ -78,7 +80,11 @@ void main() {
     // Assert
     expect(find.text('Actualización disponible'), findsNothing);
     verifyNever(
-      () => downloader.download(any(), onProgress: any(named: 'onProgress')),
+      () => downloader.download(
+        any(),
+        any(),
+        onProgress: any(named: 'onProgress'),
+      ),
     );
   });
 
@@ -87,7 +93,11 @@ void main() {
     (tester) async {
       // Arrange
       when(
-        () => downloader.download(any(), onProgress: any(named: 'onProgress')),
+        () => downloader.download(
+          any(),
+          any(),
+          onProgress: any(named: 'onProgress'),
+        ),
       ).thenAnswer((_) async => '/cache/update.apk');
       when(() => installer.install(any())).thenAnswer((_) async => true);
       await _pumpDialog(tester, downloader, installer);
@@ -100,6 +110,7 @@ void main() {
       verify(
         () => downloader.download(
           _release.apkDownloadUrl,
+          _release.sha256Url,
           onProgress: any(named: 'onProgress'),
         ),
       ).called(1);
@@ -113,7 +124,11 @@ void main() {
     (tester) async {
       // Arrange
       when(
-        () => downloader.download(any(), onProgress: any(named: 'onProgress')),
+        () => downloader.download(
+          any(),
+          any(),
+          onProgress: any(named: 'onProgress'),
+        ),
       ).thenThrow(Exception('sin conexión'));
       await _pumpDialog(tester, downloader, installer);
 
@@ -127,6 +142,38 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Actualización disponible'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'no abre el instalador si la verificación de integridad falla',
+    (tester) async {
+      // Arrange
+      when(
+        () => downloader.download(
+          any(),
+          any(),
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).thenThrow(
+        const UpdateIntegrityException(
+          UpdateIntegrityFailure.checksumMismatch,
+        ),
+      );
+      await _pumpDialog(tester, downloader, installer);
+
+      // Act
+      await tester.tap(find.byKey(const Key('update_dialog_update_button')));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(
+        find.text(
+          'No se pudo verificar la actualización — no se instaló nada',
+        ),
+        findsOneWidget,
+      );
+      verifyNever(() => installer.install(any()));
     },
   );
 }

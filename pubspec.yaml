@@ -96,6 +96,9 @@ dependencies:
   # segundo factor contra el backend.
   local_auth: ^3.0.2
 
+  # SHA-256 del APK descargado antes de instalarlo — ver openspec/specs/app-version-update.md.
+  crypto: ^3.0.8
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
