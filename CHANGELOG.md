@@ -1,3 +1,9 @@
+## [1.3.0-develop.9](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.8...v1.3.0-develop.9) (2026-12-28)
+
+### Features
+
+* **locations:** socket por referenceid, renovación de sesión y latido de ubicación ([#98](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/98)) ([67c0fcd](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/67c0fcd69754e633a8a77520cfcb12b7b9fc6005))
+
 ## [1.3.0-develop.8](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.7...v1.3.0-develop.8) (2026-12-21)
 
 ### CI/CD
