@@ -226,20 +226,6 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Resultado esperado | Un solo envío con la última posición; ninguno si llegó una más nueva o se desconectó |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `al vencer la ventana envía una sola vez la última descartada` y siguientes |
 
-## CP-MOB-LOC-015 — Latido de ubicación del profesional en línea
-
-| Campo | Contenido |
-|---|---|
-| Título | Reenvía la última posición cada 60 s sin envíos |
-| Tipo / Nivel | unitaria · servicio |
-| Prioridad | P1 |
-| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
-| Precondiciones | Socket falso (mocktail), temporizador simulado |
-| Pasos | 1. Enviar una posición. 2. Avanzar el tiempo. 3. Repetir sin conexión, en ventana `THROTTLED`, sin posición y tras `disconnect`. |
-| Datos de prueba | Intervalo 60 s; `retryAfterMs: 90000` |
-| Resultado esperado | Un reenvío por intervalo solo con posición, conexión y fuera de la ventana; ninguno tras desconectar |
-| Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — grupo `latido de ubicación` |
-
 ## CP-MOB-LOC-014 — Los eventos sobreviven a la recreación del socket sin duplicarse
 
 | Campo | Contenido |
@@ -253,3 +239,17 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Datos de prueba | Payloads del test |
 | Resultado esperado | Una entrega por evento; sin oyentes tras el descarte |
 | Automatizado en | `locations_socket_service_test.dart` — `los streams siguen entregando tras recrear el socket, sin duplicar`; `nearby_professionals_provider_test.dart` — `deja de escuchar al descartarse y no duplica al recargar`; `assigned_professional_location_provider_test.dart` — `se desuscribe al dispose` |
+
+## CP-MOB-LOC-015 — Latido de ubicación del profesional en línea
+
+| Campo | Contenido |
+|---|---|
+| Título | Reenvía la última posición cada 60 s sin envíos |
+| Tipo / Nivel | unitaria · servicio |
+| Prioridad | P1 |
+| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
+| Precondiciones | Socket falso (mocktail), temporizador simulado |
+| Pasos | 1. Enviar una posición. 2. Avanzar el tiempo. 3. Repetir sin conexión, en ventana `THROTTLED`, sin posición y tras `disconnect`. |
+| Datos de prueba | Intervalo 60 s; `retryAfterMs: 90000` |
+| Resultado esperado | Un reenvío por intervalo solo con posición, conexión y fuera de la ventana; ninguno tras desconectar |
+| Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — grupo `latido de ubicación` |
