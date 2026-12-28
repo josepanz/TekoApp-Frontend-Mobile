@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha y hora | 2026-12-28 18:04 |
+| Fecha y hora | 2026-12-28 18:15 |
 | Repo | TekoApp-Frontend-Mobile |
 | Rama | `feat/ws-referenceid-reconexion` |
-| Commit | `5bcff0a` (base de la ejecución) |
+| Commit | `57ca081` (base de la ejecución) |
 | Entorno | local (windows), flutter test sobre VM; Dio mockeado; Flutter 3.44.8 |
 | Comando | `flutter test --machine --coverage` |
 | Ejecutor | Agente Claude (claude-sonnet-5-6) |
@@ -17,7 +17,7 @@
 
 | Total | Pasaron | Fallaron | Omitidos | Duración | Cobertura |
 |---:|---:|---:|---:|---:|---|
-| 794 | 794 | 0 | 0 | 439.1s | 6742 / 8488 líneas = 79.4 % |
+| 802 | 802 | 0 | 0 | 324.0s | 6781 / 8528 líneas = 79.5 % |
 
 Resultado global del runner: success.
 
@@ -43,13 +43,13 @@ Resultado global del runner: success.
 | `test/features/contracts` | 6 | 22 | 22 | 0 | 0 | OK |
 | `test/features/home` | 1 | 10 | 10 | 0 | 0 | OK |
 | `test/features/legal_consents` | 8 | 34 | 34 | 0 | 0 | OK |
-| `test/features/locations` | 7 | 30 | 30 | 0 | 0 | OK |
+| `test/features/locations` | 7 | 37 | 37 | 0 | 0 | OK |
 | `test/features/notifications` | 3 | 14 | 14 | 0 | 0 | OK |
 | `test/features/payment_disputes` | 2 | 24 | 24 | 0 | 0 | OK |
 | `test/features/payments` | 13 | 99 | 99 | 0 | 0 | OK |
 | `test/features/professional_documents` | 5 | 16 | 16 | 0 | 0 | OK |
 | `test/features/professional_portfolio` | 3 | 10 | 10 | 0 | 0 | OK |
-| `test/features/professional_profile` | 4 | 14 | 14 | 0 | 0 | OK |
+| `test/features/professional_profile` | 4 | 15 | 15 | 0 | 0 | OK |
 | `test/features/profile` | 4 | 21 | 21 | 0 | 0 | OK |
 | `test/features/promotions` | 2 | 8 | 8 | 0 | 0 | OK |
 | `test/features/ratings` | 6 | 25 | 25 | 0 | 0 | OK |
@@ -128,7 +128,7 @@ Resultado global del runner: success.
 | `test/features/locations/models/professional_last_location_test.dart` | 2 | 2 | 0 | 0 | OK |
 | `test/features/locations/providers/assigned_professional_location_provider_test.dart` | 9 | 9 | 0 | 0 | OK |
 | `test/features/locations/providers/nearby_professionals_provider_test.dart` | 4 | 4 | 0 | 0 | OK |
-| `test/features/locations/providers/online_status_controller_provider_test.dart` | 4 | 4 | 0 | 0 | OK |
+| `test/features/locations/providers/online_status_controller_provider_test.dart` | 11 | 11 | 0 | 0 | OK |
 | `test/features/locations/widgets/nearby_professionals_map_screen_test.dart` | 1 | 1 | 0 | 0 | OK |
 | `test/features/notifications/data/notifications_repository_test.dart` | 4 | 4 | 0 | 0 | OK |
 | `test/features/notifications/models/push_notification_payload_test.dart` | 6 | 6 | 0 | 0 | OK |
@@ -158,7 +158,7 @@ Resultado global del runner: success.
 | `test/features/professional_portfolio/widgets/my_portfolio_screen_test.dart` | 3 | 3 | 0 | 0 | OK |
 | `test/features/professional_profile/data/professional_profile_repository_test.dart` | 5 | 5 | 0 | 0 | OK |
 | `test/features/professional_profile/providers/professional_onboarding_controller_provider_test.dart` | 2 | 2 | 0 | 0 | OK |
-| `test/features/professional_profile/widgets/professional_home_screen_test.dart` | 4 | 4 | 0 | 0 | OK |
+| `test/features/professional_profile/widgets/professional_home_screen_test.dart` | 5 | 5 | 0 | 0 | OK |
 | `test/features/professional_profile/widgets/professional_onboarding_screen_test.dart` | 3 | 3 | 0 | 0 | OK |
 | `test/features/profile/data/profile_repository_test.dart` | 8 | 8 | 0 | 0 | OK |
 | `test/features/profile/providers/update_profile_controller_provider_test.dart` | 2 | 2 | 0 | 0 | OK |
@@ -243,19 +243,19 @@ Ninguno.
 | `lib/features/contracts` | 284 | 325 | 87.4 |
 | `lib/features/home` | 112 | 117 | 95.7 |
 | `lib/features/legal_consents` | 308 | 362 | 85.1 |
-| `lib/features/locations` | 224 | 228 | 98.2 |
+| `lib/features/locations` | 248 | 252 | 98.4 |
 | `lib/features/notifications` | 93 | 136 | 68.4 |
 | `lib/features/payment_disputes` | 285 | 305 | 93.4 |
 | `lib/features/payments` | 864 | 950 | 90.9 |
 | `lib/features/professional_documents` | 217 | 363 | 59.8 |
 | `lib/features/professional_portfolio` | 156 | 315 | 49.5 |
-| `lib/features/professional_profile` | 244 | 276 | 88.4 |
+| `lib/features/professional_profile` | 258 | 290 | 89.0 |
 | `lib/features/profile` | 218 | 263 | 82.9 |
 | `lib/features/promotions` | 73 | 79 | 92.4 |
 | `lib/features/ratings` | 247 | 265 | 93.2 |
 | `lib/features/service_progress` | 194 | 283 | 68.6 |
 | `lib/features/services` | 722 | 800 | 90.3 |
-| `lib/l10n` | 522 | 1133 | 46.1 |
+| `lib/l10n` | 523 | 1135 | 46.1 |
 | `lib/shared/widgets` | 304 | 319 | 95.3 |
 
 ## 3. Defectos encontrados
@@ -268,7 +268,7 @@ Ninguno.
 - Sin build de APK/IPA ni emulador; los flujos Maestro de tracking (CP-MOB-TRK-010/011) no se ejecutaron.
 - `flutter analyze`: sin issues. `dart format --set-exit-if-changed`: sin cambios.
 - El runner imprime errores HTTP 400 de teselas de OpenStreetMap en tests de mapa; no afectan.
-- Casos nuevos: CP-MOB-LOC-010..015 (`test/qa/casos/CP-LOC.md`).
+- Casos nuevos: CP-MOB-LOC-010..017 (`test/qa/casos/CP-LOC.md`).
 
 ## 5. Evidencia
 
