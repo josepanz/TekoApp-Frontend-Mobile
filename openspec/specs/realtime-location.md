@@ -47,6 +47,11 @@ descartar esto).
   Respeta `THROTTLED`, no envía sin posición conocida y se cancela al pasar a offline o desconectar.
 - `subscriptionRevoked` se trata como un rechazo: posición aproximada.
 
+- Si el perfil ya figura en línea al abrir la pantalla profesional, la emisión arranca sola.
+- Si no se puede emitir (sin permiso, sin token o el socket agota reintentos o renovación), la
+  pantalla lo avisa y ofrece reintentar. El estado en línea del backend no cambia sin que el usuario
+  lo pida.
+
 ## Fuera de alcance de esta spec
 
 El detalle de qué librería de mapas usar (Google Maps SDK para Flutter es el candidato obvio dado

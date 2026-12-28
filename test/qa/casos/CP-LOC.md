@@ -253,3 +253,31 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Datos de prueba | Intervalo 60 s; `retryAfterMs: 90000` |
 | Resultado esperado | Un reenvío por intervalo solo con posición, conexión y fuera de la ventana; ninguno tras desconectar |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — grupo `latido de ubicación` |
+
+## CP-MOB-LOC-016 — Arranca la emisión si el perfil ya está en línea
+
+| Campo | Contenido |
+|---|---|
+| Título | Arranca la emisión si el perfil ya está en línea |
+| Tipo / Nivel | unitaria · provider y widget |
+| Prioridad | P1 |
+| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
+| Precondiciones | Socket, permiso y stream de posición falsos |
+| Pasos | 1. Abrir con el perfil en línea. 2. Tocar el switch. 3. Apagar durante el arranque. |
+| Datos de prueba | Perfil fixture con `isOnline: true` |
+| Resultado esperado | Una sola conexión; apagar durante el arranque no deja la emisión prendida |
+| Automatizado en | `test/features/locations/providers/online_status_controller_provider_test.dart` — grupo `emisión al arrancar en línea y corte del socket` |
+
+## CP-MOB-LOC-017 — Avisa que no se está emitiendo y permite reintentar
+
+| Campo | Contenido |
+|---|---|
+| Título | Avisa que no se está emitiendo y permite reintentar |
+| Tipo / Nivel | unitaria · provider y widget |
+| Prioridad | P1 |
+| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
+| Precondiciones | Socket, permiso y stream de posición falsos |
+| Pasos | 1. Negar el permiso o emitir `error` del socket. 2. Reintentar. 3. Pasar a offline. |
+| Datos de prueba | Perfil fixture con `isOnline: true` |
+| Resultado esperado | Aviso y botón Reintentar; sin PATCH a offline; reintentar reconecta; offline limpia el aviso |
+| Automatizado en | `test/features/locations/providers/online_status_controller_provider_test.dart` y `professional_home_screen_test.dart` — `en línea sin poder emitir lo avisa y ofrece reintentar` |
