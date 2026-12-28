@@ -7,15 +7,15 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 
 | Campo | Contenido |
 |---|---|
-| Título | Al montar el provider se suscribe a la sala con el id interno del profesional |
+| Título | Al montar el provider se suscribe a la sala con el `referenceId` del profesional |
 | Tipo / Nivel | unitaria · provider |
 | Prioridad | P2 |
 | Trazabilidad | M8 |
 | Precondiciones | Socket falso; `ProviderContainer` con overrides |
-| Pasos | 1. Leer `assignedProfessionalLocationProvider(2)`. 2. Revisar las suscripciones registradas. |
-| Datos de prueba | Id interno de profesional `2` |
-| Resultado esperado | `subscribed == [2]` y `unsubscribed` vacío |
-| Automatizado en | `test/features/locations/providers/assigned_professional_location_provider_test.dart` — `se suscribe al montar con el id interno del profesional` (grupo `suscripción a la sala del profesional`) |
+| Pasos | 1. Leer `assignedProfessionalLocationProvider`. 2. Revisar las suscripciones registradas. |
+| Datos de prueba | `referenceId` `pro-uuid-2` |
+| Resultado esperado | `subscribed == ['pro-uuid-2']` y `unsubscribed` vacío |
+| Automatizado en | `test/features/locations/providers/assigned_professional_location_provider_test.dart` — `se suscribe al montar con el `referenceId` del profesional` (grupo `suscripción a la sala del profesional`) |
 
 ## CP-MOB-LOC-002 — Desuscribe al dispose
 
@@ -28,7 +28,7 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Precondiciones | Igual que CP-MOB-LOC-001 |
 | Pasos | 1. Escuchar el provider. 2. Cerrar la suscripción. 3. Revisar las desuscripciones. |
 | Datos de prueba | Id `2` |
-| Resultado esperado | `unsubscribed == [2]` |
+| Resultado esperado | `unsubscribed == ['pro-uuid-2']` |
 | Automatizado en | `test/features/locations/providers/assigned_professional_location_provider_test.dart` — `se desuscribe al dispose` |
 
 ## CP-MOB-LOC-003 — Cambio de profesional cierra la sala anterior y abre la nueva
@@ -69,7 +69,7 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Trazabilidad | M8; degradación controlada |
 | Precondiciones | Stream `subscriptionError` controlable; repositorio con última ubicación conocida |
 | Pasos | 1. Emitir `subscriptionError` del asignado y verificar el fallback. 2. Repetir con otro profesional. |
-| Datos de prueba | Ids numéricos y `referenceId` (UUID) del test; `subscriptionError` trae el UUID tal como se mandó |
+| Datos de prueba | `referenceId` (UUID) del test |
 | Resultado esperado | Fallback activo solo para el asignado (comparación por `referenceId`) |
 | Automatizado en | `test/features/locations/providers/assigned_professional_location_provider_test.dart` — `ante subscriptionError cae a la posición aproximada` y `un subscriptionError de otro profesional no activa el fallback` |
 
@@ -83,7 +83,7 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Trazabilidad | M8 (WS subscribe/unsubscribe); M-03 |
 | Precondiciones | Socket.IO falso en el test |
 | Pasos | 1. Suscribir y luego conectar. 2. Simular reconexión. 3. Desuscribir y reconectar. |
-| Datos de prueba | `referenceId` (UUID) del profesional: `subscribeToProfessional`/`unsubscribeFromProfessional` mandan `{ professionalId: "<UUID>" }` (el `id` numérico da `subscriptionError`) |
+| Datos de prueba | `referenceId` (UUID) del profesional: `subscribeToProfessional`/`unsubscribeFromProfessional` mandan `{ professionalReferenceId: "<UUID>" }` |
 | Resultado esperado | Emisión al conectar, re-emisión al reconectar, ninguna tras unsubscribe |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `suscribir antes de conectar emite al conectarse`, `re-suscribe tras reconectar` y `unsubscribe saca al profesional de las re-suscripciones` (grupo `SocketIoLocationsSocketService — salas de ubicación exacta`) |
 
@@ -97,8 +97,8 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Trazabilidad | M8 |
 | Precondiciones | Igual que CP-MOB-LOC-006 |
 | Pasos | 1. Emitir cada evento desde el socket falso. 2. Escuchar el stream correspondiente. |
-| Datos de prueba | Payloads del test: `exactLocationUpdated` con `professionalId` numérico; `subscriptionError` con el UUID enviado |
-| Resultado esperado | Cada evento llega por su stream; `subscriptionError.professionalId` es String |
+| Datos de prueba | Payloads del test: `exactLocationUpdated` y `subscriptionError` con `professionalReferenceId` |
+| Resultado esperado | Cada evento llega por su stream; `professionalReferenceId` es String |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `expone exactLocationUpdated y subscriptionError como streams` |
 
 ## CP-MOB-LOC-008 — El mapa muestra el aviso de ubicación aproximada
@@ -165,7 +165,49 @@ Precondición común: socket de ubicaciones y repositorio falsos (fakes/mocktail
 | Prioridad | P1 |
 | Trazabilidad | BE PR #64 (handshake autenticado por middleware); M-03 |
 | Precondiciones | Socket.IO falso y `tokenReader` controlable |
-| Pasos | 1. Emitir `connect_error` `unauthorized` con el mismo token. 2. Repetir con un token distinto en el storage. 3. Emitir un `connect_error` que no es `unauthorized`. |
+| Pasos | 1. Emitir `connect_error` `unauthorized` con el mismo token. 2. Repetir con un token distinto en el storage. Sin cambio pero con refresh disponible, se renueva antes de rendirse (CP-MOB-LOC-010). 3. Emitir un `connect_error` que no es `unauthorized`. |
 | Datos de prueba | Mensaje como `String` y como objeto `{message}` |
 | Resultado esperado | 1. `error` + `disconnected`. 2. `reconnecting` y se reintenta. 3. Sigue el conteo normal de reintentos |
 | Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — grupo `SocketIoLocationsSocketService — connect_error unauthorized` |
+
+## CP-MOB-LOC-010 — Renueva la sesión del socket y reconecta
+
+| Campo | Contenido |
+|---|---|
+| Título | Renueva la sesión del socket y reconecta |
+| Tipo / Nivel | unitaria · servicio |
+| Prioridad | P1 |
+| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
+| Precondiciones | Socket.IO falso, refresher y reloj inyectados |
+| Pasos | 1. Emitir `sessionExpired` o `disconnect` iniciado por el servidor. 2. Repetir con el refresh fallando y con desconexiones seguidas. |
+| Datos de prueba | Payloads del test |
+| Resultado esperado | Un solo refresh por vencimiento y reconexión; si falla o se supera el tope, `error` + `disconnected`; una caída de red no refresca |
+| Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — grupo `SocketIoLocationsSocketService — sesión vencida y reconexión` |
+
+## CP-MOB-LOC-011 — Respeta retryAfterMs ante THROTTLED
+
+| Campo | Contenido |
+|---|---|
+| Título | Respeta retryAfterMs ante THROTTLED |
+| Tipo / Nivel | unitaria · servicio |
+| Prioridad | P2 |
+| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
+| Precondiciones | Socket.IO falso, refresher y reloj inyectados |
+| Pasos | 1. Emitir `locationUpdateError`. 2. Enviar ubicación antes y después de la ventana. |
+| Datos de prueba | Payloads del test |
+| Resultado esperado | No se envía antes de `retryAfterMs`; otro código no frena; sin conexión queda solo la última |
+| Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `con THROTTLED no envía hasta que pase retryAfterMs`, `otro código de error no frena el envío`, `sin conexión solo conserva la última posición` |
+
+## CP-MOB-LOC-012 — Trata subscriptionRevoked como rechazo
+
+| Campo | Contenido |
+|---|---|
+| Título | Trata subscriptionRevoked como rechazo |
+| Tipo / Nivel | unitaria · servicio |
+| Prioridad | P1 |
+| Trazabilidad | M8; `openspec/specs/realtime-location.md` |
+| Precondiciones | Socket.IO falso, refresher y reloj inyectados |
+| Pasos | 1. Suscribir. 2. Emitir `subscriptionRevoked`. 3. Reconectar. |
+| Datos de prueba | Payloads del test |
+| Resultado esperado | Llega por `subscriptionErrors` y no se vuelve a suscribir |
+| Automatizado en | `test/core/realtime/locations_socket_service_test.dart` — `subscriptionRevoked avisa y no vuelve a suscribir` |

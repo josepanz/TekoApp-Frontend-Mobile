@@ -250,4 +250,42 @@ void main() {
       verify(() => handler.next(secondError)).called(1);
     },
   );
+
+  test('refreshAccessToken comparte un único POST entre llamadas concurrentes',
+      () async {
+    // Arrange
+    final response = Completer<Response<Map<String, dynamic>>>();
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/auth/refresh-token',
+        options: any(named: 'options'),
+      ),
+    ).thenAnswer((_) => response.future);
+    when(
+      () => secureStorage.write(
+        key: TokenStorageKeys.accessToken,
+        value: 'new-token',
+      ),
+    ).thenAnswer((_) async {});
+
+    // Act
+    final first = interceptor.refreshAccessToken();
+    final second = interceptor.refreshAccessToken();
+    response.complete(
+      Response(
+        requestOptions: RequestOptions(path: '/auth/refresh-token'),
+        data: {'accessToken': 'new-token'},
+      ),
+    );
+
+    // Assert
+    expect(await first, 'new-token');
+    expect(await second, 'new-token');
+    verify(
+      () => dio.post<Map<String, dynamic>>(
+        '/auth/refresh-token',
+        options: any(named: 'options'),
+      ),
+    ).called(1);
+  });
 }

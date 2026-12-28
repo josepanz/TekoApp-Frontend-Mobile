@@ -13,22 +13,19 @@ import 'locations_socket_provider.dart';
 /// - Carga inicial: `GET /locations/professional/:id` (coordenada exacta, el backend la autoriza
 ///   por servicio activo). `null` = todavía no compartió ubicación (404 esperado).
 /// - En vivo: se suscribe a la sala del profesional (`subscribeToProfessional`) y escucha
-///   `exactLocationUpdated`. La suscripción se hace con el `referenceId` (UUID) del profesional
-///   (`professional.referenceId` del detalle del servicio); el backend ya no acepta el `id`
-///   numérico ahí. En cambio los eventos emitidos (`locationUpdated`, `exactLocationUpdated`)
-///   siguen trayendo el `professionalId` NUMÉRICO, así que el `id` sigue sirviendo para el GET
-///   inicial y para filtrar eventos. Se desuscribe al dispose (pantalla cerrada, otro servicio
+///   `exactLocationUpdated`. Suscripción y eventos identifican al profesional por su `referenceId`
+///   (UUID, `professional.referenceId` del detalle del servicio); el `id` numérico solo se usa en
+///   el GET inicial. Se desuscribe al dispose (pantalla cerrada, otro servicio
 ///   o servicio terminado: `autoDispose` + family por profesional).
-/// - Si el backend rechaza la suscripción (`subscriptionError`) cae a la posición APROXIMADA del
-///   canal global `locationUpdated` — sin romper el stream.
-/// Identifica al profesional asignado con las dos claves que necesita el tracking: [id] (numérico,
-/// GET inicial y matching de eventos emitidos) y [referenceId] (UUID, suscripción por socket).
+/// - Si el backend rechaza o retira la suscripción cae a la posición APROXIMADA del canal global
+///   `locationUpdated` — sin romper el stream.
+/// Identifica al profesional asignado: [referenceId] (UUID) para el socket e [id] solo para el GET
+/// REST inicial.
 typedef AssignedProfessionalKey = ({int id, String referenceId});
 
 final assignedProfessionalLocationProvider = StreamProvider.autoDispose
     .family<ProfessionalLastLocation?, AssignedProfessionalKey>(
         (ref, key) async* {
-  final professionalId = key.id;
   final professionalReferenceId = key.referenceId;
   // `autoDispose` puede tirar abajo este provider mientras alguno de los `await` de abajo está en
   // vuelo (pantalla cerrada antes de que resuelva el fetch inicial) — riverpod 2.x no expone
@@ -39,7 +36,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
 
   final repository = ref.watch(locationsRepositoryProvider);
   try {
-    yield await repository.fetchProfessionalLocation(professionalId);
+    yield await repository.fetchProfessionalLocation(key.id);
   } on LocationsFailure {
     yield null;
   }
@@ -54,7 +51,10 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
   var useApproximateFallback = false;
 
   final exactSubscription = socket.exactLocationUpdates.listen((update) {
-    if (update.professionalId != professionalId || controller.isClosed) return;
+    if (update.professionalReferenceId != professionalReferenceId ||
+        controller.isClosed) {
+      return;
+    }
     controller.add(
       ProfessionalLastLocation(
         latitude: update.latitude,
@@ -63,8 +63,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
     );
   });
   final errorSubscription = socket.subscriptionErrors.listen((error) {
-    // `subscriptionError` devuelve el valor tal como se mandó: el `referenceId` (UUID).
-    if (error.professionalId == professionalReferenceId) {
+    if (error.professionalReferenceId == professionalReferenceId) {
       useApproximateFallback = true;
     }
   });
@@ -72,7 +71,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
     if (!useApproximateFallback ||
         disposed ||
         controller.isClosed ||
-        update.professionalId != professionalId) {
+        update.professionalReferenceId != professionalReferenceId) {
       return;
     }
     controller.add(

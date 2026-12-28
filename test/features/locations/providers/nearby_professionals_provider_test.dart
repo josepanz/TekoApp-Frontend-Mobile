@@ -130,7 +130,7 @@ void main() {
       // Act
       socket.emit(
         const ProfessionalLocationUpdate(
-          professionalId: 1,
+          professionalReferenceId: 'prof-ref-1',
           latitude: -25.1,
           longitude: -57.1,
         ),
@@ -151,7 +151,7 @@ void main() {
     // Act
     socket.emit(
       const ProfessionalLocationUpdate(
-        professionalId: 999,
+        professionalReferenceId: 'otro-uuid',
         latitude: -1,
         longitude: -1,
       ),

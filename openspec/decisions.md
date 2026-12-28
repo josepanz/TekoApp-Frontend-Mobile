@@ -1357,3 +1357,16 @@ hasta que existan las cuentas de Play Store / App Store.
 - El dependency locking fija versiones, no verifica el contenido de los artefactos.
 
 **Estado**: implementado.
+
+## Socket de ubicación: `professionalReferenceId` y renovación de sesión — 2026-12-28
+
+Reemplaza lo dicho el 2026-12-21 sobre ids numéricos en los eventos. Contrato en
+`specs/realtime-location.md`.
+
+- **Refresh compartido**: el socket renueva con `ApiClient.refreshAccessToken()`, el mismo
+  `RefreshTokenInterceptor` que atiende los 401, para que dos refrescos no corran a la vez.
+- **Tope anti-loop**: hasta `maxConsecutiveFailures` renovaciones por minuto; después, `error` y
+  `disconnected`. Un refresh fallido corta en el acto (el interceptor ya borra el access token).
+- **THROTTLED**: las posiciones de la ventana se descartan (la siguiente del GPS la reemplaza), sin
+  temporizador. Sin conexión solo se encola la última posición.
+

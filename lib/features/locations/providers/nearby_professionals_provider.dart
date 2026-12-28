@@ -43,7 +43,7 @@ class NearbyProfessionalsController
     if (current == null) return;
     state = AsyncData([
       for (final professional in current)
-        if (professional.id == update.professionalId)
+        if (professional.referenceId == update.professionalReferenceId)
           professional.copyWithPosition(
             latitude: update.latitude,
             longitude: update.longitude,

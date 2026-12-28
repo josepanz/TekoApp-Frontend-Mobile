@@ -1,5 +1,5 @@
 // Suite: servicio socket de ubicaciones (estado de conexión, reintentos, salas de ubicación exacta)
-// Casos: CP-MOB-LOC-006..007, CP-MOB-LOC-009 (ver test/qa/casos/CP-LOC.md)
+// Casos: CP-MOB-LOC-006..007, CP-MOB-LOC-009..012 (ver test/qa/casos/CP-LOC.md)
 // Tipo: unitaria   Prioridad: P1
 // Precondiciones: Socket.IO falso, sin red
 // Trazabilidad: M8 tracking en vivo; M-03; exactLocationUpdated
@@ -23,7 +23,7 @@ void main() {
     test('parsea el payload de locationUpdated del backend', () {
       // Arrange
       final json = {
-        'professionalId': 42,
+        'professionalReferenceId': _uuid,
         'location': {
           'latitude': -25.2637,
           'longitude': -57.5759,
@@ -35,7 +35,7 @@ void main() {
       final update = ProfessionalLocationUpdate.fromJson(json);
 
       // Assert
-      expect(update.professionalId, 42);
+      expect(update.professionalReferenceId, _uuid);
       expect(update.latitude, -25.2637);
       expect(update.longitude, -57.5759);
     });
@@ -215,7 +215,7 @@ void main() {
 
     const subscribeSeven = [
       'subscribeToProfessional',
-      {'professionalId': _uuid},
+      {'professionalReferenceId': _uuid},
     ];
 
     setUp(() {
@@ -267,7 +267,7 @@ void main() {
         'data': [
           'exactLocationUpdated',
           {
-            'professionalId': 7,
+            'professionalReferenceId': _uuid,
             'location': {'latitude': -25.1, 'longitude': -57.2},
           },
         ],
@@ -275,14 +275,14 @@ void main() {
       socket.onevent({
         'data': [
           'subscriptionError',
-          {'professionalId': _uuid, 'error': 'forbidden'},
+          {'professionalReferenceId': _uuid, 'error': 'forbidden'},
         ],
       });
       await pumpEventQueue();
 
-      expect(exact.single.professionalId, 7);
+      expect(exact.single.professionalReferenceId, _uuid);
       expect(exact.single.latitude, -25.1);
-      expect(errors.single.professionalId, _uuid);
+      expect(errors.single.professionalReferenceId, _uuid);
       expect(errors.single.message, 'forbidden');
     });
   });
@@ -374,4 +374,223 @@ void main() {
       expect(states, [LocationsSocketConnectionState.reconnecting]);
     });
   });
+
+  group('SocketIoLocationsSocketService — sesión vencida y reconexión', () {
+    late io.Socket socket;
+    late int refreshCalls;
+    late DateTime now;
+    late List<LocationsSocketConnectionState> states;
+
+    SocketIoLocationsSocketService build({
+      Future<String?> Function()? refresher,
+    }) {
+      final service = SocketIoLocationsSocketService(
+        tokenReader: () async => 'tok',
+        tokenRefresher: () {
+          refreshCalls++;
+          return refresher?.call() ?? Future.value('tok-nuevo');
+        },
+        now: () => now,
+        maxConsecutiveFailures: 3,
+      );
+      service.wireSocketForTesting(socket);
+      service.connectionState.listen(states.add);
+      addTearDown(service.disconnect);
+      return service;
+    }
+
+    setUp(() {
+      socket = buildDisconnectedSocket();
+      refreshCalls = 0;
+      now = DateTime(2026, 12, 28, 12);
+      states = [];
+    });
+
+    test('ante sessionExpired refresca el token una sola vez y reconecta',
+        () async {
+      build();
+
+      receive(socket, 'sessionExpired', <String, dynamic>{});
+      socket.emit('disconnect', 'io server disconnect');
+      await pumpEventQueue();
+
+      expect(refreshCalls, 1);
+      expect(states.first, LocationsSocketConnectionState.reconnecting);
+      expect(states, isNot(contains(LocationsSocketConnectionState.error)));
+    });
+
+    test('ante una desconexión del servidor refresca y reconecta', () async {
+      build();
+
+      socket.emit('disconnect', 'io server disconnect');
+      await pumpEventQueue();
+
+      expect(refreshCalls, 1);
+      expect(states.first, LocationsSocketConnectionState.reconnecting);
+    });
+
+    test('una caída de red no refresca el token', () async {
+      build();
+
+      socket.emit('disconnect', 'transport close');
+      await pumpEventQueue();
+
+      expect(refreshCalls, 0);
+    });
+
+    test('si el refresh falla queda desconectado y no reintenta', () async {
+      build(refresher: () async => null);
+
+      receive(socket, 'sessionExpired', <String, dynamic>{});
+      await pumpEventQueue();
+      socket.emit('disconnect', 'io server disconnect');
+      await pumpEventQueue();
+
+      expect(refreshCalls, 1);
+      expect(states, [
+        LocationsSocketConnectionState.reconnecting,
+        LocationsSocketConnectionState.error,
+        LocationsSocketConnectionState.disconnected,
+      ]);
+    });
+
+    test('si el refresh lanza se trata como un refresh fallido', () async {
+      build(refresher: () async => throw StateError('sin red'));
+
+      socket.emit('disconnect', 'io server disconnect');
+      await pumpEventQueue();
+
+      expect(states.last, LocationsSocketConnectionState.disconnected);
+    });
+
+    test('corta si el servidor desconecta una y otra vez', () async {
+      build();
+
+      for (var i = 0; i < 4; i++) {
+        socket.emit('disconnect', 'io server disconnect');
+        await pumpEventQueue();
+      }
+
+      expect(refreshCalls, 3);
+      expect(states.last, LocationsSocketConnectionState.disconnected);
+    });
+
+    test('vencimientos espaciados en el tiempo no agotan el tope', () async {
+      build();
+
+      for (var i = 0; i < 5; i++) {
+        socket.emit('disconnect', 'io server disconnect');
+        await pumpEventQueue();
+        now = now.add(const Duration(minutes: 15));
+      }
+
+      expect(refreshCalls, 5);
+      expect(states, isNot(contains(LocationsSocketConnectionState.error)));
+    });
+
+    test('unauthorized con el mismo token refresca antes de rendirse',
+        () async {
+      final service = build();
+      service.resolveAuthForTesting(fallbackToken: 'x', callback: (_) {});
+      await pumpEventQueue();
+
+      socket.emit('connect_error', 'unauthorized');
+      await pumpEventQueue();
+
+      expect(refreshCalls, 1);
+      expect(states.first, LocationsSocketConnectionState.reconnecting);
+    });
+  });
+
+  group('SocketIoLocationsSocketService — salas revocadas y límite de envío',
+      () {
+    late SocketIoLocationsSocketService service;
+    late io.Socket socket;
+    late DateTime now;
+
+    List<dynamic> buffered() => socket.sendBuffer
+        .map((p) => (p as Map<dynamic, dynamic>)['data'] as List<dynamic>)
+        .toList();
+
+    void send(double latitude) =>
+        service.emitUpdateLocation(latitude: latitude, longitude: -57);
+
+    void reject(String code, [int? retryAfterMs]) {
+      receive(socket, 'locationUpdateError', <String, dynamic>{
+        'success': false,
+        'error': 'no',
+        'code': code,
+        if (retryAfterMs != null) 'retryAfterMs': retryAfterMs,
+      });
+    }
+
+    setUp(() {
+      now = DateTime(2026, 12, 28, 12);
+      service = SocketIoLocationsSocketService(now: () => now);
+      socket = buildDisconnectedSocket();
+      service.wireSocketForTesting(socket);
+    });
+
+    test('subscriptionRevoked avisa y no vuelve a suscribir', () async {
+      final errors = <LocationsSubscriptionError>[];
+      service.subscriptionErrors.listen(errors.add);
+      service.subscribeToProfessional(_uuid);
+
+      receive(socket, 'subscriptionRevoked', <String, dynamic>{
+        'professionalReferenceId': _uuid,
+        'error': 'revocada',
+      });
+      await pumpEventQueue();
+      socket.emit('connect');
+
+      expect(errors.single.professionalReferenceId, _uuid);
+      expect(buffered(), isEmpty);
+    });
+
+    test('con THROTTLED no envía hasta que pase retryAfterMs', () {
+      reject('THROTTLED', 2000);
+
+      send(-25.1);
+      now = now.add(const Duration(milliseconds: 1999));
+      send(-25.2);
+      expect(buffered(), isEmpty);
+
+      now = now.add(const Duration(milliseconds: 1));
+      send(-25.3);
+
+      expect(buffered(), hasLength(1));
+    });
+
+    test('otro código de error no frena el envío', () {
+      reject('INVALID');
+
+      send(-25.1);
+
+      expect(buffered(), hasLength(1));
+    });
+
+    test('sin conexión solo conserva la última posición', () {
+      send(-25.1);
+      send(-25.2);
+
+      expect(buffered(), [
+        [
+          'updateLocation',
+          {
+            'location': {'latitude': -25.2, 'longitude': -57.0},
+          },
+        ],
+      ]);
+    });
+  });
+}
+
+/// Simula un evento ENTRANTE: `emit` de un socket cliente envía al servidor, así que se usa
+/// `onevent` (exige `connected`).
+void receive(io.Socket socket, String event, Object data) {
+  socket.connected = true;
+  socket.onevent({
+    'data': [event, data],
+  });
+  socket.connected = false;
 }

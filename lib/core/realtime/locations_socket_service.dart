@@ -18,7 +18,7 @@ enum LocationsSocketConnectionState {
 /// `locationUpdated`, ver `LocationsGateway` en el backend.
 class ProfessionalLocationUpdate {
   const ProfessionalLocationUpdate({
-    required this.professionalId,
+    required this.professionalReferenceId,
     required this.latitude,
     required this.longitude,
   });
@@ -26,38 +26,35 @@ class ProfessionalLocationUpdate {
   factory ProfessionalLocationUpdate.fromJson(Map<String, dynamic> json) {
     final location = json['location'] as Map<String, dynamic>;
     return ProfessionalLocationUpdate(
-      professionalId: json['professionalId'] as int,
+      professionalReferenceId: json['professionalReferenceId'] as String,
       latitude: (location['latitude'] as num).toDouble(),
       longitude: (location['longitude'] as num).toDouble(),
     );
   }
 
-  final int professionalId;
+  /// `referenceId` (UUID) del profesional.
+  final String professionalReferenceId;
   final double latitude;
   final double longitude;
 }
 
-/// Rechazo del backend a `subscribeToProfessional` (`subscriptionError`): el usuario no es el
-/// profesional, ni admin, ni cliente con un servicio ACCEPTED/IN_PROGRESS con él, o el
-/// `professionalId` mandado no era un `referenceId` (UUID) válido.
+/// Rechazo (`subscriptionError`) o retiro (`subscriptionRevoked`) de la sala exacta: el usuario no
+/// es el profesional, ni admin, ni cliente con un servicio ACCEPTED/IN_PROGRESS con él.
 class LocationsSubscriptionError {
   const LocationsSubscriptionError({
-    required this.professionalId,
+    required this.professionalReferenceId,
     required this.message,
   });
 
   factory LocationsSubscriptionError.fromJson(Map<String, dynamic> json) {
-    // El backend devuelve el `professionalId` tal cual lo mandó el cliente: el `referenceId`
-    // (UUID) del profesional. No se parsea (antes era un `int`); es la clave con la que se
-    // suscribió, no el `id` numérico de los eventos emitidos.
     return LocationsSubscriptionError(
-      professionalId: json['professionalId']?.toString(),
+      professionalReferenceId: json['professionalReferenceId']?.toString(),
       message: json['error']?.toString() ?? '',
     );
   }
 
-  /// `referenceId` (UUID) del profesional, tal como se mandó en la suscripción.
-  final String? professionalId;
+  /// `referenceId` (UUID) del profesional.
+  final String? professionalReferenceId;
   final String message;
 }
 
@@ -76,21 +73,17 @@ abstract class LocationsSocketService {
   /// mapa de cercanos; nunca es la coordenada exacta.
   void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener);
 
-  /// Se une a la sala del profesional para recibir [exactLocationUpdates]. [professionalReferenceId]
-  /// es el `referenceId` (UUID) del profesional — el gateway ya NO acepta el `id` numérico (un
-  /// número da `subscriptionError`). OJO: los eventos que el backend emite (`locationUpdated`,
-  /// `exactLocationUpdated`, `subscriptionRevoked`) siguen trayendo el `professionalId` NUMÉRICO,
-  /// así que el matching de eventos usa el `id` y la suscripción usa el `referenceId`.
-  /// El backend lo autoriza solo para el propio profesional, admin o un cliente con servicio
-  /// ACCEPTED/IN_PROGRESS con él; si no, llega [subscriptionErrors]. Se re-emite solo en cada
-  /// reconexión (las salas se pierden al caerse el socket).
+  /// Se une a la sala del profesional para recibir [exactLocationUpdates]. El backend lo autoriza
+  /// solo para el propio profesional, admin o un cliente con servicio ACCEPTED/IN_PROGRESS con él;
+  /// si no, llega [subscriptionErrors]. Se re-emite solo en cada reconexión (las salas se pierden
+  /// al caerse el socket).
   void subscribeToProfessional(String professionalReferenceId);
   void unsubscribeFromProfessional(String professionalReferenceId);
 
   /// `exactLocationUpdated`: coordenada exacta, solo para suscripciones autorizadas.
   Stream<ProfessionalLocationUpdate> get exactLocationUpdates;
 
-  /// `subscriptionError`: el backend rechazó una suscripción.
+  /// `subscriptionError` / `subscriptionRevoked`: el backend rechazó o retiró una suscripción.
   Stream<LocationsSubscriptionError> get subscriptionErrors;
 
   /// `connected` tras un `connect()`/reconexión exitosa; `reconnecting` mientras el socket
@@ -102,10 +95,24 @@ abstract class LocationsSocketService {
 class SocketIoLocationsSocketService implements LocationsSocketService {
   SocketIoLocationsSocketService({
     Future<String?> Function()? tokenReader,
+    Future<String?> Function()? tokenRefresher,
+    DateTime Function()? now,
     this.maxConsecutiveFailures = 3,
-  }) : _tokenReader = tokenReader;
+  })  : _tokenReader = tokenReader,
+        _tokenRefresher = tokenRefresher,
+        _now = now ?? DateTime.now;
 
   final Future<String?> Function()? _tokenReader;
+
+  /// Renueva el access token (mismo refresh que usa el cliente HTTP). Sin él, un token
+  /// vencido deja el socket en `error`.
+  final Future<String?> Function()? _tokenRefresher;
+  final DateTime Function() _now;
+
+  /// Ventana en la que se cuentan las renovaciones de sesión seguidas: más de
+  /// [maxConsecutiveFailures] dentro de ella corta, para no entrar en un loop.
+  static const _recoveryWindow = Duration(minutes: 1);
+  static const _defaultRetryAfter = Duration(seconds: 3);
 
   /// Tope de fallos consecutivos de conexión antes de rendirse y pasar a `error` — sin esto,
   /// el socket (o un JWT vencido que nunca se puede renovar) reintentaría para siempre en
@@ -123,6 +130,9 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   String? _lastTokenUsed;
   bool _intentionalDisconnect = false;
   int _consecutiveFailures = 0;
+  final _recoveries = <DateTime>[];
+  bool _recovering = false;
+  DateTime? _throttledUntil;
 
   @override
   Stream<LocationsSocketConnectionState> get connectionState =>
@@ -134,7 +144,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     // un feature puede querer "estar conectado" a la vez (un profesional emitiendo + el mismo
     // usuario mirando el mapa de cercanos en modo cliente); no tirar abajo una conexión ya viva
     // solo porque otro feature también llamó `connect()`.
-    if (_socket?.connected ?? false) return;
+    if ((_socket?.connected ?? false) || _recovering) return;
     _socket?.dispose();
 
     _intentionalDisconnect = false;
@@ -163,13 +173,19 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   void wireSocketForTesting(io.Socket socket) {
     _intentionalDisconnect = false;
     _consecutiveFailures = 0;
+    _recoveries.clear();
+    _recovering = false;
+    _throttledUntil = null;
     _socket = socket;
 
     socket.on('connect', (_) {
       _consecutiveFailures = 0;
       // Las salas del servidor no sobreviven a una caída del socket: re-suscribir todo.
       for (final id in _subscribedProfessionals) {
-        socket.emit('subscribeToProfessional', {'professionalId': id});
+        socket.emit(
+          'subscribeToProfessional',
+          {'professionalReferenceId': id},
+        );
       }
       _connectionStateController.add(LocationsSocketConnectionState.connected);
     });
@@ -187,6 +203,24 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
         ),
       );
     });
+    socket.on('subscriptionRevoked', (data) {
+      final revoked = LocationsSubscriptionError.fromJson(
+        Map<String, dynamic>.from(data as Map),
+      );
+      _subscribedProfessionals.remove(revoked.professionalReferenceId);
+      _subscriptionErrorController.add(revoked);
+    });
+    socket.on('locationUpdateError', (data) {
+      final error = Map<String, dynamic>.from(data as Map);
+      if (error['code'] != 'THROTTLED') return;
+      final retryAfterMs = error['retryAfterMs'];
+      _throttledUntil = _now().add(
+        retryAfterMs is num
+            ? Duration(milliseconds: retryAfterMs.toInt())
+            : _defaultRetryAfter,
+      );
+    });
+    socket.on('sessionExpired', (_) => unawaited(_recoverSession(socket)));
     socket.on('connect_error', (error) {
       if (_isUnauthorized(error)) {
         unawaited(_onUnauthorized(socket));
@@ -194,8 +228,13 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
       }
       _onConnectionFailure();
     });
-    socket.on('disconnect', (_) {
-      if (_intentionalDisconnect) return;
+    socket.on('disconnect', (reason) {
+      if (_intentionalDisconnect || _recovering) return;
+      // Tras una desconexión iniciada por el servidor la librería no reintenta sola.
+      if (reason == 'io server disconnect') {
+        unawaited(_recoverSession(socket));
+        return;
+      }
       _onConnectionFailure();
     });
   }
@@ -208,20 +247,57 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     return '$message'.contains('unauthorized');
   }
 
-  /// Reintentar con el MISMO token inválido es inútil: se relee el token (el refresh vive en el
-  /// interceptor HTTP y deja el token nuevo en el storage) y, si cambió, se reconecta una vez; si
-  /// es el mismo (o no hay), la sesión no sirve para el socket → `error` y corte inmediato, sin
-  /// esperar los [maxConsecutiveFailures] reintentos.
+  /// Reintentar con el MISMO token inválido es inútil: si el guardado ya cambió (lo renovó el
+  /// cliente HTTP) se reconecta con ese; si no, se renueva con [_recoverSession].
   Future<void> _onUnauthorized(io.Socket socket) async {
-    if (_intentionalDisconnect) return;
-    final fresh = await _tokenReader?.call();
+    if (_intentionalDisconnect || _recovering) return;
+    final stored = await _tokenReader?.call();
     if (_intentionalDisconnect || !identical(_socket, socket)) return;
-    if (fresh != null && fresh != _lastTokenUsed) {
+    if (stored != null && stored != _lastTokenUsed) {
       _connectionStateController
           .add(LocationsSocketConnectionState.reconnecting);
       socket.connect();
       return;
     }
+    if (_tokenRefresher == null) {
+      _giveUp();
+      return;
+    }
+    await _recoverSession(socket);
+  }
+
+  /// Sesión del socket vencida o cortada por el servidor: renueva el token y reconecta (la auth
+  /// se vuelve a resolver en cada conexión). Si no se puede renovar, queda desconectado; la sesión
+  /// vence como en el resto de la app.
+  Future<void> _recoverSession(io.Socket socket) async {
+    if (_intentionalDisconnect || _recovering) return;
+    final now = _now();
+    _recoveries.removeWhere((at) => now.difference(at) >= _recoveryWindow);
+    if (_recoveries.length >= maxConsecutiveFailures) {
+      _giveUp();
+      return;
+    }
+    _recoveries.add(now);
+    _recovering = true;
+    _connectionStateController.add(LocationsSocketConnectionState.reconnecting);
+
+    String? token;
+    try {
+      token = await _tokenRefresher?.call();
+    } on Object {
+      token = null;
+    }
+    if (_intentionalDisconnect || !identical(_socket, socket)) return;
+    if (token == null) {
+      _giveUp();
+      return;
+    }
+    if (socket.connected) socket.disconnect();
+    _recovering = false;
+    socket.connect();
+  }
+
+  void _giveUp() {
     _connectionStateController.add(LocationsSocketConnectionState.error);
     disconnect();
   }
@@ -242,8 +318,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     if (_intentionalDisconnect) return;
     _consecutiveFailures++;
     if (_consecutiveFailures >= maxConsecutiveFailures) {
-      _connectionStateController.add(LocationsSocketConnectionState.error);
-      disconnect();
+      _giveUp();
       return;
     }
     _connectionStateController.add(LocationsSocketConnectionState.reconnecting);
@@ -279,6 +354,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   @override
   void disconnect() {
     _intentionalDisconnect = true;
+    _recovering = false;
     _socket?.dispose();
     _socket = null;
     _connectionStateController.add(LocationsSocketConnectionState.disconnected);
@@ -289,7 +365,15 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     required double latitude,
     required double longitude,
   }) {
-    _socket?.emit('updateLocation', {
+    final socket = _socket;
+    if (socket == null) return;
+    final throttledUntil = _throttledUntil;
+    if (throttledUntil != null && _now().isBefore(throttledUntil)) return;
+    // Sin conexión la librería encola: solo interesa la posición más reciente.
+    socket.sendBuffer.removeWhere(
+      (packet) => ((packet as Map)['data'] as List).first == 'updateLocation',
+    );
+    socket.emit('updateLocation', {
       'location': {'latitude': latitude, 'longitude': longitude},
     });
   }
@@ -310,7 +394,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     if (socket != null && socket.connected) {
       socket.emit(
         'subscribeToProfessional',
-        {'professionalId': professionalReferenceId},
+        {'professionalReferenceId': professionalReferenceId},
       );
     }
   }
@@ -322,7 +406,7 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     if (socket != null && socket.connected) {
       socket.emit(
         'unsubscribeFromProfessional',
-        {'professionalId': professionalReferenceId},
+        {'professionalReferenceId': professionalReferenceId},
       );
     }
   }

@@ -17,7 +17,7 @@ import 'package:tekoapp_mobile/features/locations/providers/assigned_professiona
 import 'package:tekoapp_mobile/features/locations/providers/locations_repository_provider.dart';
 import 'package:tekoapp_mobile/features/locations/providers/locations_socket_provider.dart';
 
-// Los eventos emitidos traen el `id` numérico; la suscripción usa el `referenceId` (UUID).
+// El `id` solo sirve para el GET REST; el socket usa siempre el `referenceId` (UUID).
 const _pro2 = (id: 2, referenceId: 'pro-uuid-2');
 const _pro3 = (id: 3, referenceId: 'pro-uuid-3');
 
@@ -146,7 +146,7 @@ void main() {
 
     socket.exactController.add(
       const ProfessionalLocationUpdate(
-        professionalId: 2,
+        professionalReferenceId: 'pro-uuid-2',
         latitude: -25.1,
         longitude: -57.1,
       ),
@@ -167,7 +167,7 @@ void main() {
 
     socket.exactController.add(
       const ProfessionalLocationUpdate(
-        professionalId: 999,
+        professionalReferenceId: 'pro-uuid-9',
         latitude: -1,
         longitude: -1,
       ),
@@ -184,7 +184,7 @@ void main() {
   });
 
   group('suscripción a la sala del profesional', () {
-    test('se suscribe al montar con el id interno del profesional', () async {
+    test('se suscribe al montar con el referenceId del profesional', () async {
       stubLocation(2);
       keepAlive();
       await container.read(assignedProfessionalLocationProvider(_pro2).future);
@@ -235,7 +235,7 @@ void main() {
       await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
       const approx = ProfessionalLocationUpdate(
-        professionalId: 2,
+        professionalReferenceId: 'pro-uuid-2',
         latitude: -25.5,
         longitude: -57.5,
       );
@@ -260,7 +260,7 @@ void main() {
 
       socket.errorController.add(
         const LocationsSubscriptionError(
-          professionalId: 'pro-uuid-2',
+          professionalReferenceId: 'pro-uuid-2',
           message: 'no',
         ),
       );
@@ -283,14 +283,14 @@ void main() {
 
       socket.errorController.add(
         const LocationsSubscriptionError(
-          professionalId: 'pro-uuid-9',
+          professionalReferenceId: 'pro-uuid-9',
           message: 'no',
         ),
       );
       await settle();
       socket.emit(
         const ProfessionalLocationUpdate(
-          professionalId: 2,
+          professionalReferenceId: 'pro-uuid-2',
           latitude: -1,
           longitude: -1,
         ),
