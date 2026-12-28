@@ -33,6 +33,25 @@ descartar esto).
 - Durante un servicio ACCEPTED/IN_PROGRESS, ver la posición en vivo del profesional asignado (caso
   de uso tipo "tu profesional está en camino").
 
+## Contrato del socket `/locations` (mobile)
+
+- Autenticación con el access token (`auth.token`), resuelto en cada conexión.
+- El profesional se identifica siempre por `professionalReferenceId` (UUID), en lo que se envía y en
+  lo que se recibe, incluido `GET /locations/professional/:professionalReferenceId`.
+- `sessionExpired` o desconexión iniciada por el servidor: renovar el token (mismo refresh que las
+  requests HTTP) y reconectar. Si el refresh falla, el socket queda desconectado.
+- `locationUpdateError` con `code: THROTTLED`: no enviar ubicación antes de `retryAfterMs`; no se
+  muestra al usuario. La última posición descartada se envía una vez al vencer la ventana.
+- Latido: con el profesional en línea y el socket conectado, si pasan 60 s sin enviar ubicación se
+  reenvía la última conocida (el backend deja de mostrarlo en cercanos tras 5 minutos sin envíos).
+  Respeta `THROTTLED`, no envía sin posición conocida y se cancela al pasar a offline o desconectar.
+- `subscriptionRevoked` se trata como un rechazo: posición aproximada.
+
+- Si el perfil ya figura en línea al abrir la pantalla profesional, la emisión arranca sola.
+- Si no se puede emitir (sin permiso, sin token o el socket agota reintentos o renovación), la
+  pantalla lo avisa y ofrece reintentar. El estado en línea del backend no cambia sin que el usuario
+  lo pida.
+
 ## Fuera de alcance de esta spec
 
 El detalle de qué librería de mapas usar (Google Maps SDK para Flutter es el candidato obvio dado

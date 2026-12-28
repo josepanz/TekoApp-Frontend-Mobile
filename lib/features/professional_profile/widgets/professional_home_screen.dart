@@ -18,6 +18,8 @@ class _ProfessionalActiveBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final onlineAsync = ref.watch(onlineStatusControllerProvider);
+    final notSharing = (onlineAsync.value ?? false) &&
+        ref.watch(locationEmissionStoppedProvider);
     return Column(
       children: [
         Padding(
@@ -58,6 +60,27 @@ class _ProfessionalActiveBody extends ConsumerWidget {
                     .setOnline(next),
           ),
         ),
+        if (notSharing)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.location_off_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(l10n.professionalLocationNotSharing)),
+                TextButton(
+                  key: const Key('professional_home_retry_sharing_button'),
+                  onPressed: () => ref
+                      .read(onlineStatusControllerProvider.notifier)
+                      .retryEmission(),
+                  child: Text(l10n.asyncStateRetryButton),
+                ),
+              ],
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: Column(

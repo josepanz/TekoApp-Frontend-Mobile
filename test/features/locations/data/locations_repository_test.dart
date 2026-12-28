@@ -137,16 +137,18 @@ void main() {
     test('parsea la última ubicación conocida del profesional', () async {
       // Arrange
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () =>
+            dio.get<Map<String, dynamic>>('/locations/professional/pro-uuid-2'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/pro-uuid-2'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
 
       // Act
-      final result = await repository.fetchProfessionalLocation(2);
+      final result = await repository.fetchProfessionalLocation('pro-uuid-2');
 
       // Assert
       expect(result.latitude, -25.29);
@@ -158,13 +160,15 @@ void main() {
       () async {
         // Arrange
         when(
-          () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+          () => dio
+              .get<Map<String, dynamic>>('/locations/professional/pro-uuid-2'),
         ).thenThrow(
           DioException(
-            requestOptions: RequestOptions(path: '/locations/professional/2'),
+            requestOptions:
+                RequestOptions(path: '/locations/professional/pro-uuid-2'),
             response: Response(
               requestOptions: RequestOptions(
-                path: '/locations/professional/2',
+                path: '/locations/professional/pro-uuid-2',
               ),
               statusCode: 404,
             ),
@@ -173,7 +177,7 @@ void main() {
 
         // Act & Assert
         await expectLater(
-          repository.fetchProfessionalLocation(2),
+          repository.fetchProfessionalLocation('pro-uuid-2'),
           throwsA(isA<LocationsValidationFailure>()),
         );
       },

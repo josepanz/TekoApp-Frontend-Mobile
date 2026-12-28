@@ -17,14 +17,14 @@ import 'package:tekoapp_mobile/features/locations/providers/assigned_professiona
 import 'package:tekoapp_mobile/features/locations/providers/locations_repository_provider.dart';
 import 'package:tekoapp_mobile/features/locations/providers/locations_socket_provider.dart';
 
-// Los eventos emitidos traen el `id` numérico; la suscripción usa el `referenceId` (UUID).
-const _pro2 = (id: 2, referenceId: 'pro-uuid-2');
-const _pro3 = (id: 3, referenceId: 'pro-uuid-3');
+const _pro2 = 'pro-uuid-2';
+const _pro3 = 'pro-uuid-3';
 
 class _MockLocationsRepository extends Mock implements LocationsRepository {}
 
 class _FakeLocationsSocketService implements LocationsSocketService {
-  void Function(ProfessionalLocationUpdate)? _listener;
+  final locationController =
+      StreamController<ProfessionalLocationUpdate>.broadcast();
   final exactController =
       StreamController<ProfessionalLocationUpdate>.broadcast();
   final errorController =
@@ -65,12 +65,12 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   }) {}
 
   @override
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {
-    _listener = listener;
-  }
+  Stream<ProfessionalLocationUpdate> get locationUpdates =>
+      locationController.stream;
 
   /// Canal global (aproximado).
-  void emit(ProfessionalLocationUpdate update) => _listener?.call(update);
+  void emit(ProfessionalLocationUpdate update) =>
+      locationController.add(update);
 }
 
 const _knownLocation = ProfessionalLastLocation(
@@ -104,14 +104,14 @@ void main() {
   void keepAlive() =>
       container.listen(assignedProfessionalLocationProvider(_pro2), (_, __) {});
 
-  void stubLocation(int id) => when(
+  void stubLocation(String id) => when(
         () => repository.fetchProfessionalLocation(id),
       ).thenAnswer((_) async => _knownLocation);
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   test('emite la última ubicación conocida del profesional', () async {
-    stubLocation(2);
+    stubLocation(_pro2);
 
     final first = await container.read(
       assignedProfessionalLocationProvider(_pro2).future,
@@ -125,7 +125,7 @@ void main() {
     'emite null cuando el profesional todavía no compartió ubicación',
     () async {
       when(
-        () => repository.fetchProfessionalLocation(2),
+        () => repository.fetchProfessionalLocation(_pro2),
       ).thenThrow(const LocationsValidationFailure());
 
       final first = await container.read(
@@ -138,7 +138,7 @@ void main() {
 
   test('se actualiza con exactLocationUpdated del profesional asignado',
       () async {
-    stubLocation(2);
+    stubLocation(_pro2);
     keepAlive();
     await container.read(assignedProfessionalLocationProvider(_pro2).future);
     // `.future` solo espera el primer valor, no el resto de la configuración en vuelo.
@@ -146,7 +146,7 @@ void main() {
 
     socket.exactController.add(
       const ProfessionalLocationUpdate(
-        professionalId: 2,
+        professionalReferenceId: 'pro-uuid-2',
         latitude: -25.1,
         longitude: -57.1,
       ),
@@ -160,14 +160,14 @@ void main() {
   });
 
   test('ignora eventos exactos de otro profesional', () async {
-    stubLocation(2);
+    stubLocation(_pro2);
     keepAlive();
     await container.read(assignedProfessionalLocationProvider(_pro2).future);
     await settle();
 
     socket.exactController.add(
       const ProfessionalLocationUpdate(
-        professionalId: 999,
+        professionalReferenceId: 'pro-uuid-9',
         latitude: -1,
         longitude: -1,
       ),
@@ -184,8 +184,8 @@ void main() {
   });
 
   group('suscripción a la sala del profesional', () {
-    test('se suscribe al montar con el id interno del profesional', () async {
-      stubLocation(2);
+    test('se suscribe al montar con el referenceId del profesional', () async {
+      stubLocation(_pro2);
       keepAlive();
       await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
@@ -195,7 +195,7 @@ void main() {
     });
 
     test('se desuscribe al dispose', () async {
-      stubLocation(2);
+      stubLocation(_pro2);
       final subscription = container.listen(
         assignedProfessionalLocationProvider(_pro2),
         (_, __) {},
@@ -207,12 +207,15 @@ void main() {
       await settle();
 
       expect(socket.unsubscribed, ['pro-uuid-2']);
+      expect(socket.locationController.hasListener, isFalse);
+      expect(socket.exactController.hasListener, isFalse);
+      expect(socket.errorController.hasListener, isFalse);
     });
 
     test('al cambiar de profesional se cierra el anterior y abre el nuevo',
         () async {
-      stubLocation(2);
-      stubLocation(3);
+      stubLocation(_pro2);
+      stubLocation(_pro3);
       final first = container.listen(
         assignedProfessionalLocationProvider(_pro2),
         (_, __) {},
@@ -230,12 +233,12 @@ void main() {
     });
 
     test('ante subscriptionError cae a la posición aproximada', () async {
-      stubLocation(2);
+      stubLocation(_pro2);
       keepAlive();
       await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
       const approx = ProfessionalLocationUpdate(
-        professionalId: 2,
+        professionalReferenceId: 'pro-uuid-2',
         latitude: -25.5,
         longitude: -57.5,
       );
@@ -260,7 +263,7 @@ void main() {
 
       socket.errorController.add(
         const LocationsSubscriptionError(
-          professionalId: 'pro-uuid-2',
+          professionalReferenceId: 'pro-uuid-2',
           message: 'no',
         ),
       );
@@ -276,21 +279,21 @@ void main() {
 
     test('un subscriptionError de otro profesional no activa el fallback',
         () async {
-      stubLocation(2);
+      stubLocation(_pro2);
       keepAlive();
       await container.read(assignedProfessionalLocationProvider(_pro2).future);
       await settle();
 
       socket.errorController.add(
         const LocationsSubscriptionError(
-          professionalId: 'pro-uuid-9',
+          professionalReferenceId: 'pro-uuid-9',
           message: 'no',
         ),
       );
       await settle();
       socket.emit(
         const ProfessionalLocationUpdate(
-          professionalId: 2,
+          professionalReferenceId: 'pro-uuid-2',
           latitude: -1,
           longitude: -1,
         ),

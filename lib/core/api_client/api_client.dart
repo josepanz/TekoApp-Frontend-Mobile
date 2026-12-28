@@ -33,7 +33,8 @@ class ApiClient {
     }
     _dio.interceptors.add(BearerAuthInterceptor());
     _dio.interceptors.add(LocaleHeaderInterceptor());
-    _dio.interceptors.add(RefreshTokenInterceptor(_dio));
+    _refreshInterceptor = RefreshTokenInterceptor(_dio);
+    _dio.interceptors.add(_refreshInterceptor);
     if (onConsentRequired != null) {
       _dio.interceptors.add(
         ConsentRequiredInterceptor(_dio, onConsentRequired),
@@ -44,8 +45,14 @@ class ApiClient {
   }
 
   final Dio _dio;
+  late final RefreshTokenInterceptor _refreshInterceptor;
 
   Dio get raw => _dio;
+
+  /// Renueva el access token compartiendo el refresh en vuelo con los 401 de las requests.
+  /// `null` si no se pudo renovar.
+  Future<String?> refreshAccessToken() =>
+      _refreshInterceptor.refreshAccessToken();
 
   static Dio _buildDefaultDio() {
     return Dio(

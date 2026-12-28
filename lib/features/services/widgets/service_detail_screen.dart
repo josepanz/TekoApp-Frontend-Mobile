@@ -103,10 +103,7 @@ class _ServiceDetailBody extends StatelessWidget {
               service.professional != null) ...[
             const SizedBox(height: 24),
             _AssignedProfessionalTrackingSection(
-              professional: (
-                id: service.professional!.id,
-                referenceId: service.professional!.referenceId,
-              ),
+              professionalReferenceId: service.professional!.referenceId,
             ),
           ],
           if (service.professional != null) ...[
@@ -158,15 +155,18 @@ class _ServiceDetailBody extends StatelessWidget {
 /// de dejar el mapa congelado en silencio. Vuelve a la normalidad sola (el badge desaparece) en
 /// cuanto el socket reconecta.
 class _AssignedProfessionalTrackingSection extends ConsumerWidget {
-  const _AssignedProfessionalTrackingSection({required this.professional});
+  const _AssignedProfessionalTrackingSection({
+    required this.professionalReferenceId,
+  });
 
-  final AssignedProfessionalKey professional;
+  /// `referenceId` (UUID) del profesional asignado.
+  final String professionalReferenceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final location = ref.watch(
-      assignedProfessionalLocationProvider(professional),
+      assignedProfessionalLocationProvider(professionalReferenceId),
     );
     final position = location.valueOrNull;
     if (position == null) return const SizedBox.shrink();

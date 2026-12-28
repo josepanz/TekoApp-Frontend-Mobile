@@ -46,7 +46,7 @@ class RefreshTokenInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    final newAccessToken = await _refreshAccessToken();
+    final newAccessToken = await refreshAccessToken();
     if (newAccessToken == null) {
       return handler.next(err);
     }
@@ -64,8 +64,9 @@ class RefreshTokenInterceptor extends Interceptor {
 
   /// Devuelve el accessToken nuevo, o `null` si el refresh falló (y ya limpió el token
   /// guardado). Si ya hay un refresh en vuelo, espera ese mismo resultado en vez de disparar
-  /// un segundo `POST /auth/refresh-token`.
-  Future<String?> _refreshAccessToken() {
+  /// un segundo `POST /auth/refresh-token`. Público porque el socket de ubicaciones también
+  /// renueva por acá (ver `ApiClient.refreshAccessToken`).
+  Future<String?> refreshAccessToken() {
     final inFlight = _refreshCompleter;
     if (inFlight != null && !inFlight.isCompleted) {
       return inFlight.future;
