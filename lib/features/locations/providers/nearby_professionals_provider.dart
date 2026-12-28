@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/access_token_reader_provider.dart';
@@ -20,22 +22,25 @@ class NearbyProfessionalsController
     extends AsyncNotifier<List<NearbyProfessional>> {
   @override
   Future<List<NearbyProfessional>> build() async {
+    StreamSubscription<ProfessionalLocationUpdate>? subscription;
+    var disposed = false;
+    ref.onDispose(() {
+      disposed = true;
+      unawaited(subscription?.cancel());
+    });
     final position = await ref.read(currentPositionFetcherProvider)();
     final professionals =
         await ref.read(locationsRepositoryProvider).fetchNearby(
               latitude: position.latitude,
               longitude: position.longitude,
             );
-    await _listenForLiveUpdates();
-    return professionals;
-  }
-
-  Future<void> _listenForLiveUpdates() async {
+    if (disposed) return professionals;
     final token = await ref.read(accessTokenReaderProvider)();
-    if (token == null) return;
+    if (disposed || token == null) return professionals;
     final socket = ref.read(locationsSocketServiceProvider);
     socket.connect(token);
-    socket.onLocationUpdated(_applyUpdate);
+    subscription = socket.locationUpdates.listen(_applyUpdate);
+    return professionals;
   }
 
   void _applyUpdate(ProfessionalLocationUpdate update) {

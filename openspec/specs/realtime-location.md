@@ -37,11 +37,14 @@ descartar esto).
 
 - Autenticación con el access token (`auth.token`), resuelto en cada conexión.
 - El profesional se identifica siempre por `professionalReferenceId` (UUID), en lo que se envía y en
-  lo que se recibe. El `id` numérico solo se usa en `GET /locations/professional/:id`.
+  lo que se recibe, incluido `GET /locations/professional/:professionalReferenceId`.
 - `sessionExpired` o desconexión iniciada por el servidor: renovar el token (mismo refresh que las
   requests HTTP) y reconectar. Si el refresh falla, el socket queda desconectado.
 - `locationUpdateError` con `code: THROTTLED`: no enviar ubicación antes de `retryAfterMs`; no se
-  muestra al usuario.
+  muestra al usuario. La última posición descartada se envía una vez al vencer la ventana.
+- Latido: con el profesional en línea y el socket conectado, si pasan 60 s sin enviar ubicación se
+  reenvía la última conocida (el backend deja de mostrarlo en cercanos tras 5 minutos sin envíos).
+  Respeta `THROTTLED`, no envía sin posición conocida y se cancela al pasar a offline o desconectar.
 - `subscriptionRevoked` se trata como un rechazo: posición aproximada.
 
 ## Fuera de alcance de esta spec

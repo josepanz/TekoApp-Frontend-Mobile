@@ -23,6 +23,8 @@ import 'package:tekoapp_mobile/features/professional_profile/providers/my_profes
 class _MockDio extends Mock implements Dio {}
 
 class _FakeLocationsSocketService implements LocationsSocketService {
+  final locationController =
+      StreamController<ProfessionalLocationUpdate>.broadcast();
   bool connected = false;
   String? tokenUsed;
   final emitted = <Map<String, double>>[];
@@ -49,7 +51,8 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   }
 
   @override
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {}
+  Stream<ProfessionalLocationUpdate> get locationUpdates =>
+      locationController.stream;
 
   @override
   void subscribeToProfessional(String professionalId) {}

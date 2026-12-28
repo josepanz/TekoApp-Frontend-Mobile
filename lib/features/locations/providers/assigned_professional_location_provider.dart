@@ -13,20 +13,14 @@ import 'locations_socket_provider.dart';
 /// - Carga inicial: `GET /locations/professional/:id` (coordenada exacta, el backend la autoriza
 ///   por servicio activo). `null` = todavía no compartió ubicación (404 esperado).
 /// - En vivo: se suscribe a la sala del profesional (`subscribeToProfessional`) y escucha
-///   `exactLocationUpdated`. Suscripción y eventos identifican al profesional por su `referenceId`
-///   (UUID, `professional.referenceId` del detalle del servicio); el `id` numérico solo se usa en
-///   el GET inicial. Se desuscribe al dispose (pantalla cerrada, otro servicio
+///   `exactLocationUpdated`. GET, suscripción y eventos identifican al profesional por su
+///   `referenceId` (UUID, `professional.referenceId` del detalle del servicio). Se desuscribe al dispose (pantalla cerrada, otro servicio
 ///   o servicio terminado: `autoDispose` + family por profesional).
 /// - Si el backend rechaza o retira la suscripción cae a la posición APROXIMADA del canal global
 ///   `locationUpdated` — sin romper el stream.
-/// Identifica al profesional asignado: [referenceId] (UUID) para el socket e [id] solo para el GET
-/// REST inicial.
-typedef AssignedProfessionalKey = ({int id, String referenceId});
-
 final assignedProfessionalLocationProvider = StreamProvider.autoDispose
-    .family<ProfessionalLastLocation?, AssignedProfessionalKey>(
-        (ref, key) async* {
-  final professionalReferenceId = key.referenceId;
+    .family<ProfessionalLastLocation?, String>(
+        (ref, professionalReferenceId) async* {
   // `autoDispose` puede tirar abajo este provider mientras alguno de los `await` de abajo está en
   // vuelo (pantalla cerrada antes de que resuelva el fetch inicial) — riverpod 2.x no expone
   // `ref.mounted` (recién en 3.x), así que se rastrea a mano para evitar el "Bad state: Tried to
@@ -36,7 +30,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
 
   final repository = ref.watch(locationsRepositoryProvider);
   try {
-    yield await repository.fetchProfessionalLocation(key.id);
+    yield await repository.fetchProfessionalLocation(professionalReferenceId);
   } on LocationsFailure {
     yield null;
   }
@@ -67,7 +61,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
       useApproximateFallback = true;
     }
   });
-  socket.onLocationUpdated((update) {
+  final approximateSubscription = socket.locationUpdates.listen((update) {
     if (!useApproximateFallback ||
         disposed ||
         controller.isClosed ||
@@ -85,6 +79,7 @@ final assignedProfessionalLocationProvider = StreamProvider.autoDispose
 
   socket.subscribeToProfessional(professionalReferenceId);
   ref.onDispose(() {
+    unawaited(approximateSubscription.cancel());
     unawaited(exactSubscription.cancel());
     unawaited(errorSubscription.cancel());
     socket.unsubscribeFromProfessional(professionalReferenceId);

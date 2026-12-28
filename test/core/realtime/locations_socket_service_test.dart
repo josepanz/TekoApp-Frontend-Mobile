@@ -1,9 +1,10 @@
 // Suite: servicio socket de ubicaciones (estado de conexión, reintentos, salas de ubicación exacta)
-// Casos: CP-MOB-LOC-006..007, CP-MOB-LOC-009..012 (ver test/qa/casos/CP-LOC.md)
+// Casos: CP-MOB-LOC-006..007, CP-MOB-LOC-009..015 (ver test/qa/casos/CP-LOC.md)
 // Tipo: unitaria   Prioridad: P1
 // Precondiciones: Socket.IO falso, sin red
 // Trazabilidad: M8 tracking en vivo; M-03; exactLocationUpdated
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:tekoapp_mobile/core/realtime/locations_socket_service.dart';
 
@@ -11,6 +12,8 @@ import 'package:tekoapp_mobile/core/realtime/locations_socket_service.dart';
 /// el `Manager` intente abrir nada al construirlo, y como los tests nunca llaman a `.connect()`
 /// sobre él, tampoco lo hace después. Los eventos se simulan a mano con `.emit(...)`, que solo
 /// invoca los listeners registrados (sin tocar sockets/DNS reales).
+class _MockSocket extends Mock implements io.Socket {}
+
 const _uuid = '5f1c2b9e-1111-4222-8333-444455556666';
 
 io.Socket buildDisconnectedSocket() => io.io(
@@ -561,6 +564,93 @@ void main() {
       expect(buffered(), hasLength(1));
     });
 
+    Map<String, dynamic> position(double latitude) => {
+          'location': {'latitude': latitude, 'longitude': -57.0},
+        };
+
+    testWidgets('al vencer la ventana envía una sola vez la última descartada',
+        (tester) async {
+      reject('THROTTLED', 2000);
+      send(-25.1);
+      send(-25.2);
+
+      await tester.pump(const Duration(milliseconds: 1999));
+      expect(buffered(), isEmpty);
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump(const Duration(seconds: 10));
+
+      expect(buffered(), [
+        ['updateLocation', position(-25.2)],
+      ]);
+      service.disconnect();
+    });
+
+    testWidgets('reenvía la posición que el servidor rechazó si no hay otra',
+        (tester) async {
+      send(-25.1);
+      socket.sendBuffer.clear();
+
+      reject('THROTTLED', 2000);
+      await tester.pump(const Duration(milliseconds: 2000));
+
+      expect(buffered(), [
+        ['updateLocation', position(-25.1)],
+      ]);
+      service.disconnect();
+    });
+
+    testWidgets('una posición nueva tras la ventana reemplaza a la diferida',
+        (tester) async {
+      reject('THROTTLED', 2000);
+      send(-25.1);
+      now = now.add(const Duration(seconds: 2));
+      send(-25.2);
+      socket.sendBuffer.clear();
+
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(buffered(), isEmpty);
+      service.disconnect();
+    });
+
+    testWidgets('disconnect cancela el envío diferido', (tester) async {
+      reject('THROTTLED', 2000);
+      send(-25.1);
+
+      service.disconnect();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(buffered(), isEmpty);
+    });
+
+    test('los streams siguen entregando tras recrear el socket, sin duplicar',
+        () async {
+      final approximate = <ProfessionalLocationUpdate>[];
+      final exact = <ProfessionalLocationUpdate>[];
+      final errors = <LocationsSubscriptionError>[];
+      service.locationUpdates.listen(approximate.add);
+      service.exactLocationUpdates.listen(exact.add);
+      service.subscriptionErrors.listen(errors.add);
+      final recreated = buildDisconnectedSocket();
+
+      service.wireSocketForTesting(recreated);
+      final payload = <String, dynamic>{
+        'professionalReferenceId': _uuid,
+        'location': {'latitude': -25.1, 'longitude': -57.2},
+      };
+      receive(recreated, 'locationUpdated', payload);
+      receive(recreated, 'exactLocationUpdated', payload);
+      receive(recreated, 'subscriptionError', <String, dynamic>{
+        'professionalReferenceId': _uuid,
+        'error': 'no',
+      });
+      await pumpEventQueue();
+
+      expect(approximate, hasLength(1));
+      expect(exact, hasLength(1));
+      expect(errors, hasLength(1));
+    });
+
     test('otro código de error no frena el envío', () {
       reject('INVALID');
 
@@ -581,6 +671,107 @@ void main() {
           },
         ],
       ]);
+    });
+  });
+
+  group('SocketIoLocationsSocketService — latido de ubicación', () {
+    late SocketIoLocationsSocketService service;
+    late _MockSocket socket;
+    late DateTime now;
+    late Map<String, void Function(dynamic)> handlers;
+
+    int sent() =>
+        verify(() => socket.emit('updateLocation', any<dynamic>())).callCount;
+    void expectNothingSent() =>
+        verifyNever(() => socket.emit('updateLocation', any<dynamic>()));
+    void send() => service.emitUpdateLocation(latitude: -25.1, longitude: -57);
+
+    setUp(() {
+      now = DateTime(2026, 12, 28, 12);
+      handlers = {};
+      socket = _MockSocket();
+      when(() => socket.connected).thenReturn(true);
+      when(() => socket.sendBuffer).thenReturn([]);
+      when(() => socket.on(any(), any())).thenAnswer((invocation) {
+        handlers[invocation.positionalArguments[0] as String] =
+            invocation.positionalArguments[1] as void Function(dynamic);
+      });
+      service = SocketIoLocationsSocketService(now: () => now);
+      service.wireSocketForTesting(socket);
+    });
+
+    testWidgets('reenvía la última posición cada 60 s sin envíos',
+        (tester) async {
+      send();
+      expect(sent(), 1);
+
+      await tester.pump(const Duration(seconds: 59));
+      expectNothingSent();
+      await tester.pump(const Duration(seconds: 1));
+      expect(sent(), 1);
+      await tester.pump(const Duration(seconds: 60));
+      expect(sent(), 1);
+      service.disconnect();
+    });
+
+    testWidgets('un envío nuevo reinicia la cuenta', (tester) async {
+      send();
+      await tester.pump(const Duration(seconds: 40));
+      send();
+      expect(sent(), 2);
+
+      await tester.pump(const Duration(seconds: 40));
+
+      expectNothingSent();
+      service.disconnect();
+    });
+
+    testWidgets('sin posición conocida no envía nada', (tester) async {
+      await tester.pump(const Duration(minutes: 5));
+
+      expectNothingSent();
+    });
+
+    testWidgets('sin conexión no envía y retoma al reconectar', (tester) async {
+      send();
+      expect(sent(), 1);
+      when(() => socket.connected).thenReturn(false);
+
+      await tester.pump(const Duration(minutes: 3));
+      expectNothingSent();
+      when(() => socket.connected).thenReturn(true);
+      await tester.pump(const Duration(minutes: 1));
+
+      expect(sent(), 1);
+      service.disconnect();
+    });
+
+    testWidgets('respeta la ventana THROTTLED', (tester) async {
+      send();
+      expect(sent(), 1);
+      handlers['locationUpdateError']!(<String, dynamic>{
+        'code': 'THROTTLED',
+        'retryAfterMs': 90000,
+      });
+
+      await tester.pump(const Duration(seconds: 60));
+      expectNothingSent();
+      now = now.add(const Duration(seconds: 90));
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(sent(), 1);
+      service.disconnect();
+    });
+
+    testWidgets('al desconectar (offline o dispose) se cancela',
+        (tester) async {
+      send();
+      expect(sent(), 1);
+
+      service.disconnect();
+      await tester.pump(const Duration(minutes: 5));
+
+      expectNothingSent();
     });
   });
 }

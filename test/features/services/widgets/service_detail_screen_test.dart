@@ -28,6 +28,8 @@ class _MockDio extends Mock implements Dio {}
 /// Doble de `LocationsSocketService` cuyo `connectionState` el test controla a mano — permite
 /// ejercitar el aviso de M-03 (`_AssignedProfessionalTrackingSection`) sin tocar un socket real.
 class _FakeLocationsSocketService implements LocationsSocketService {
+  final locationController =
+      StreamController<ProfessionalLocationUpdate>.broadcast();
   final connectionStateController =
       StreamController<LocationsSocketConnectionState>.broadcast();
 
@@ -48,7 +50,8 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   }) {}
 
   @override
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {}
+  Stream<ProfessionalLocationUpdate> get locationUpdates =>
+      locationController.stream;
 
   @override
   void subscribeToProfessional(String professionalId) {}
@@ -200,12 +203,15 @@ void main() {
       ),
     );
     when(
-      () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+      () =>
+          dio.get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
     ).thenThrow(
       DioException(
-        requestOptions: RequestOptions(path: '/locations/professional/2'),
+        requestOptions:
+            RequestOptions(path: '/locations/professional/prof-uuid-1'),
         response: Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           statusCode: 404,
         ),
       ),
@@ -265,10 +271,12 @@ void main() {
         ),
       );
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
@@ -331,10 +339,12 @@ void main() {
         ),
       );
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
@@ -399,7 +409,7 @@ void main() {
           dio,
           extraOverrides: [
             assignedProfessionalLocationProvider(
-              (id: 2, referenceId: 'prof-uuid-1'),
+              'prof-uuid-1',
             ).overrideWith(
               (ref) => Stream.value(
                 ProfessionalLastLocation(
@@ -440,10 +450,12 @@ void main() {
         ),
       );
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
@@ -491,12 +503,15 @@ void main() {
 
     void stubLocationNotFound() {
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenThrow(
         DioException(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           response: Response(
-            requestOptions: RequestOptions(path: '/locations/professional/2'),
+            requestOptions:
+                RequestOptions(path: '/locations/professional/prof-uuid-1'),
             statusCode: 404,
           ),
         ),

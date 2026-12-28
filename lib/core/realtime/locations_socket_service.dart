@@ -71,7 +71,7 @@ abstract class LocationsSocketService {
 
   /// `locationUpdated`: posición APROXIMADA (~300 m) y solo de profesionales en línea. Para el
   /// mapa de cercanos; nunca es la coordenada exacta.
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener);
+  Stream<ProfessionalLocationUpdate> get locationUpdates;
 
   /// Se une a la sala del profesional para recibir [exactLocationUpdates]. El backend lo autoriza
   /// solo para el propio profesional, admin o un cliente con servicio ACCEPTED/IN_PROGRESS con él;
@@ -122,6 +122,8 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   io.Socket? _socket;
   final _connectionStateController =
       StreamController<LocationsSocketConnectionState>.broadcast();
+  final _locationController =
+      StreamController<ProfessionalLocationUpdate>.broadcast();
   final _exactController =
       StreamController<ProfessionalLocationUpdate>.broadcast();
   final _subscriptionErrorController =
@@ -133,6 +135,14 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   final _recoveries = <DateTime>[];
   bool _recovering = false;
   DateTime? _throttledUntil;
+  ({double latitude, double longitude})? _lastSent;
+  ({double latitude, double longitude})? _deferred;
+  Timer? _deferredTimer;
+  Timer? _heartbeat;
+
+  /// El backend deja de considerar "en vivo" a quien no manda ubicación en 5 minutos, y el GPS
+  /// puede no emitir si el profesional está quieto: se reenvía la última posición.
+  static const _heartbeatInterval = Duration(seconds: 60);
 
   @override
   Stream<LocationsSocketConnectionState> get connectionState =>
@@ -175,7 +185,6 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     _consecutiveFailures = 0;
     _recoveries.clear();
     _recovering = false;
-    _throttledUntil = null;
     _socket = socket;
 
     socket.on('connect', (_) {
@@ -188,6 +197,13 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
         );
       }
       _connectionStateController.add(LocationsSocketConnectionState.connected);
+    });
+    socket.on('locationUpdated', (data) {
+      _locationController.add(
+        ProfessionalLocationUpdate.fromJson(
+          Map<String, dynamic>.from(data as Map),
+        ),
+      );
     });
     socket.on('exactLocationUpdated', (data) {
       _exactController.add(
@@ -214,11 +230,12 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
       final error = Map<String, dynamic>.from(data as Map);
       if (error['code'] != 'THROTTLED') return;
       final retryAfterMs = error['retryAfterMs'];
-      _throttledUntil = _now().add(
-        retryAfterMs is num
-            ? Duration(milliseconds: retryAfterMs.toInt())
-            : _defaultRetryAfter,
-      );
+      final wait = retryAfterMs is num
+          ? Duration(milliseconds: retryAfterMs.toInt())
+          : _defaultRetryAfter;
+      _throttledUntil = _now().add(wait);
+      // La rechazada no llegó al backend: si no aparece una más nueva, se reenvía esa.
+      _defer(_deferred ?? _lastSent, wait);
     });
     socket.on('sessionExpired', (_) => unawaited(_recoverSession(socket)));
     socket.on('connect_error', (error) {
@@ -355,6 +372,11 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
   void disconnect() {
     _intentionalDisconnect = true;
     _recovering = false;
+    _clearDeferred();
+    _heartbeat?.cancel();
+    _heartbeat = null;
+    _throttledUntil = null;
+    _lastSent = null;
     _socket?.dispose();
     _socket = null;
     _connectionStateController.add(LocationsSocketConnectionState.disconnected);
@@ -365,18 +387,74 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
     required double latitude,
     required double longitude,
   }) {
+    if (_socket == null) return;
+    final position = (latitude: latitude, longitude: longitude);
+    final throttledUntil = _throttledUntil;
+    final now = _now();
+    if (throttledUntil != null && now.isBefore(throttledUntil)) {
+      _defer(position, throttledUntil.difference(now));
+      return;
+    }
+    _clearDeferred();
+    _send(position);
+  }
+
+  /// Programa un único envío de [position] al vencer la ventana; una posición posterior la pisa.
+  void _defer(({double latitude, double longitude})? position, Duration wait) {
+    if (position == null) return;
+    _clearDeferred();
+    _deferred = position;
+    _deferredTimer = Timer(wait, () {
+      _deferred = null;
+      _send(position);
+    });
+  }
+
+  void _clearDeferred() {
+    _deferredTimer?.cancel();
+    _deferredTimer = null;
+    _deferred = null;
+  }
+
+  void _send(({double latitude, double longitude}) position) {
     final socket = _socket;
     if (socket == null) return;
-    final throttledUntil = _throttledUntil;
-    if (throttledUntil != null && _now().isBefore(throttledUntil)) return;
+    _lastSent = position;
+    _armHeartbeat();
     // Sin conexión la librería encola: solo interesa la posición más reciente.
     socket.sendBuffer.removeWhere(
       (packet) => ((packet as Map)['data'] as List).first == 'updateLocation',
     );
     socket.emit('updateLocation', {
-      'location': {'latitude': latitude, 'longitude': longitude},
+      'location': {
+        'latitude': position.latitude,
+        'longitude': position.longitude,
+      },
     });
   }
+
+  void _armHeartbeat() {
+    _heartbeat?.cancel();
+    _heartbeat = Timer(_heartbeatInterval, _beat);
+  }
+
+  void _beat() {
+    final last = _lastSent;
+    final socket = _socket;
+    if (last == null || socket == null) return;
+    final throttledUntil = _throttledUntil;
+    final throttled = throttledUntil != null && _now().isBefore(throttledUntil);
+    // Dentro de la ventana THROTTLED ya hay un envío diferido programado.
+    if (!socket.connected || throttled) {
+      _armHeartbeat();
+      return;
+    }
+    _send(last);
+  }
+
+  @override
+  Stream<ProfessionalLocationUpdate> get locationUpdates =>
+      _locationController.stream;
 
   @override
   Stream<ProfessionalLocationUpdate> get exactLocationUpdates =>
@@ -409,16 +487,5 @@ class SocketIoLocationsSocketService implements LocationsSocketService {
         {'professionalReferenceId': professionalReferenceId},
       );
     }
-  }
-
-  @override
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {
-    _socket?.on('locationUpdated', (data) {
-      listener(
-        ProfessionalLocationUpdate.fromJson(
-          Map<String, dynamic>.from(data as Map),
-        ),
-      );
-    });
   }
 }
