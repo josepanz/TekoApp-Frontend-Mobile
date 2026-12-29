@@ -308,14 +308,6 @@
   "paymentStatusCancelled": "Cancelled",
   "paymentAmountLabel": "Amount: Gs. {amount}",
   "paymentAvailableForRefundLabel": "Available to refund: Gs. {amount}",
-  "paymentRefundButton": "Refund",
-  "paymentRefundDialogTitle": "Refund payment",
-  "paymentRefundAmountLabel": "Amount to refund",
-  "paymentRefundAmountRequired": "Enter a valid amount",
-  "paymentRefundSubmit": "Confirm refund",
-  "paymentRefundCancel": "Cancel",
-  "paymentRefundError": "Could not process the refund — try again",
-  "paymentRefundSuccess": "Refund processed",
   "paymentTipLabel": "Tip: Gs. {amount}",
   "paymentTipMandatoryNote": "A tip is required for this payment: choose a percentage or an amount.",
   "paymentTipDisabled": "Tips are currently disabled.",
@@ -565,5 +557,43 @@
   "disputeErrorDescriptionLong": "Maximum 2000 characters",
   "disputeOpenedToast": "Dispute opened.",
   "disputeWithdrawnToast": "Dispute withdrawn.",
-  "disputeActionError": "The action could not be completed. Please try again."
+  "disputeActionError": "The action could not be completed. Please try again.",
+  "paymentHistoryProfessionalUnavailable": "Received payments history is not available yet",
+  "refundRequestSectionTitle": "Refund",
+  "refundRequestButton": "Request refund",
+  "refundRequestReasonLabel": "Reason",
+  "refundRequestReasonShort": "Tell us the reason (at least 10 characters)",
+  "refundRequestReasonLong": "The reason can be up to 1000 characters",
+  "refundRequestAmountLabel": "Amount (optional: empty requests all)",
+  "refundRequestAmountInvalid": "Enter an amount between 1 and {amount}",
+  "@refundRequestAmountInvalid": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "refundRequestSubmit": "Send request",
+  "refundRequestFormClose": "Close",
+  "refundRequestSent": "Refund request sent",
+  "refundRequestCancelled": "Request cancelled",
+  "refundRequestCancelButton": "Cancel request",
+  "refundRequestAlreadyPending": "There is already a pending request for this payment",
+  "refundRequestNotPending": "The request is no longer pending",
+  "refundRequestInvalid": "Could not send: check the amount and the payment status",
+  "refundRequestError": "Could not complete the action — try again",
+  "refundRequestLoadError": "Could not load the refund status",
+  "refundRequestStatusPending": "Pending",
+  "refundRequestStatusApproved": "Approved",
+  "refundRequestStatusRejected": "Rejected",
+  "refundRequestStatusCancelled": "Cancelled",
+  "refundRequestFullAmount": "Full refundable amount",
+  "refundRequestDecisionReason": "Decision reason: {reason}",
+  "@refundRequestDecisionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -24,3 +24,13 @@ Todos son automatizados (unitaria/widget, Dio mockeado). Los flujos Maestro de p
 | CP-MOB-PAY-021 | Pago PENDING/COMPLETED no ofrece reintento | widget | P0 | sin botón | `payment_retry_test.dart` |
 | CP-MOB-PAY-022 | La base del monto replica al servidor: finalAmount → oferta aceptada más reciente → fixedPrice → totalAmount (oferta aceptada sin precio cae a fixedPrice; pendientes no cuentan) | unitaria | P0 | 6 casos de orden de la base | `test/features/payments/models/payable_base_amount_test.dart` |
 | CP-MOB-PAY-023 | Sin finalAmount, el monto y el `serviceAmount` de la validación del cupón salen de la oferta aceptada (W4) | widget | P0 | se ve 80000 y `/promotions/validate` recibe `serviceAmount == 80000` | `pay_service_screen_test.dart` · sin finalAmount calcula el monto y valida el cupón... |
+
+## Historial propio y solicitudes de reembolso (2026-12-28)
+
+| ID | Título | Tipo | Prio | Resultado esperado | Automatizado en |
+|---|---|---|---|---|---|
+| CP-MOB-PAY-024 | El historial usa `GET /payments/me` sin filtros | unitaria | P0 | una llamada, lista mapeada | `payments_repository_test.dart` · fetchMyPayments; `payment_history_screen_test.dart` |
+| CP-MOB-PAY-025 | En modo profesional avisa y no pide pagos | widget | P0 | texto propio, sin request | `payment_history_screen_test.dart` |
+| CP-MOB-PAY-026 | El detalle no ofrece reembolso directo | widget | P0 | sin botón "Reembolsar" | `payment_detail_screen_test.dart` |
+| CP-MOB-PAY-030..034 | Listar (paginado), crear con y sin monto, 409/400 tipados, cancelar | unitaria | P0 | rutas y bodies del contrato | `refund_requests_repository_test.dart` |
+| CP-MOB-PAY-035..041 | Solicitar, validar motivo y monto, 409, cancelar pendiente, ver rechazo con motivo, pago no reembolsable | widget | P0 | mensajes i18n y estado visible | `refund_request_section_test.dart` |

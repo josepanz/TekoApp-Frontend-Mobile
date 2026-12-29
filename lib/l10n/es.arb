@@ -393,14 +393,6 @@
       }
     }
   },
-  "paymentRefundButton": "Reembolsar",
-  "paymentRefundDialogTitle": "Reembolsar pago",
-  "paymentRefundAmountLabel": "Monto a reembolsar",
-  "paymentRefundAmountRequired": "Ingresá un monto válido",
-  "paymentRefundSubmit": "Confirmar reembolso",
-  "paymentRefundCancel": "Cancelar",
-  "paymentRefundError": "No se pudo procesar el reembolso — intentá de nuevo",
-  "paymentRefundSuccess": "Reembolso procesado",
   "paymentTipLabel": "Propina: Gs. {amount}",
   "@paymentTipLabel": {
     "placeholders": {
@@ -671,5 +663,43 @@
   "disputeErrorDescriptionLong": "Máximo 2000 caracteres",
   "disputeOpenedToast": "Disputa abierta.",
   "disputeWithdrawnToast": "Disputa retirada.",
-  "disputeActionError": "No se pudo completar la acción. Intentá de nuevo."
+  "disputeActionError": "No se pudo completar la acción. Intentá de nuevo.",
+  "paymentHistoryProfessionalUnavailable": "El historial de cobros todavía no está disponible",
+  "refundRequestSectionTitle": "Reembolso",
+  "refundRequestButton": "Solicitar reembolso",
+  "refundRequestReasonLabel": "Motivo",
+  "refundRequestReasonShort": "Contanos el motivo (10 caracteres como mínimo)",
+  "refundRequestReasonLong": "El motivo admite hasta 1000 caracteres",
+  "refundRequestAmountLabel": "Monto (opcional: vacío pide todo)",
+  "refundRequestAmountInvalid": "Ingresá un monto entre 1 y {amount}",
+  "@refundRequestAmountInvalid": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "refundRequestSubmit": "Enviar solicitud",
+  "refundRequestFormClose": "Cerrar",
+  "refundRequestSent": "Solicitud de reembolso enviada",
+  "refundRequestCancelled": "Solicitud cancelada",
+  "refundRequestCancelButton": "Cancelar solicitud",
+  "refundRequestAlreadyPending": "Ya hay una solicitud pendiente para este pago",
+  "refundRequestNotPending": "La solicitud ya no está pendiente",
+  "refundRequestInvalid": "No se pudo enviar: revisá el monto y el estado del pago",
+  "refundRequestError": "No se pudo completar la acción — intentá de nuevo",
+  "refundRequestLoadError": "No se pudo cargar el estado del reembolso",
+  "refundRequestStatusPending": "Pendiente",
+  "refundRequestStatusApproved": "Aprobada",
+  "refundRequestStatusRejected": "Rechazada",
+  "refundRequestStatusCancelled": "Cancelada",
+  "refundRequestFullAmount": "Todo lo reembolsable",
+  "refundRequestDecisionReason": "Motivo de la decisión: {reason}",
+  "@refundRequestDecisionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

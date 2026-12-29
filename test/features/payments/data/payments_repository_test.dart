@@ -471,49 +471,31 @@ void main() {
     });
   });
 
-  group('fetchPayments', () {
-    test('filtra por userId cuando se pasa (modo cliente)', () async {
+  group('fetchMyPayments', () {
+    test('pide GET /payments/me sin filtros y mapea la lista', () async {
       // Arrange
-      when(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: any(named: 'queryParameters'),
-        ),
-      ).thenAnswer((_) async => okResponse('/payments', [paymentJson()]));
+      when(() => dio.get<List<dynamic>>('/payments/me')).thenAnswer(
+        (_) async => okResponse('/payments/me', [paymentJson()]),
+      );
 
       // Act
-      final result = await repository.fetchPayments(userId: 1);
+      final result = await repository.fetchMyPayments();
 
       // Assert
       expect(result, hasLength(1));
-      verify(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: {'userId': 1},
-        ),
-      ).called(1);
+      verify(() => dio.get<List<dynamic>>('/payments/me')).called(1);
     });
 
-    test('filtra por professionalId cuando se pasa (modo profesional)',
-        () async {
+    test('clasifica un 5xx como servicio no disponible', () async {
       // Arrange
-      when(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: any(named: 'queryParameters'),
-        ),
-      ).thenAnswer((_) async => okResponse('/payments', []));
+      when(() => dio.get<List<dynamic>>('/payments/me'))
+          .thenThrow(errorResponse('/payments/me', statusCode: 500));
 
-      // Act
-      await repository.fetchPayments(professionalId: 2);
-
-      // Assert
-      verify(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: {'professionalId': 2},
-        ),
-      ).called(1);
+      // Act & Assert
+      await expectLater(
+        repository.fetchMyPayments(),
+        throwsA(isA<PaymentServiceUnavailableFailure>()),
+      );
     });
   });
 
@@ -534,85 +516,16 @@ void main() {
     });
   });
 
-  group('refundPayment', () {
-    test('reembolsa y retorna el pago actualizado', () async {
-      // Arrange
-      when(
-        () => dio.post<Map<String, dynamic>>(
-          '/payments/pay-uuid-1/refund',
-          data: any(named: 'data'),
-        ),
-      ).thenAnswer(
-        (_) async => okResponse(
-          '/payments/pay-uuid-1/refund',
-          paymentJson()..['status'] = 'PARTIAL_REFUNDED',
-        ),
-      );
-
-      // Act
-      final result = await repository.refundPayment(
-        'pay-uuid-1',
-        amount: 50000,
-        reason: 'customer_request',
-      );
-
-      // Assert
-      expect(result.referenceId, 'pay-uuid-1');
-    });
-
-    test('propaga el mensaje EXACTO cuando el monto excede lo disponible',
-        () async {
-      // Arrange
-      when(
-        () => dio.post<Map<String, dynamic>>(
-          '/payments/pay-uuid-1/refund',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(
-        errorResponse(
-          '/payments/pay-uuid-1/refund',
-          statusCode: 400,
-          backendMessage: 'El monto del reembolso excede el monto disponible',
-        ),
-      );
-
-      // Act
-      try {
-        await repository.refundPayment(
-          'pay-uuid-1',
-          amount: 999999,
-          reason: 'customer_request',
-        );
-        fail('debía lanzar PaymentValidationFailure');
-      } on PaymentValidationFailure catch (failure) {
-        // Assert
-        expect(
-          failure.backendMessage,
-          'El monto del reembolso excede el monto disponible',
-        );
-      }
-    });
-  });
-
   group('clasificación de errores', () {
     test('un 409 se clasifica como PaymentConflictFailure', () async {
       // Arrange
       when(
-        () => dio.post<Map<String, dynamic>>(
-          '/payments/pay-uuid-1/refund',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(
-        errorResponse('/payments/pay-uuid-1/refund', statusCode: 409),
-      );
+        () => dio.get<Map<String, dynamic>>('/payments/pay-uuid-1'),
+      ).thenThrow(errorResponse('/payments/pay-uuid-1', statusCode: 409));
 
       // Act & Assert
       await expectLater(
-        repository.refundPayment(
-          'pay-uuid-1',
-          amount: 1000,
-          reason: 'customer_request',
-        ),
+        repository.fetchPaymentById('pay-uuid-1'),
         throwsA(isA<PaymentConflictFailure>()),
       );
     });

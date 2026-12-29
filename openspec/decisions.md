@@ -1373,3 +1373,19 @@ Reemplaza lo dicho el 2026-12-21 sobre ids numéricos en los eventos. Contrato e
 - **Eventos como streams**: `locationUpdated` es un stream del servicio, igual que los demás, así
   sobrevive a la recreación del socket; cada provider cancela su suscripción al descartarse.
 
+## Reembolsos: solo staff; el pagador solicita — 2026-12-28
+
+**Decisión**: solo staff reembolsa. El pagador solicita un reembolso y staff lo aprueba o rechaza,
+siempre con motivo. Reemplaza lo dicho antes sobre el reembolso directo desde la app.
+
+- La app no llama a `/payments/:id/refund` (acción de staff, bajo `/admin`).
+- En el detalle del pago: "Solicitar reembolso" (motivo 10..1000, monto opcional hasta lo
+  reembolsable; vacío pide todo) con `POST /payments/:paymentReferenceId/refund-requests`, estado de
+  cada solicitud con el motivo de staff (`GET /refund-requests/me`, paginado; la app filtra por pago)
+  y cancelación de la pendiente (`POST /refund-requests/:referenceId/cancel`).
+- **Historial**: `GET /payments/me`, sin filtros por id interno. Solo devuelve pagos hechos por el
+  usuario: en modo profesional la pantalla avisa que el historial de cobros no está disponible.
+  Pendiente: endpoint de pagos recibidos en el backend. Reemplaza lo dicho sobre derivar `userId`
+  desde los servicios propios.
+
+**Estado**: implementado en la app; el contrato de solicitudes se implementa en paralelo en el backend.
