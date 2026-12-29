@@ -62,8 +62,8 @@ La documentación compartida por los tres repos vive en [`openspec/ecosystem/`](
 
 | Componente | Repositorio | Stack | Rol para este repo |
 |---|---|---|---|
-| **Backend** | [TekoApp-Backend](https://github.com/josepanz/TekoApp-Backend) | NestJS 10, Prisma, MongoDB, Redis | La única API que esta app consume — nunca se reimplementa lógica de negocio acá |
-| **Web Admin** | [TekoApp-Web](https://github.com/josepanz/TekoApp-Frontend-Web) | Next.js 16, shadcn/ui, TanStack Query | Referencia de patrones (BFF, i18n, design tokens) — no se consume directamente, pero sus decisiones ya probadas se heredan |
+| **Backend** | [TekoApp-Backend](https://github.com/tekoapp/TekoApp-Backend) | NestJS 10, Prisma, MongoDB, Redis | La única API que esta app consume — nunca se reimplementa lógica de negocio acá |
+| **Web Admin** | [TekoApp-Web](https://github.com/tekoapp/TekoApp-Frontend-Web) | Next.js 16, shadcn/ui, TanStack Query | Referencia de patrones (BFF, i18n, design tokens) — no se consume directamente, pero sus decisiones ya probadas se heredan |
 | **Mobile** *(este repo)* | TekoApp-Mobile | Flutter 3, Riverpod, go_router, dio | — |
 
 ## Marca

@@ -22,7 +22,7 @@ con la paleta/tipografía de marca (no con los colores default de Flutter).
 - [x] Implementar el flujo completo: `POST /auth/nonce` → cifrar → `POST /auth/login` → guardar
       tokens → `GET /auth/scope` → navegar a home. — requirió agregar `GET /auth/public-key` al
       backend (mobile no tiene BFF para guardar la clave server-side, ver
-      josepanz/TekoApp-Backend#23).
+      tekoapp/TekoApp-Backend#23).
 - [x] Interceptor de `dio`: adjuntar Bearer token, refresh automático en 401 (ver
       `specs/api-client.md`). — `BearerAuthInterceptor` + `RefreshTokenInterceptor`.
 - [x] Pantalla de login con los 3 estados de error distinguidos (credenciales inválidas / sin

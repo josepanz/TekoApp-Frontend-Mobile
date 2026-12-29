@@ -207,7 +207,7 @@ una actualización (ver `openspec/specs/app-version-update.md`).
 | `ANDROID_KEY_ALIAS` | Alias de la key dentro del keystore | `tekoapp` en el ejemplo de arriba (`-alias`) |
 | `ANDROID_KEY_PASSWORD` | Password de la key (puede ser igual al del keystore) | El que elegiste al correr `keytool` |
 
-Cargar cada uno con `gh secret set <NOMBRE> --repo josepanz/TekoApp-Frontend-Mobile` (pega el valor
+Cargar cada uno con `gh secret set <NOMBRE> --repo tekoapp/TekoApp-Frontend-Mobile` (pega el valor
 oculto) o desde GitHub → Settings → Secrets and variables → Actions → New repository secret.
 
 **Una vez cargados los 4**, `android/app/build.gradle.kts` los usa automáticamente (lee
