@@ -209,7 +209,8 @@ void main(List<String> args) {
   final cmd = Platform.environment['QA_COMMAND'] ??
       'flutter test --machine --coverage > ${_norm(input.path)}; '
           'dart run tool/qa_report.dart ${_norm(input.path)} $type';
-  final executor = Platform.environment['QA_EXECUTOR'] ?? 'ejecución local automatizada';
+  final executor =
+      Platform.environment['QA_EXECUTOR'] ?? 'ejecución local automatizada';
   final secs = (maxTime / 1000).toStringAsFixed(1);
   final global =
       success == null ? 'sin evento done' : (success ? 'success' : 'failure');
@@ -386,7 +387,8 @@ void _flujoReport(File input) {
       'Maestro $maestro; dispositivo ${report.device ?? 'n/d'}; backend e2e local :3100';
   final cmd = Platform.environment['QA_COMMAND'] ??
       'maestro test .maestro --format junit --output ${_norm(input.path)}';
-  final executor = Platform.environment['QA_EXECUTOR'] ?? 'ejecución local automatizada';
+  final executor =
+      Platform.environment['QA_EXECUTOR'] ?? 'ejecución local automatizada';
   final verdict = report.failed == 0 ? 'OK' : 'FALLÓ';
 
   final b = StringBuffer()
