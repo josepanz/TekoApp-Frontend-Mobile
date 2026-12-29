@@ -23,10 +23,10 @@
 - professional_home_screen_test.dart
 - login_screen.dart
 - _MockDio
-- Sesión 2 — Ecosistema .claude + desbloqueo FCM
+- Sesión 2 — Ecosistema .agents + desbloqueo FCM
 - services_repository_test.dart
 - TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)
-- CLAUDE.md (config raíz)
+- AGENTS.md (config raíz)
 - openspec/decisions.md
 - profile_screen.dart
 - app.dart
@@ -127,8 +127,8 @@
 - promotion.dart
 
 ## God Nodes (most connected - your core abstractions)
-1. `CLAUDE.md (config raíz)` - 25 edges
-2. `Sesión 2 — Ecosistema .claude + desbloqueo FCM` - 20 edges
+1. `AGENTS.md (config raíz)` - 25 edges
+2. `Sesión 2 — Ecosistema .agents + desbloqueo FCM` - 20 edges
 3. `TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)` - 17 edges
 4. `Sesión 3 — Fase 0001 bootstrap Flutter` - 14 edges
 5. `Sesión 1 — Documentación SDD inicial` - 13 edges
@@ -140,22 +140,22 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `E2E como test de widgets (no integration_test/) por falta de emulador/dispositivo` --conceptually_related_to--> `TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)`  [INFERRED]
-  .claude/rules/test.md → README.md
+  .agents/rules/test.md → README.md
 - `Formato Conventional Commits (tipo(alcance): descripción, en español)` --semantically_similar_to--> `Versionado con semantic-release a partir de Conventional Commits`  [INFERRED] [semantically similar]
-  .claude/commands/commit.md → .github/workflows/release.yml
+  .agents/commands/commit.md → .github/workflows/release.yml
 - `Notificaciones push (Firebase Cloud Messaging) — endpoints fcm-tokens` --conceptually_related_to--> `Desbloqueo de FCM del lado backend (SSE+WebPush+FCM real)`  [INFERRED]
-  ARCHITECTURE.md → .claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md
+  ARCHITECTURE.md → .agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md
 - `Prohibido usar America/Asuncion — Ley 7127 abolió DST pero tzdata puede desfasar ±1h` --conceptually_related_to--> `TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)`  [INFERRED]
-  .claude/rules/datetime.md → README.md
+  .agents/rules/datetime.md → README.md
 - `Componentes compartidos — revisar variantes de TekoApp-Web/components/ui/` --references--> `TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)`  [EXTRACTED]
-  .claude/rules/design-system.md → README.md
+  .agents/rules/design-system.md → README.md
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Contrato de autenticación (nonce + RSA-OAEP + Basic Auth cliente + scope + refresh)** — claude_rules_auth_rsa_oaep_login_flow, claude_rules_auth_no_decode_jwt, claude_rules_auth_refresh_interceptor, architecture_auth_contract [INFERRED 0.85]
-- **Ecosistema .claude creado en conjunto (Sesión 2): reglas, agentes, memoria y comandos** — claude_claude_doc, claude_agents_code_reviewer_doc, claude_agents_testing_agent_doc, claude_agents_tdd_refactor_doc, claude_rules_test_doc, claude_rules_auth_doc, claude_memory_memory_doc, claude_commands_commit_doc [EXTRACTED 1.00]
+- **Contrato de autenticación (nonce + RSA-OAEP + Basic Auth cliente + scope + refresh)** — agents_rules_auth_rsa_oaep_login_flow, agents_rules_auth_no_decode_jwt, agents_rules_auth_refresh_interceptor, architecture_auth_contract [INFERRED 0.85]
+- **Ecosistema .agents creado en conjunto (Sesión 2): reglas, agentes, memoria y comandos** — agents_agents_doc, agents_agents_code_reviewer_doc, agents_agents_testing_agent_doc, agents_agents_tdd_refactor_doc, agents_rules_test_doc, agents_rules_auth_doc, agents_memory_memory_doc, agents_commands_commit_doc [EXTRACTED 1.00]
 - **Pipeline de release aditivo gateado por secrets (firma + publicación a stores)** — github_workflows_release_doc, github_workflows_release_secrets_gating, architecture_release_secrets_checklist, github_workflows_release_android_ios_publish [INFERRED 0.85]
 - **Deliberate KISS scope-reduction pattern (pagination, geolocation, payment methods)** — openspec_decisions_pagination_first_page_only, openspec_decisions_geolocation_geolocator, changes_0004_payment_flow [EXTRACTED 1.00]
 - **Native equivalents required for BFF-only patterns (RSA, Basic Auth secret, cookies)** — openspec_project_bff_patterns_not_replicated, openspec_decisions_secure_token_storage, openspec_decisions_rsa_oaep_encryption [EXTRACTED 1.00]
@@ -195,7 +195,7 @@ Nodes (37): api_client_provider.dart, app_mode.dart, AsyncValue, auth_repository
 Cohesion: 0.08
 Nodes (26): DioException, _MockDio, package:tekoapp_mobile/core/api_client/api_client_provider.dart, package:tekoapp_mobile/features/professional_profile/providers/professional_onboarding_controller_provider.dart, package:tekoapp_mobile/features/services/providers/my_professional_services_provider.dart, package:tekoapp_mobile/features/services/providers/propose_on_service_controller_provider.dart, package:tekoapp_mobile/features/services/providers/service_requests_provider.dart, ProviderContainer (+18 more)
 
-### Community 8 - "Sesión 2 — Ecosistema .claude + desbloqueo FCM"
+### Community 8 - "Sesión 2 — Ecosistema .agents + desbloqueo FCM"
 Cohesion: 0.09
 Nodes (33): Tres workflows CI/CD con propósitos distintos (ci/build/release), tdd-refactor agent doc, Flujo TDD de 6 fases (Orient→Diagnosis→Characterization Test→Plan→Execute→Spec Update), testing-agent doc, Generación/revisión de tests (AAA, mock del límite de red), context.md snapshot, Qué NO hacer — no asumir patrón BFF, no implementar FCM sin confirmar backend, memory.md protocolo de sesión (+25 more)
 
@@ -207,7 +207,7 @@ Nodes (40): Exception, PromotionRejected, AvatarTooLargeFailure, AvatarUnsupport
 Cohesion: 0.18
 Nodes (16): Formato Conventional Commits (tipo(alcance): descripción, en español), /commit command doc, Guardrail de rama nuevo — todo trabajo nuevo va en rama + PR, Bug: service.professional.user undefined por include mal anidado en backend, Guardrail de rama — nunca commitear directo a develop/qa/master, Estructura por dominio lib/features/<dominio>/{data,providers,models,widgets}, go_router = ruteo declarativo (GoRoute, context.go/push), Guía de nueva feature de cero (data/providers/models/widgets) (+8 more)
 
-### Community 11 - "CLAUDE.md (config raíz)"
+### Community 11 - "AGENTS.md (config raíz)"
 Cohesion: 0.09
 Nodes (30): Contrato de auth de 7 pasos (nonce→RSA-OAEP→login→tokens→refresh→scope→PUT /auth/me), Avatares — nunca cachear avatarUrl (S3 presignada, expira 900s), El contrato con el backend (identificadores, auth, avatares, envelope, 409, timezone), Errores ya encontrados que esta app debería evitar (timezone, race conditions, listados vacíos, avatar URL, include anidado), Dominio: marketplace de servicios de oficio geolocalizado, Notificaciones push (Firebase Cloud Messaging) — endpoints fcm-tokens, Excepción histórica: Services/ServiceRequests/PaymentMethodEntity/Payments/PaymentTransaction/Rating usan UUID como PK directa, Tabla de stack decidido con motivo corto (+22 more)
 

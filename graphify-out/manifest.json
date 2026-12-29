@@ -1,5 +1,5 @@
 {
-  ".claude/settings.json": {
+  ".agents/settings.json": {
     "mtime": 1785772661.1163497,
     "ast_hash": "494c180bd681232407fa431bbe0d3a1b",
     "semantic_hash": ""
@@ -919,82 +919,82 @@
     "ast_hash": "bbbfd59bbace4b7190b5172639a2c7b6",
     "semantic_hash": ""
   },
-  ".claude/CLAUDE.md": {
+  ".agents/AGENTS.md": {
     "mtime": 1786214922.3555553,
     "ast_hash": "ebf51c71b8f9628f74819142c600db2d",
     "semantic_hash": ""
   },
-  ".claude/agents/code-reviewer.md": {
+  ".agents/agents/code-reviewer.md": {
     "mtime": 1785772661.1071868,
     "ast_hash": "ae237a86019a01d3ce0713f1dc0caba7",
     "semantic_hash": ""
   },
-  ".claude/agents/tdd-refactor.md": {
+  ".agents/agents/tdd-refactor.md": {
     "mtime": 1785772661.108186,
     "ast_hash": "4fcc6ba3951f0b215f5a57f165dfa144",
     "semantic_hash": ""
   },
-  ".claude/agents/testing-agent.md": {
+  ".agents/agents/testing-agent.md": {
     "mtime": 1785772661.108186,
     "ast_hash": "5977d50aa9470933e4b45c6d38db9579",
     "semantic_hash": ""
   },
-  ".claude/commands/commit.md": {
+  ".agents/commands/commit.md": {
     "mtime": 1785772661.108186,
     "ast_hash": "affac488003798b69f4ebf90827313c4",
     "semantic_hash": ""
   },
-  ".claude/documentation/context.md": {
+  ".agents/documentation/context.md": {
     "mtime": 1786219493.7296722,
     "ast_hash": "98b3ef6745e29c8037fab6128b8c66e7",
     "semantic_hash": ""
   },
-  ".claude/memory/memory.md": {
+  ".agents/memory/memory.md": {
     "mtime": 1785772661.1092079,
     "ast_hash": "ad7e96a3c59192945456c3687ab3240e",
     "semantic_hash": ""
   },
-  ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md": {
+  ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md": {
     "mtime": 1785772661.1107264,
     "ast_hash": "232cab640233adebfbe1ff76e45c09cf",
     "semantic_hash": ""
   },
-  ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md": {
+  ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md": {
     "mtime": 1785772661.1107264,
     "ast_hash": "284a81650460754a70727561792cbb98",
     "semantic_hash": ""
   },
-  ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md": {
+  ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md": {
     "mtime": 1785772661.1107264,
     "ast_hash": "b7fe61ea2f0f8dbe68b7fa8fa07c15c3",
     "semantic_hash": ""
   },
-  ".claude/rules/auth.md": {
+  ".agents/rules/auth.md": {
     "mtime": 1785772661.11325,
     "ast_hash": "096774ba5a29e35f15f35c8d71c76b6a",
     "semantic_hash": ""
   },
-  ".claude/rules/datetime.md": {
+  ".agents/rules/datetime.md": {
     "mtime": 1785772661.114251,
     "ast_hash": "6a1a7b3979762a18da4b487f93b3f80f",
     "semantic_hash": ""
   },
-  ".claude/rules/design-system.md": {
+  ".agents/rules/design-system.md": {
     "mtime": 1785772661.114251,
     "ast_hash": "b425cfd7bca8523a9bf74c9a78b85da3",
     "semantic_hash": ""
   },
-  ".claude/rules/flutter-architecture.md": {
+  ".agents/rules/flutter-architecture.md": {
     "mtime": 1785772661.114251,
     "ast_hash": "1db72132c349300193e5c3e458dda60d",
     "semantic_hash": ""
   },
-  ".claude/rules/i18n.md": {
+  ".agents/rules/i18n.md": {
     "mtime": 1785772661.1153498,
     "ast_hash": "51a0e4b548874bed6e7f92a6c89d7d3b",
     "semantic_hash": ""
   },
-  ".claude/rules/test.md": {
+  ".agents/rules/test.md": {
     "mtime": 1786158528.975072,
     "ast_hash": "fdb122348def58dc023793238e811962",
     "semantic_hash": ""
