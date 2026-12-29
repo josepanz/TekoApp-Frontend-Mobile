@@ -246,3 +246,18 @@ mano.
    el título define la versión: `feat:`/`refactor:` → minor; `fix:`/`perf:`/`docs:`/`ci:` →
    patch; `test:`/`chore:` no generan versión. Ramas, promociones y hotfixes:
    [`gitflow.md`](../openspec/ecosystem/gitflow.md).
+
+## 8. GitHub Actions: interruptores
+
+Variables del repo o de la organización (Settings → Secrets and variables → Actions → Variables).
+
+| Variable | Efecto | Sin definir |
+| --- | --- | --- |
+| `ACTIONS_ENABLED` | con `false` apaga todos los jobs | encendido |
+| `ACTIONS_ON_PRIVATE` | con `true` permite correr con el repo privado | en privado no corre nada |
+| `SECURITY_SCAN_ENABLED` | con `false` apaga los análisis de `security.yml` | encendido |
+| `SECURITY_SCHEDULE_ENABLED` | con `true` corre el análisis semanal programado | apagado |
+| `RELEASE_ENABLED` | con `false` apaga `release.yml` (versión, compilados y tiendas) | encendido |
+
+Las corridas programadas no informan la visibilidad del repo: dependen solo de las variables.
+Con el plan Free, las variables y los secretos de organización no llegan a repos privados: cargarlos en el propio repo.

@@ -40,6 +40,7 @@ permissions:
 jobs:
   android:
     name: Build Android (APK debug, ${{ inputs.environment }})
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -95,6 +96,7 @@ jobs:
 
   ios:
     name: Build iOS (simulador, sin firma, ${{ inputs.environment }})
+    if: vars.ACTIONS_ENABLED != 'false' && (github.event.repository.private != true || vars.ACTIONS_ON_PRIVATE == 'true')
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
