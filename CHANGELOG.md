@@ -1,3 +1,9 @@
+## [1.3.0-develop.12](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.11...v1.3.0-develop.12) (2026-12-29)
+
+### Bug Fixes
+
+* **updater:** busca las actualizaciones en la organización tekoapp ([#102](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/102)) ([77c724d](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/77c724da08c911d3d227048cddf5c60ef7b1a209))
+
 ## [1.3.0-develop.11](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.10...v1.3.0-develop.11) (2026-12-29)
 
 ### Bug Fixes
