@@ -1,3 +1,9 @@
+## [1.3.0-develop.11](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.10...v1.3.0-develop.11) (2026-12-29)
+
+### Bug Fixes
+
+* **notifications:** abre el detalle del pago desde las notificaciones de reembolso ([#100](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/100)) ([9188666](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/9188666021058c43b3eb219a50a9fcf505691d1a))
+
 ## [1.3.0-develop.10](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.9...v1.3.0-develop.10) (2026-12-29)
 
 ### Bug Fixes
