@@ -2,6 +2,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekoapp_mobile/features/notifications/models/push_notification_payload.dart';
 
+// Suite: parseo del push y ruta destino según el tipo de notificación
+// Casos: CP-MOB-PAY-042..044 (ver test/qa/casos/CP-PAY.md)
+// Tipo: unitaria   Prioridad: P1
+// Precondiciones: ninguna (RemoteMessage construido en el test)
+// Trazabilidad: tipos de `NotificationType` del backend
 void main() {
   group('PushNotificationPayload.fromRemoteMessage', () {
     test('parsea título, cuerpo, tipo y referenceId', () {
@@ -73,6 +78,50 @@ void main() {
         referenceId: null,
       );
       expect(payload.route, isNull);
+    });
+
+    test('resuelve reembolsos y decisiones de solicitud al detalle del pago',
+        () {
+      for (final type in [
+        'payment_refunded',
+        'refund_request_approved',
+        'refund_request_rejected',
+      ]) {
+        // Arrange
+        final message = RemoteMessage(
+          data: {'type': type, 'referenceId': 'payment-uuid-1'},
+        );
+
+        // Act
+        final route = PushNotificationPayload.fromRemoteMessage(message).route;
+
+        // Assert
+        expect(route, '/pagos/historial/payment-uuid-1', reason: type);
+      }
+    });
+
+    test('un reembolso sin referenceId no navega', () {
+      // Arrange
+      const message = RemoteMessage(data: {'type': 'payment_refunded'});
+
+      // Act
+      final route = PushNotificationPayload.fromRemoteMessage(message).route;
+
+      // Assert
+      expect(route, isNull);
+    });
+
+    test('payment_collected no abre el detalle del pago del cliente', () {
+      // Arrange
+      const message = RemoteMessage(
+        data: {'type': 'payment_collected', 'referenceId': 'payment-uuid-1'},
+      );
+
+      // Act
+      final route = PushNotificationPayload.fromRemoteMessage(message).route;
+
+      // Assert
+      expect(route, isNull);
     });
 
     test('no resuelve ruta para tipos sin pantalla propia', () {

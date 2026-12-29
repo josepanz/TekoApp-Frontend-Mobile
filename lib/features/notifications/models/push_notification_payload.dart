@@ -33,6 +33,10 @@ class PushNotificationPayload {
   /// profesional (`/profesional/mis-servicios` es solo listado) ni las calificaciones tienen una
   /// pantalla de detalle individual — se resuelve al mejor destino disponible hoy, revisar si se
   /// agregan esas pantallas.
+  ///
+  /// En reembolsos (`payment_refunded`, `refund_request_*`) `referenceId` es el del pago, no el de
+  /// la solicitud. `payment_collected` (cobro, para el profesional) no tiene pantalla todavía y
+  /// queda con el comportamiento por defecto: la app no tiene bandeja de notificaciones.
   String? get route {
     if (referenceId == null) return null;
     return switch (type) {
@@ -41,7 +45,11 @@ class PushNotificationPayload {
       'service_rejected' ||
       'service_completed' =>
         '/mis-servicios/$referenceId',
-      'payment_received' => '/pagos/historial/$referenceId',
+      'payment_received' ||
+      'payment_refunded' ||
+      'refund_request_approved' ||
+      'refund_request_rejected' =>
+        '/pagos/historial/$referenceId',
       _ => null,
     };
   }
