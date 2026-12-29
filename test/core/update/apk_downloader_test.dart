@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tekoapp_mobile/core/update/apk_downloader.dart';
 import 'package:tekoapp_mobile/core/update/update_integrity_exception.dart';
 
-const _base = 'https://github.com/josepanz/TekoApp-Frontend-Mobile'
+const _base = 'https://github.com/tekoapp/TekoApp-Frontend-Mobile'
     '/releases/download/v1.0.0';
 const _apkUrl = '$_base/app.apk';
 const _shaUrl = '$_base/app.apk.sha256';

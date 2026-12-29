@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tekoapp_mobile/core/update/release_url_policy.dart';
 
-const _source = 'https://github.com/josepanz/TekoApp-Frontend-Mobile'
+const _source = 'https://github.com/tekoapp/TekoApp-Frontend-Mobile'
     '/releases/download/v1.0.0/app.apk';
 
 void main() {
@@ -19,12 +19,12 @@ void main() {
   test('rechaza como origen otros repos, hosts, esquemas o rutas', () {
     // Arrange
     const rejected = [
-      'http://github.com/josepanz/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
+      'http://github.com/tekoapp/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
       'https://github.com/otro/repo/releases/download/v1/a.apk',
-      'https://github.com.ejemplo.com/josepanz/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
-      'https://usuario@github.com/josepanz/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
-      'https://github.com:8443/josepanz/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
-      'https://github.com/josepanz/TekoApp-Frontend-Mobile/releases/download/../../../otro/a.apk',
+      'https://github.com.ejemplo.com/tekoapp/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
+      'https://usuario@github.com/tekoapp/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
+      'https://github.com:8443/tekoapp/TekoApp-Frontend-Mobile/releases/download/v1/a.apk',
+      'https://github.com/tekoapp/TekoApp-Frontend-Mobile/releases/download/../../../otro/a.apk',
       'https://objects.githubusercontent.com/a.apk',
     ];
 
