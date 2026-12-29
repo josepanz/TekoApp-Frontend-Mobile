@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Input de texto base compartido — equivalente a `TekoApp-Web/src/components/ui/input.tsx`.
 /// Siempre lleva `labelText` (nunca un input "pelado" sin nombre accesible, ver
-/// `.claude/rules/design-system.md`); el error se asocia al campo vía `errorText` del propio
+/// `.agents/rules/design-system.md`); el error se asocia al campo vía `errorText` del propio
 /// `TextFormField`, no un texto suelto aparte.
 class TekoInput extends StatelessWidget {
   const TekoInput({

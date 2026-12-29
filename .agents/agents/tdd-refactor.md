@@ -32,8 +32,8 @@ VIOLATIONS:  will diagnose in Phase 1
 
 ## Phase 1 — Diagnosis
 
-Scan for violations of this project's rules (`.claude/rules/flutter-architecture.md`,
-`.claude/rules/auth.md`): fetching logic inside a widget instead of a provider, hardcoded
+Scan for violations of this project's rules (`.agents/rules/flutter-architecture.md`,
+`.agents/rules/auth.md`): fetching logic inside a widget instead of a provider, hardcoded
 colors/spacing, missing 409-conflict handling on a state-changing action, `id` interno used where
 `referenceId` should be, missing loading/error/empty states.
 

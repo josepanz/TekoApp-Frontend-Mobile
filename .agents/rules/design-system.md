@@ -27,7 +27,7 @@ Todo widget nuevo se prueba visualmente en claro Y oscuro antes de darse por ter
 tokens ya proveen ambos temas (`theme.light`/`theme.dark` en `tokens.json`), no hay excusa para un
 widget que solo "funciona" en un tema por coincidencia.
 
-## Accesibilidad (mismo estándar que `TekoApp-Web/.claude/rules/accessibility.md`, adaptado)
+## Accesibilidad (mismo estándar que `TekoApp-Web/.agents/rules/accessibility.md`, adaptado)
 
 - Contraste WCAG AA: texto normal ≥4.5:1, texto grande/UI ≥3:1 — los tokens ya están pensados para
   esto, no oscurecer/aclarar un color de marca sin volver a verificar el contraste resultante.

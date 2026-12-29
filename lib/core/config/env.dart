@@ -16,7 +16,7 @@ class Env {
 
   /// Secret de Basic Auth de *cliente* (no de usuario) que exigen los endpoints pre-login
   /// (`/auth/nonce`, `/auth/login`, `/auth/public-key`, ver `BasicAuthGuard` del backend). Mobile
-  /// no tiene servidor propio para ocultarlo (ver `.claude/rules/auth.md`, "Qué NO replicar del
+  /// no tiene servidor propio para ocultarlo (ver `.agents/rules/auth.md`, "Qué NO replicar del
   /// BFF de TekoApp-Web") — vive en el binario/config de la app, asumido extraíble con esfuerzo de
   /// reversing, igual que cualquier secret embebido en un cliente móvil.
   static const String basicAuthClientId = String.fromEnvironment(

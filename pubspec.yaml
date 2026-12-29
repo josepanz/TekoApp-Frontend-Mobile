@@ -23,7 +23,7 @@ dependencies:
   # Cliente HTTP (interceptors Bearer/refresh, multipart nativo) — ver openspec/decisions.md
   dio: ^5.5.0+1
 
-  # i18n es/en — ver .claude/rules/i18n.md
+  # i18n es/en — ver .agents/rules/i18n.md
   intl: any
 
   cupertino_icons: ^1.0.8
@@ -105,7 +105,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
 
-  # flutter_lints es el punto de partida estándar del SDK — ver .claude/rules/test.md
+  # flutter_lints es el punto de partida estándar del SDK — ver .agents/rules/test.md
   flutter_lints: ^4.0.0
 
   # Mocks para tests de providers/widgets — candidato único evaluado hoy, no hay alternativa

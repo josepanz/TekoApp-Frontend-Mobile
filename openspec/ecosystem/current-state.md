@@ -129,6 +129,7 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | 2026-10-12 | Pruebas solo locales; Maestro para mobile; prioridad UI = admin web |
 | 2026-10-12 | El disclaimer `USER_CONTENT_LIABILITY` queda desarrollado pero sin exigir hasta que lo vea el equipo legal |
 | 2026-10-12 | `TaxConfig` no se toca por ahora |
+| 2026-12-21 | `USER_CONTENT_LIABILITY` se exige por defecto (servicios y calificaciones), desactivable por configuración; una cuenta sin verificar se borra de inmediato (borrado lógico); propina inválida mantiene 400; el admin NO puede borrar calificaciones |
 | 2026-11-20 | Pasarela = Dinelco, en modo checkout embebido; mientras tanto, token del portal como integrador |
 | 2026-11-20 | Un pago creado no cambia de monto; las reglas de promoción que la web ya enviaba se implementan |
 | 2026-11-20 | Reembolsos agnósticos al proveedor, con reembolso manual auditado cuando el proveedor no puede |
@@ -148,7 +149,7 @@ Plan completo: [`e2e-master-plan.md`](e2e-master-plan.md).
 | Mobile | Secret de Basic Auth embebido en la app | Decisión técnica pendiente |
 | Mobile | CI fijado en Flutter 3.44.8: desde 3.47 `material.dart` está deprecado (migrar a `material_ui`) | Decisión técnica pendiente |
 | Web | UI-WEB-005/007/008/010 parciales: geocoding pago, endpoint de nombres en pagos, serie histórica para el dashboard | José (costo) y backend |
-| Legal | Exigir `USER_CONTENT_LIABILITY` | Equipo legal |
+| Legal | ~~Exigir `USER_CONTENT_LIABILITY`~~ (cerrado 2026-12-21: exigido por defecto) — queda pendiente el texto legal real de la versión | Equipo legal |
 | Producto | Permiso del rol compliance para listar usuarios | José |
 | Fiscal | `TaxConfig` (IVA hoy en 0) y facturación electrónica SIFEN | José con un contador |
 | Infra | Separar los entornos qa y prod; publicar en las tiendas | Fase 1 del roadmap |

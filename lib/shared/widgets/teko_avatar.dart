@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 enum TekoAvatarSize { sm, md, lg }
 
 /// Avatar circular — equivalente a `TekoApp-Web/src/components/ui/avatar.tsx`. Recibe siempre la
-/// `avatarUrl` ya resuelta (nunca la `avatarKey` cruda, ver `.claude/rules/auth.md`) — si es
+/// `avatarUrl` ya resuelta (nunca la `avatarKey` cruda, ver `.agents/rules/auth.md`) — si es
 /// `null`/falla la carga, cae a iniciales sobre `colorScheme.secondary`.
 class TekoAvatar extends StatelessWidget {
   const TekoAvatar({

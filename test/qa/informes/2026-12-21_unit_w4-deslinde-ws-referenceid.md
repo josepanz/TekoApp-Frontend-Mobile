@@ -8,7 +8,7 @@
 | Commit | `b81f277` (base de la ejecución; cambios sin commitear al correr) |
 | Entorno | local (windows), flutter test sobre VM; Dio mockeado; Flutter 3.44.8 |
 | Comando | `flutter test --machine --coverage > build/qa/unit.jsonl; dart run tool/qa_report.dart build/qa/unit.jsonl unit` |
-| Ejecutor | agente Claude Sonnet 5.5 |
+| Ejecutor | ejecución local automatizada |
 
 > Tablas generadas por `tool/qa_report.dart` desde la salida JSON
 > de `flutter test --machine`. Las secciones 3, 4 y 6 se completan a mano.

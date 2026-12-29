@@ -11,8 +11,8 @@
   criterio que backend/web, cada repo con su propia copia.
 - Sacada la sección "Cómo arrancar la próxima sesión (con un agente de IA)" del `README.md` — un
   README describe el proyecto a cualquier lector, no el protocolo de una IA específica (eso ya
-  vive en `.claude/memory/memory.md`, que no cambió).
-- Nuevo `CONTRIBUTING.md` (raíz del repo, no `.claude/`) — guía paso a paso para alguien sin
+  vive en `.agents/memory/memory.md`, que no cambió).
+- Nuevo `CONTRIBUTING.md` (raíz del repo, no `.agents/`) — guía paso a paso para alguien sin
   experiencia en Flutter: conceptos base (Widget, Riverpod, go_router), ejemplos de ajuste menor/
   mayor/feature nueva, i18n, testing.
 - `.github/workflows/build.yml` ahora es consciente de los 3 ambientes (`dev`/`qa`/`prod`, mismo
@@ -32,7 +32,7 @@
 - Creado `pubspec.yaml` con el stack ya decidido: `flutter_riverpod`, `go_router`, `dio`,
   `flutter_localizations`+`intl`. Testing: `mocktail` (nueva decisión, ver `openspec/decisions.md`
   — sin code generation, a diferencia de `mockito`).
-- Creada la estructura de `lib/` completa según `.claude/rules/flutter-architecture.md`:
+- Creada la estructura de `lib/` completa según `.agents/rules/flutter-architecture.md`:
   - `core/api_client/` — `ApiClient` (wrapper de `Dio`) + `EnvelopeInterceptor` (desenvuelve
     `{success,data,...}`, mismo contrato que `apiFetch` de TekoApp-Web) + su provider.
   - `core/auth/` — `SessionState`/`sessionProvider` **placeholder** (siempre "sin sesión") — el
@@ -58,14 +58,14 @@
   cuentas de Play Console/Apple Developer).
 - `README.md`: sección nueva "Cómo correr esta app localmente" — prerequisitos, cómo correr en
   Android por USB/emulador y en iOS (solo desde Mac) por simulador/dispositivo físico.
-- Actualizados `.claude/CLAUDE.md`, `.claude/rules/flutter-architecture.md`,
-  `.claude/rules/test.md` y `openspec/decisions.md` para reflejar que la Fase 0001 ya no es
+- Actualizados `.agents/AGENTS.md`, `.agents/rules/flutter-architecture.md`,
+  `.agents/rules/test.md` y `openspec/decisions.md` para reflejar que la Fase 0001 ya no es
   "el plan" sino el estado real — quitadas las notas de "no hay código todavía".
 
 ## Cambio organizacional pedido a mitad de sesión (aplica a los 3 repos, no solo mobile)
 
 El usuario pidió sacar los assets de marca (`brand/`: logo, banner, manual de marca) de
-`.claude/documentation/` en `TekoApp-Backend` y `TekoApp-Web` — son inherentes al proyecto, no a
+`.agents/documentation/` en `TekoApp-Backend` y `TekoApp-Web` — son inherentes al proyecto, no a
 la IA que asiste — y moverlos a una carpeta `brand/` en la raíz de cada repo. Se hizo `git mv` en
 ambos (frontend-web tenía una copia duplicada de estos 3 archivos; ya existía `public/brand/` con
 `banner.png`/`logo.png` para el uso real de la app, así que solo `manual-de-marca.png` era

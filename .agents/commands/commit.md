@@ -20,7 +20,7 @@ tipo(alcance): descripción
 - Describí el **qué y el por qué** del cambio, no el cómo ni los archivos tocados
 - Una línea, máximo ~72 caracteres
 - El alcance es el área de negocio/dominio afectado (`auth`, `services`, `payments`, `openspec`,
-  `claude`…)
+  `agentes`…)
 
 **Bien — describe intención:**
 
@@ -29,7 +29,7 @@ tipo(alcance): descripción
 
 **Mal — nombra archivos o es demasiado literal:**
 
-- `chore(claude): crear code-reviewer.md, testing-agent.md y tdd-refactor.md`
+- `chore(agentes): crear code-reviewer.md, testing-agent.md y tdd-refactor.md`
 
 ## Pasos
 
@@ -41,5 +41,5 @@ tipo(alcance): descripción
    b. Ejecutá `git commit -m "mensaje"` **directamente, sin pedir confirmación**.
 4. Al terminar todos los commits, mostrá `git log --oneline -10`.
 5. **No pushees** salvo pedido explícito.
-6. Recordá el guardrail de rama (`.claude/rules/auth.md`): nunca commitear directo a
+6. Recordá el guardrail de rama (`.agents/rules/auth.md`): nunca commitear directo a
    `develop`/`qa`/`master` — confirmar que la rama actual no es una de esas tres antes de commitear.

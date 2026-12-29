@@ -8,7 +8,7 @@ import '../models/login_failure.dart';
 import 'auth_repository_provider.dart';
 
 /// Mutación de "ingresar con huella/rostro" — un provider por operación de servidor (ver
-/// `.claude/rules/flutter-architecture.md`), mismo `AsyncValue<void>` que `LoginController` para
+/// `.agents/rules/flutter-architecture.md`), mismo `AsyncValue<void>` que `LoginController` para
 /// que `login_screen.dart` pueda reusar el mismo patrón de `ref.listen` (loading → éxito navega).
 class BiometricLoginController extends AsyncNotifier<void> {
   @override

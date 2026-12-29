@@ -11,8 +11,8 @@ adelante. Ver `openspec/README.md` para cómo está organizada la documentación
 
 **Protocolo de inicio de sesión** (antes de escribir código o responder cualquier pregunta de
 arquitectura): leer, en este orden, `openspec/project.md` → `openspec/decisions.md` → la sesión
-más reciente en `.claude/memory/sessions/` → el archivo de la fase correspondiente en
-`openspec/changes/`. Ver `.claude/memory/memory.md` para el protocolo completo.
+más reciente en `.agents/memory/sessions/` → el archivo de la fase correspondiente en
+`openspec/changes/`. Ver `.agents/memory/memory.md` para el protocolo completo.
 
 ## Dominio
 
@@ -98,12 +98,12 @@ las fases siguientes.
 
 ## Comandos
 
-- `/commit` — genera un commit siguiendo Conventional Commits (ver `.claude/commands/commit.md`)
+- `/commit` — genera un commit siguiendo Conventional Commits (ver `.agents/commands/commit.md`)
 
 ## graphify
 
 Este proyecto tiene un grafo de conocimiento en `graphify-out/` (comunidades, relaciones
-cross-file), generado 2026-08-08 sobre `lib/`, `.claude/`, `openspec/`, `.github/`, etc.
+cross-file), generado 2026-08-08 sobre `lib/`, `.agents/`, `openspec/`, `.github/`, etc.
 
 - Para preguntas sobre el código, primero correr `graphify query "<pregunta>"` cuando
   `graphify-out/graph.json` exista. Usar `graphify path "<A>" "<B>"` para relaciones y

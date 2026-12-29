@@ -23,7 +23,7 @@ contra el backend real.** Este documento cubre ese hueco, el cruce entre cliente
 
 Riesgos ya conocidos que **deben** convertirse en casos de prueba (ver M-IDs abajo):
 - `tracking` controller sin guards; catálogos públicos sin guards (confirmar si es intencional).
-- Consentimiento `USER_CONTENT_LIABILITY` no exigido en ninguna ruta.
+- Consentimiento `USER_CONTENT_LIABILITY` no exigido en ninguna ruta (cerrado 2026-12-21: se exige por defecto al crear servicios y calificaciones).
 - `TaxConfig` vacío → IVA 0.
 - Rol `compliance` ausente del seed.
 - Las colas de revisión nunca se probaron con los 3 repos juntos (`PENDING.md` de Web).
@@ -251,7 +251,7 @@ Todo commiteado en local, sin push. Próximo paso: 1 PR por repo contra develop,
    - Web: U4–U7, U9.
    - Mobile: U1–U3.
    - Excluido: TaxConfig/IVA (decisión de negocio).
-6. `USER_CONTENT_LIABILITY_DISCLAIMER`: **sin aplicar**; lo decide José con el equipo legal más adelante.
+6. `USER_CONTENT_LIABILITY_DISCLAIMER`: **aplicado 2026-12-21** (decisión de José): exigido por defecto, desactivable con `CONSENT_USER_CONTENT_LIABILITY_REQUIRED=false`.
    `TrackingModule`: queda endurecido en `fix/hallazgos-exploracion-e2e` y sin registrar (código muerto; el flujo real es `/locations` + WS).
 7. **Decidido**: eliminar `tracking`; TODO `/locations` con JWT; `nearby`/`area` con coordenada aproximada (~200–300 m)
    y solo profesionales en línea; coordenada exacta y `subscribeToProfessional` solo para el propio profesional, admin o

@@ -253,7 +253,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
 | Estado real, defectos ya corregidos y decisiones | [`current-state.md`](current-state.md) |
 | Cómo documentar cada corrida | [`qa-doc-standard.md`](qa-doc-standard.md) y `test/qa/` de cada repo |
 | Ramas, PRs y versiones | [`gitflow.md`](gitflow.md) |
-| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.claude/rules/` |
+| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.agents/rules/` |
 
 **Checklist de arranque (cada oleada)**
 
@@ -281,8 +281,9 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
   acceso anónimo y con otro usuario a `locations` y al WebSocket.
 - M8 en Mobile requiere emulador y mock de GPS (`adb emu geo fix`); sin dispositivo, los flujos
   Maestro quedan escritos pero sin correr, como en W1–W3.
-- M9: `USER_CONTENT_LIABILITY` no se exige hoy. Es un hallazgo ya conocido y su corrección espera
-  la decisión del equipo legal; registrarlo, no "arreglarlo" por cuenta propia.
+- M9: `USER_CONTENT_LIABILITY` se exige desde 2026-12-21 (decisión de José): `403 CONSENT_REQUIRED` al
+  crear servicios y calificaciones, salvo `CONSENT_USER_CONTENT_LIABILITY_REQUIRED=false` o que staff
+  no haya publicado ninguna versión activa.
 - Pendiente de Mobile que pasa a W5: aplicar el cupón con el mismo precio que calcula
   el servidor (oferta aceptada o precio fijo), no con `finalAmount ?? totalAmount`.
 - Sumar desde la Fase S: IDOR negativo en ratings, propinas y disputas, y auth del WebSocket.
@@ -295,7 +296,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
 - [ ] Borrar las ramas ya mergeadas.
 - [ ] Cambiar el puerto 58025 de MailHog en `docker-compose.e2e.yml`: Windows lo reserva para
   Hyper-V.
-- [ ] Actualizar `.claude/rules/test.md` del backend: menciona una carpeta `test/mocks/` que no
+- [ ] Actualizar `.agents/rules/test.md` del backend: menciona una carpeta `test/mocks/` que no
   existe.
 
 ## Tokens y repos privados (los configura José)
@@ -398,7 +399,7 @@ Obligatoria para facturar en Paraguay. Hoy `TaxConfig` tiene el IVA en 0 y no ha
 
 ## Decisiones de José o de terceros
 
-- [ ] **Legal:** exigir `USER_CONTENT_LIABILITY`, más una política de privacidad y retención
+- [ ] **Legal:** (`USER_CONTENT_LIABILITY` ya se exige por defecto desde 2026-12-21; falta el texto legal real), más una política de privacidad y retención
   alineada con los datos sensibles de S0.
 - [ ] **Producto:** permiso del rol compliance para listar usuarios.
 - [ ] **Fiscal:** `TaxConfig` y SIFEN (sección anterior).

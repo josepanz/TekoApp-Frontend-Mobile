@@ -1,12 +1,12 @@
 # Contexto actual — TekoApp-Frontend-Mobile
 
 > Para correr esta app en un Android físico por USB (sin Android Studio) contra el backend local,
-> ver `TekoApp-Backend/.claude/documentation/entorno-dev-demo.md` — incluye el
+> ver `TekoApp-Backend/.agents/documentation/entorno-dev-demo.md` — incluye el
 > `dart_defines.local.json` de este repo y el `MOBILE_CLIENT_SECRET` que debe coincidir con el
 > `.env` del backend.
 
-> Leer esto + la última sesión de `.claude/memory/sessions/` al empezar cualquier sesión nueva
-> (ver `.claude/memory/memory.md`). Este archivo es un snapshot de alto nivel — el detalle vivo
+> Leer esto + la última sesión de `.agents/memory/sessions/` al empezar cualquier sesión nueva
+> (ver `.agents/memory/memory.md`). Este archivo es un snapshot de alto nivel — el detalle vivo
 > vive en `openspec/` (que SÍ hay que mantener actualizado a medida que se avanza, este archivo
 > es secundario a eso).
 
@@ -14,7 +14,7 @@
 
 - **No hay código Flutter todavía.** Este repo tiene: `README.md` (contexto de producto),
   `openspec/` (SDD completo: contexto heredado, decisiones, specs por capacidad, plan de 6 fases),
-  y este ecosistema `.claude/` (reglas, agentes, memoria) — todo preparado para que la próxima
+  y este ecosistema `.agents/` (reglas, agentes, memoria) — todo preparado para que la próxima
   sesión arranque directo a codear la Fase 0001 sin tener que re-derivar nada.
 - El backend (`TekoApp-Backend`) y el frontend web (`TekoApp-Web`) ya están construidos y
   endurecidos — este repo es el tercer cliente del mismo backend, heredando decisiones ya probadas
@@ -69,7 +69,7 @@ sesión sin dispositivo).
 - Test e2e (`test/e2e/login_profile_logout_test.dart`): login → home → Mi perfil → logout, de
   punta a punta contra el código real (solo mockea la red) — corre como test de widgets, no
   `integration_test/`, porque este entorno no tiene emulador/dispositivo (ver
-  `.claude/rules/test.md`).
+  `.agents/rules/test.md`).
 
 **Fase 0002 (checklist de código) completa.** Quedó pendiente únicamente lo que requiere un
 dispositivo/backend real y no es código: el checkpoint de salida (login contra el backend local

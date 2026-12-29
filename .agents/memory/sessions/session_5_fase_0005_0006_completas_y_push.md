@@ -46,8 +46,8 @@ agente... sin exploración innecesaria"). Se cerró todo el código pendiente de
   `LocaleHeaderInterceptor` en `core/api_client/`.
 
 **Limpieza de historia git (`TekoApp-Backend` y este repo)**: se encontraron commits con
-`Co-Authored-By: Claude` colados después de un rewrite previo — reescrita la historia de `develop`
-en ambos repos con `git filter-repo` (ver `[[feedback_no_coauthor_claude_trailer]]` en memoria
+trailers de coautoría de IA colados después de un rewrite previo — reescrita la historia de `develop`
+en ambos repos con `git filter-repo` (regla registrada en la memoria
 persistente), force-pusheada. `master`/`qa` NO se tocaron (fuera de alcance pedido).
 
 **Backlog 2026-08-22 — 6 features documentadas, NO implementadas** (José: "hazme recordar"):
@@ -82,7 +82,7 @@ reales de cada spec en los 3 repos.
   push notifications + specs del backlog se está por pushear/PR/mergear a continuación de esto.
 - Backend: PR #32 mergeado; PR de specs (`openspec/`) pendiente de push/PR/merge.
 - Web: specs (`openspec/`) pendientes de commit/push/PR/merge todavía.
-- `develop` de mobile y backend con historia reescrita (sin `Co-Authored-By: Claude`) — `master`/
+- `develop` de mobile y backend con historia reescrita (sin trailers de coautoría de IA) — `master`/
   `qa` de ambos siguen con la historia vieja, sin tocar.
 
 ## Pendiente para la próxima sesión

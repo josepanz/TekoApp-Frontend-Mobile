@@ -15,7 +15,7 @@ import '../models/scope_failure.dart';
 
 /// Llamadas a `/auth/*` — equivalente a `features/auth` en TekoApp-Web, pero sin BFF: acá el
 /// secret de Basic Auth de cliente vive en la config de la app, no server-side (ver
-/// `.claude/rules/auth.md`, sección "Qué NO replicar del BFF de TekoApp-Web").
+/// `.agents/rules/auth.md`, sección "Qué NO replicar del BFF de TekoApp-Web").
 class AuthRepository {
   AuthRepository(
     this._apiClient, {
@@ -203,7 +203,7 @@ class AuthRepository {
   }
 
   /// `GET /auth/scope` — datos frescos del usuario (nunca decodificar el JWT localmente, ver
-  /// `.claude/rules/auth.md`). Un 401 ya intentó refrescar transparentemente vía
+  /// `.agents/rules/auth.md`). Un 401 ya intentó refrescar transparentemente vía
   /// `RefreshTokenInterceptor`; si llega acá es porque el refresh también falló (sesión vencida de
   /// verdad). 5xx/sin conexión son un estado distinto — nunca implican cerrar sesión.
   Future<UserSummary> fetchScope() async {

@@ -53,7 +53,7 @@ GoRoute(path: '/mi-ruta', builder: (context, state) => const MiPantalla()),
 Navegar entre pantallas: `context.go('/mi-ruta')` (reemplaza la pantalla actual) o
 `context.push('/mi-ruta')` (la apila arriba, con back nativo).
 
-### La estructura de carpetas por dominio (obligatoria, ver `.claude/rules/flutter-architecture.md`)
+### La estructura de carpetas por dominio (obligatoria, ver `.agents/rules/flutter-architecture.md`)
 
 ```
 lib/features/<dominio>/
@@ -211,7 +211,7 @@ Nunca un string visible hardcodeado en un widget. Siempre:
 
 ## 6. Testing
 
-Ver [`.claude/rules/test.md`](../.claude/rules/test.md) para el estándar completo. Resumen:
+Ver [`.agents/rules/test.md`](../.agents/rules/test.md) para el estándar completo. Resumen:
 
 - **Todo provider/widget/función de `core/` nuevo lleva su test** — sin excepción.
 - Nombres de test en español, describiendo el comportamiento (`'muestra un estado vacío cuando no
@@ -241,7 +241,7 @@ mano.
 2. `dart format --output=none --set-exit-if-changed .` → sin cambios pendientes.
 3. `flutter test` → todo verde.
 4. Nunca commitear directo a `develop`/`qa`/`master` — ver el guardrail de rama en
-   [`.claude/rules/auth.md`](../.claude/rules/auth.md). Siempre rama + PR.
+   [`.agents/rules/auth.md`](../.agents/rules/auth.md). Siempre rama + PR.
 5. PR contra `develop` con la [plantilla](pull_request_template.md). Se mergea con **squash** y
    el título define la versión: `feat:`/`refactor:` → minor; `fix:`/`perf:`/`docs:`/`ci:` →
    patch; `test:`/`chore:` no generan versión. Ramas, promociones y hotfixes:

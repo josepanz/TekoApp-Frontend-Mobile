@@ -8,7 +8,7 @@ import 'user_summary.dart';
 
 /// Sesión real (ver `openspec/changes/0002-auth-and-design-system.md`) — antes placeholder
 /// siempre-sin-sesión. Al construirse: si hay un `accessToken` guardado, llama `GET /auth/scope`
-/// para traer datos frescos (nunca decodifica el JWT, ver `.claude/rules/auth.md`). Un 401 ya
+/// para traer datos frescos (nunca decodifica el JWT, ver `.agents/rules/auth.md`). Un 401 ya
 /// intentó refrescar transparentemente vía `RefreshTokenInterceptor` — si `fetchScope()` todavía
 /// lanza `SessionExpiredFailure` es porque el refresh también falló.
 class SessionNotifier extends Notifier<SessionState> {

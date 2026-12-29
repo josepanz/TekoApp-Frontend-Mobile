@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Encapsula el patrón "resolver URL presignada → `Image.network` → placeholder ante error o
 /// mientras carga", duplicado antes en portafolio (`public_portfolio_section.dart`,
 /// `my_portfolio_screen.dart`). Las URLs de S3 que consume esta app expiran a los 900s
-/// (`.claude/rules/auth.md`) — si la pantalla queda abierta más tiempo, o la resolución falla,
+/// (`.agents/rules/auth.md`) — si la pantalla queda abierta más tiempo, o la resolución falla,
 /// este widget degrada a un placeholder estático en vez de mostrar el ícono de imagen rota de
 /// Flutter.
 ///

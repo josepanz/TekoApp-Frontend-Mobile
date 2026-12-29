@@ -6,7 +6,7 @@ import 'teko_empty_state.dart';
 
 /// Wrapper genérico de loading/error/data para pantallas que consumen un `AsyncValue` de
 /// Riverpod — evita repetir el mismo `switch`/`when` en cada widget de dominio (regla DRY, ver
-/// `.claude/agents/code-reviewer.md`). Reusar esto en vez de escribir el manejo de estados a mano
+/// `.agents/agents/code-reviewer.md`). Reusar esto en vez de escribir el manejo de estados a mano
 /// por pantalla.
 ///
 /// `onRetry` es opcional: cuando no se pasa, el estado de error se comporta exactamente igual que

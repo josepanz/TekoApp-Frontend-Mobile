@@ -8,7 +8,7 @@
 | Commit | `ac58fa7` (base de la ejecución) |
 | Entorno | local (windows), Flutter 3.44.8; analyze 898s sin issues; dart format 0 cambios; Flutter 3.44.8 |
 | Comando | `flutter test -j 2 --machine --coverage` |
-| Ejecutor | agente Claude Sonnet 5.5 |
+| Ejecutor | ejecución local automatizada |
 
 > Tablas generadas por `tool/qa_report.dart` desde la salida JSON
 > de `flutter test --machine`. Las secciones 3, 4 y 6 se completan a mano.
