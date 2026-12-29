@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha y hora | 2026-12-29 10:55 |
-| Repo | mob-notif |
+| Fecha y hora | 2026-12-29 11:52 |
+| Repo | TekoApp-Frontend-Mobile |
 | Rama | `fix/notificaciones-pagos` |
-| Commit | `ee87117` (base de la ejecución) |
+| Commit | `4148449` (base de la ejecución) |
 | Entorno | local (windows), flutter test sobre VM; Dio mockeado; Flutter 3.44.8 |
 | Comando | `flutter test --machine --coverage --concurrency=2` |
 | Ejecutor | Agente Claude (claude-sonnet-5-6) |
@@ -17,7 +17,7 @@
 
 | Total | Pasaron | Fallaron | Omitidos | Duración | Cobertura |
 |---:|---:|---:|---:|---:|---|
-| 810 | 810 | 0 | 0 | 538.1s | 6929 / 8705 líneas = 79.6 % |
+| 814 | 814 | 0 | 0 | 1042.3s | 6931 / 8707 líneas = 79.6 % |
 
 Resultado global del runner: success.
 
@@ -44,7 +44,7 @@ Resultado global del runner: success.
 | `test/features/home` | 1 | 10 | 10 | 0 | 0 | OK |
 | `test/features/legal_consents` | 8 | 34 | 34 | 0 | 0 | OK |
 | `test/features/locations` | 7 | 37 | 37 | 0 | 0 | OK |
-| `test/features/notifications` | 3 | 17 | 17 | 0 | 0 | OK |
+| `test/features/notifications` | 3 | 18 | 18 | 0 | 0 | OK |
 | `test/features/payment_disputes` | 2 | 24 | 24 | 0 | 0 | OK |
 | `test/features/payments` | 15 | 104 | 104 | 0 | 0 | OK |
 | `test/features/professional_documents` | 5 | 16 | 16 | 0 | 0 | OK |
@@ -56,7 +56,7 @@ Resultado global del runner: success.
 | `test/features/service_progress` | 4 | 23 | 23 | 0 | 0 | OK |
 | `test/features/services` | 16 | 70 | 70 | 0 | 0 | OK |
 | `test/shared/widgets` | 14 | 53 | 53 | 0 | 0 | OK |
-| `test/tool` | 1 | 4 | 4 | 0 | 0 | OK |
+| `test/tool` | 2 | 7 | 7 | 0 | 0 | OK |
 | `test/tool/openapi_codegen` | 4 | 67 | 67 | 0 | 0 | OK |
 
 ### Inventario por archivo de test
@@ -131,7 +131,7 @@ Resultado global del runner: success.
 | `test/features/locations/providers/online_status_controller_provider_test.dart` | 11 | 11 | 0 | 0 | OK |
 | `test/features/locations/widgets/nearby_professionals_map_screen_test.dart` | 1 | 1 | 0 | 0 | OK |
 | `test/features/notifications/data/notifications_repository_test.dart` | 4 | 4 | 0 | 0 | OK |
-| `test/features/notifications/models/push_notification_payload_test.dart` | 9 | 9 | 0 | 0 | OK |
+| `test/features/notifications/models/push_notification_payload_test.dart` | 10 | 10 | 0 | 0 | OK |
 | `test/features/notifications/providers/push_registration_controller_test.dart` | 4 | 4 | 0 | 0 | OK |
 | `test/features/payment_disputes/data/payment_disputes_repository_test.dart` | 9 | 9 | 0 | 0 | OK |
 | `test/features/payment_disputes/widgets/payment_disputes_section_test.dart` | 15 | 15 | 0 | 0 | OK |
@@ -213,6 +213,7 @@ Resultado global del runner: success.
 | `test/tool/openapi_codegen/drift_checker_test.dart` | 28 | 28 | 0 | 0 | OK |
 | `test/tool/openapi_codegen/model_generator_test.dart` | 22 | 22 | 0 | 0 | OK |
 | `test/tool/qa_junit_test.dart` | 4 | 4 | 0 | 0 | OK |
+| `test/tool/qa_repo_test.dart` | 3 | 3 | 0 | 0 | OK |
 
 ### Casos fallidos
 
@@ -246,7 +247,7 @@ Ninguno.
 | `lib/features/home` | 112 | 117 | 95.7 |
 | `lib/features/legal_consents` | 308 | 362 | 85.1 |
 | `lib/features/locations` | 248 | 252 | 98.4 |
-| `lib/features/notifications` | 97 | 140 | 69.3 |
+| `lib/features/notifications` | 99 | 142 | 69.7 |
 | `lib/features/payment_disputes` | 285 | 305 | 93.4 |
 | `lib/features/payments` | 996 | 1087 | 91.6 |
 | `lib/features/professional_documents` | 217 | 363 | 59.8 |
@@ -266,10 +267,9 @@ Ninguno en esta corrida.
 
 ## 4. Desvíos y observaciones
 
-- Una corrida previa sin `--concurrency` abortó con "Out of memory" de la VM de Dart (443/446 antes del
-  corte, informe descartado). Es del entorno local; con `--concurrency=2` la suite completa queda en verde.
-- TDD: `resuelve reembolsos y decisiones de solicitud al detalle del pago` falló antes del cambio
-  (ruta nula). Los casos CP-MOB-PAY-043 y 044 ya pasaban: fijan el comportamiento por defecto.
+- La suite se corre con `--concurrency=2`: sin ese límite la VM de Dart puede quedarse sin memoria
+  en el entorno local.
+- TDD: el caso CP-MOB-PAY-045 falló antes del cambio (la ruta se armaba con el valor recibido).
 - `flutter analyze --fatal-infos` sin issues y `dart format --set-exit-if-changed` sin cambios.
 - Sin prueba con push real en dispositivo (pendiente: Firebase y dispositivo).
 
@@ -280,4 +280,4 @@ Ninguno en esta corrida.
 
 ## 6. Veredicto
 
-APROBADO: 810/810 en verde, analyze y format limpios.
+APROBADO: 814/814 en verde, analyze y format limpios.
