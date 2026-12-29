@@ -24,7 +24,7 @@
     que los otros 2 repos.
 - **Guardrail de rama nuevo** (`.agents/rules/auth.md`): este repo no tenía protección de rama y
   tuvo commits directos a `master` en su historia (incluida la Sesión 1). A partir de esta sesión,
-  todo trabajo nuevo va en rama + PR — se abrió `feature/backend-push-ready-and-claude-ecosystem`
+  todo trabajo nuevo va en rama + PR — se abrió `feature/backend-push-ready-and-agents-ecosystem`
   para este mismo commit, en vez de seguir el patrón anterior de push directo.
 
 ## Errores encontrados y su solución

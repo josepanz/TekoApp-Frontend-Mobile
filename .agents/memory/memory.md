@@ -1,6 +1,6 @@
 # memory.md — tekoapp-frontend-mobile
 
-> Sistema de memoria para sesiones de Claude en este proyecto.
+> Sistema de memoria para sesiones del agente de IA en este proyecto.
 > Al iniciar, leer: `documentation/context.md` + última sesión en `memory/sessions/`.
 
 ---

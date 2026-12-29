@@ -307,8 +307,8 @@
 
 ### Documentation
 
-* **claude:** guardar sesion 6 ([6df7715](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/6df7715243fda217532e7733b9b152523718a2fb))
-* **claude:** guardar sesion 7 ([d40b542](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/d40b5428a5e58ed32541d4efdd764d0657ff808b))
+* **agentes:** guardar sesion 6 ([6df7715](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/6df7715243fda217532e7733b9b152523718a2fb))
+* **agentes:** guardar sesion 7 ([d40b542](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/d40b5428a5e58ed32541d4efdd764d0657ff808b))
 * **openspec:** documentar decisiones y agregar spec de registro de usuarios ([ba0910f](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/ba0910f081a0bb734e6a0f5299cd91f18d778552))
 * **openspec:** documentar decisiones y specs del roadmap completo ([8c5ec7c](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/8c5ec7c5cc1b737c3490da155eed79d124316c15))
 * **pending:** agregar consolidado de pendientes y decisiones abiertas ([46fc176](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/46fc1767fb7e854fe325068779d53b49a0562b2d))
@@ -388,7 +388,7 @@
 ### Documentation
 
 * agregar ARCHITECTURE.md en la raiz y corregir email de contacto ([04dd62c](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/04dd62c75ca0ef7dcfef2560794e12dc95577d6d))
-* agregar ecosistema .claude completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
+* agregar ecosistema .agents completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
 * cerrar checklist de código de la Fase 0003 ([744a2a6](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/744a2a6bf3dea8d3c230ffe537e743ea456d7233)), closes [41-#49](https://github.com/josepanz/41-/issues/49)
 * close Fase 0004 (payments and ratings) ([e000d14](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e000d14089fc2f454c1fd67fb22840d3de098890))
 * **decisions:** confirmar almacenamiento de tokens y padding RSA contra el backend real ([e7927f1](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e7927f10e72a3ed287f4b8d597377526ca7ce12b))
@@ -443,7 +443,7 @@
 ### Documentation
 
 * agregar ARCHITECTURE.md en la raiz y corregir email de contacto ([04dd62c](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/04dd62c75ca0ef7dcfef2560794e12dc95577d6d))
-* agregar ecosistema .claude completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
+* agregar ecosistema .agents completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
 * cerrar checklist de código de la Fase 0003 ([744a2a6](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/744a2a6bf3dea8d3c230ffe537e743ea456d7233)), closes [41-#49](https://github.com/josepanz/41-/issues/49)
 * close Fase 0004 (payments and ratings) ([e000d14](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e000d14089fc2f454c1fd67fb22840d3de098890))
 * **decisions:** confirmar almacenamiento de tokens y padding RSA contra el backend real ([e7927f1](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e7927f10e72a3ed287f4b8d597377526ca7ce12b))
@@ -506,7 +506,7 @@
 ### Documentation
 
 * agregar ARCHITECTURE.md en la raiz y corregir email de contacto ([04dd62c](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/04dd62c75ca0ef7dcfef2560794e12dc95577d6d))
-* agregar ecosistema .claude completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
+* agregar ecosistema .agents completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
 * cerrar checklist de código de la Fase 0003 ([744a2a6](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/744a2a6bf3dea8d3c230ffe537e743ea456d7233)), closes [41-#49](https://github.com/josepanz/41-/issues/49)
 * close Fase 0004 (payments and ratings) ([e000d14](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e000d14089fc2f454c1fd67fb22840d3de098890))
 * **decisions:** confirmar almacenamiento de tokens y padding RSA contra el backend real ([e7927f1](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e7927f10e72a3ed287f4b8d597377526ca7ce12b))
@@ -568,7 +568,7 @@
 ### Documentation
 
 * agregar ARCHITECTURE.md en la raiz y corregir email de contacto ([04dd62c](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/04dd62c75ca0ef7dcfef2560794e12dc95577d6d))
-* agregar ecosistema .claude completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
+* agregar ecosistema .agents completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
 * cerrar checklist de código de la Fase 0003 ([744a2a6](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/744a2a6bf3dea8d3c230ffe537e743ea456d7233)), closes [41-#49](https://github.com/josepanz/41-/issues/49)
 * close Fase 0004 (payments and ratings) ([e000d14](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e000d14089fc2f454c1fd67fb22840d3de098890))
 * **decisions:** confirmar almacenamiento de tokens y padding RSA contra el backend real ([e7927f1](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e7927f10e72a3ed287f4b8d597377526ca7ce12b))
@@ -629,7 +629,7 @@
 ### Documentation
 
 * agregar ARCHITECTURE.md en la raiz y corregir email de contacto ([04dd62c](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/04dd62c75ca0ef7dcfef2560794e12dc95577d6d))
-* agregar ecosistema .claude completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
+* agregar ecosistema .agents completo y reflejar desbloqueo de FCM ([e730f6d](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e730f6da00ee65a129aa5b5848541408e3c46359))
 * cerrar checklist de código de la Fase 0003 ([744a2a6](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/744a2a6bf3dea8d3c230ffe537e743ea456d7233)), closes [41-#49](https://github.com/josepanz/41-/issues/49)
 * close Fase 0004 (payments and ratings) ([e000d14](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e000d14089fc2f454c1fd67fb22840d3de098890))
 * **decisions:** confirmar almacenamiento de tokens y padding RSA contra el backend real ([e7927f1](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/e7927f10e72a3ed287f4b8d597377526ca7ce12b))
@@ -853,5 +853,5 @@
 ### Documentation
 
 * agregar ARCHITECTURE.md en la raiz y corregir email de contacto ([5588815](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/5588815a62c3f792eded7f67196d49aea61e1f67))
-* agregar ecosistema .claude completo y reflejar desbloqueo de FCM ([1a02007](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/1a02007a0aa48e06de36740ce084950999af5d44))
+* agregar ecosistema .agents completo y reflejar desbloqueo de FCM ([1a02007](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/1a02007a0aa48e06de36740ce084950999af5d44))
 * documentacion completa SDD (OpenSpec) para arrancar el codigo de mobile ([b966159](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/b96615936c2765be57b140e42a45082413557be8))

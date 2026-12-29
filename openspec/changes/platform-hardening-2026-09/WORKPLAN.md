@@ -129,7 +129,7 @@ tipo que ese hueco deja pasar.
 
 ### 1.1 Convenciones NO negociables
 
-1. **Los commits NUNCA llevan `Co-Authored-By`, ni referencia a Claude, a un modelo o a IA.**
+1. **Los commits NUNCA llevan `Co-Authored-By`, ni referencia a un asistente, a un modelo o a IA.**
    Autoría exclusiva de `josepanz`.
 2. **Conventional Commits en español** (`fix:` / `feat:` / `refactor:` / `test:` / `docs:` /
    `chore:` / `ci:` / `build:`), porque semantic-release lee los prefijos.

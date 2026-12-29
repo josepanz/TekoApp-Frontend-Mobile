@@ -20,7 +20,7 @@ tipo(alcance): descripción
 - Describí el **qué y el por qué** del cambio, no el cómo ni los archivos tocados
 - Una línea, máximo ~72 caracteres
 - El alcance es el área de negocio/dominio afectado (`auth`, `services`, `payments`, `openspec`,
-  `claude`…)
+  `agentes`…)
 
 **Bien — describe intención:**
 
@@ -29,7 +29,7 @@ tipo(alcance): descripción
 
 **Mal — nombra archivos o es demasiado literal:**
 
-- `chore(claude): crear code-reviewer.md, testing-agent.md y tdd-refactor.md`
+- `chore(agentes): crear code-reviewer.md, testing-agent.md y tdd-refactor.md`
 
 ## Pasos
 

@@ -38,7 +38,7 @@
 
 ## Pendiente para la próxima sesión
 
-- Roadmap en curso: puntos 5-9 (`C:\Users\josep\.claude\plans\staged-booping-pillow.md`).
+- Roadmap en curso: puntos 5-9 (plan local `staged-booping-pillow.md`).
 - Fase 0014 (registro, esta sesión) solo tiene spec — depende de que el backend resuelva primero
   el riesgo de `GET /auth/user-verify` (ver `TekoApp-Backend/openspec/changes/0007-*.md`).
 - iOS Firebase (`GoogleService-Info.plist`) sigue pendiente, no bloqueante.
