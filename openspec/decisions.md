@@ -1389,3 +1389,10 @@ siempre con motivo. Reemplaza lo dicho antes sobre el reembolso directo desde la
   desde los servicios propios.
 
 **Estado**: implementado en la app; el contrato de solicitudes se implementa en paralelo en el backend.
+
+## Push de pagos: destino al tocar — 2026-12-29
+
+- `payment_refunded`, `refund_request_approved` y `refund_request_rejected` abren
+  `/pagos/historial/:referenceId`; `data.referenceId` es el del pago.
+- `payment_collected` no navega: la app no tiene pantalla de cobros ni bandeja de notificaciones.
+  Se revisa cuando exista alguna de las dos.

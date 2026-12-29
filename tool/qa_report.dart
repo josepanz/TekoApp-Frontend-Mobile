@@ -20,6 +20,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'qa_junit.dart';
+import 'qa_repo.dart';
 
 class _Case {
   _Case(this.name, this.suiteId);
@@ -61,6 +62,14 @@ String _run(String exe, List<String> args) {
   } on Object {
     return 'n/d';
   }
+}
+
+String _repo() {
+  final pubspec = File('pubspec.yaml');
+  return repoName(
+    remoteUrl: _run('git', ['remote', 'get-url', 'origin']),
+    pubspec: pubspec.existsSync() ? pubspec.readAsStringSync() : '',
+  );
 }
 
 String _pad(int n) => n.toString().padLeft(2, '0');
@@ -194,7 +203,7 @@ void main(List<String> args) {
           .firstMatch(_run('flutter', ['--version']))
           ?.group(0) ??
       'Flutter n/d';
-  final repo = _norm(Directory.current.path).split('/').last;
+  final repo = _repo();
   final env = Platform.environment['QA_ENV'] ??
       'local (${Platform.operatingSystem}), flutter test sobre VM; Dio mockeado';
   final cmd = Platform.environment['QA_COMMAND'] ??
@@ -372,7 +381,7 @@ void _flujoReport(File input) {
       : branch;
   final commit = _run('git', ['rev-parse', '--short', 'HEAD']);
   final maestro = _run('maestro', ['--version']).split('\n').last;
-  final repo = _norm(Directory.current.path).split('/').last;
+  final repo = _repo();
   final env = Platform.environment['QA_ENV'] ??
       'Maestro $maestro; dispositivo ${report.device ?? 'n/d'}; backend e2e local :3100';
   final cmd = Platform.environment['QA_COMMAND'] ??
