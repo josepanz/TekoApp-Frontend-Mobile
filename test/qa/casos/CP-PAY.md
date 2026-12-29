@@ -42,3 +42,4 @@ Todos son automatizados (unitaria/widget, Dio mockeado). Los flujos Maestro de p
 | CP-MOB-PAY-042 | Reembolso y decisión de solicitud abren el detalle del pago | unitaria | P1 | ruta `/pagos/historial/:referenceId` para `payment_refunded`, `refund_request_approved` y `refund_request_rejected` | `push_notification_payload_test.dart` · resuelve reembolsos y decisiones de solicitud al detalle del pago |
 | CP-MOB-PAY-043 | Reembolso sin `referenceId` no navega | unitaria | P2 | ruta nula | `push_notification_payload_test.dart` · un reembolso sin referenceId no navega |
 | CP-MOB-PAY-044 | El aviso de cobro no abre el detalle del cliente | unitaria | P1 | `payment_collected` sin ruta | `push_notification_payload_test.dart` · payment_collected no abre el detalle del pago del cliente |
+| CP-MOB-PAY-045 | Un `referenceId` que no es UUID no navega | unitaria | P1 | ruta nula | `push_notification_payload_test.dart` · no interpola un referenceId que no sea un UUID |

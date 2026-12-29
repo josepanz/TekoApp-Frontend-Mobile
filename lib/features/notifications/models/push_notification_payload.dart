@@ -1,5 +1,10 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+final _uuidPattern = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+  caseSensitive: false,
+);
+
 /// Un push recibido — `RemoteMessage.data` siempre trae `referenceId`/`type` como string plano
 /// (ver `FcmProviderService.send` en el backend, nunca objetos anidados en `data`, es una
 /// restricción de FCM). `type` es uno de los valores de `NotificationType` del backend
@@ -37,19 +42,22 @@ class PushNotificationPayload {
   /// En reembolsos (`payment_refunded`, `refund_request_*`) `referenceId` es el del pago, no el de
   /// la solicitud. `payment_collected` (cobro, para el profesional) no tiene pantalla todavía y
   /// queda con el comportamiento por defecto: la app no tiene bandeja de notificaciones.
+  ///
+  /// `referenceId` llega en el push: solo se interpola en la ruta si es un UUID.
   String? get route {
-    if (referenceId == null) return null;
+    final id = referenceId;
+    if (id == null || !_uuidPattern.hasMatch(id)) return null;
     return switch (type) {
       'service_request' ||
       'service_accepted' ||
       'service_rejected' ||
       'service_completed' =>
-        '/mis-servicios/$referenceId',
+        '/mis-servicios/$id',
       'payment_received' ||
       'payment_refunded' ||
       'refund_request_approved' ||
       'refund_request_rejected' =>
-        '/pagos/historial/$referenceId',
+        '/pagos/historial/$id',
       _ => null,
     };
   }
