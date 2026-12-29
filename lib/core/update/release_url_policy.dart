@@ -2,7 +2,7 @@
 class ReleaseUrlPolicy {
   ReleaseUrlPolicy._();
 
-  static const repository = 'josepanz/TekoApp-Frontend-Mobile';
+  static const repository = 'tekoapp/TekoApp-Frontend-Mobile';
 
   static const _assetHosts = {
     'objects.githubusercontent.com',

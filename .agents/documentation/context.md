@@ -37,7 +37,7 @@ sesión sin dispositivo).
 
 **Fase 0002 (auth) en curso** — hecho hasta ahora, paso a paso vía TDD:
 
-- Backend: nuevo endpoint público-para-cliente `GET /auth/public-key` (josepanz/TekoApp-Backend#23)
+- Backend: nuevo endpoint público-para-cliente `GET /auth/public-key` (tekoapp/TekoApp-Backend#23)
   — mobile no tiene BFF para guardar `BACKEND_JWT_PUBLIC_KEY` server-side como sí hace `TekoApp-Web`.
 - `core/auth/rsa_encryptor.dart` — OAEP-SHA256 (`pointycastle`), compatibilidad cruzada con Node
   verificada empíricamente (no solo por lectura de RFCs, ver `openspec/decisions.md`).
