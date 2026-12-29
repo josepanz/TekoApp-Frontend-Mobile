@@ -1,3 +1,9 @@
+## [1.3.0-develop.10](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.9...v1.3.0-develop.10) (2026-12-29)
+
+### Bug Fixes
+
+* **payments:** historial propio y solicitud de reembolso ([#99](https://github.com/josepanz/TekoApp-Frontend-Mobile/issues/99)) ([2337106](https://github.com/josepanz/TekoApp-Frontend-Mobile/commit/2337106db23745a4332b63755b35dbb946128763))
+
 ## [1.3.0-develop.9](https://github.com/josepanz/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.8...v1.3.0-develop.9) (2026-12-28)
 
 ### Features
