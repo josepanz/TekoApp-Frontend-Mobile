@@ -87,7 +87,7 @@ URL mostrable.
       verificado, ver tarea pendiente arriba**.
 - [ ] Checkpoint real contra un dispositivo/emulador Android con backend local corriendo — esta
       sesión solo verificó `flutter analyze`/`flutter test`, no probó la app corriendo de verdad
-      (mismo límite ya documentado en `.claude/rules/test.md` para el resto del repo).
+      (mismo límite ya documentado en `.agents/rules/test.md` para el resto del repo).
 
 ## Relación con otras features
 

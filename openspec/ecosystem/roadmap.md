@@ -253,7 +253,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
 | Estado real, defectos ya corregidos y decisiones | [`current-state.md`](current-state.md) |
 | Cómo documentar cada corrida | [`qa-doc-standard.md`](qa-doc-standard.md) y `test/qa/` de cada repo |
 | Ramas, PRs y versiones | [`gitflow.md`](gitflow.md) |
-| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.claude/rules/` |
+| Reglas técnicas de cada repo | `.github/CONTRIBUTING.md` y `.agents/rules/` |
 
 **Checklist de arranque (cada oleada)**
 
@@ -295,7 +295,7 @@ Todo lo necesario para arrancar una oleada en frío, sin depender de una convers
 - [ ] Borrar las ramas ya mergeadas.
 - [ ] Cambiar el puerto 58025 de MailHog en `docker-compose.e2e.yml`: Windows lo reserva para
   Hyper-V.
-- [ ] Actualizar `.claude/rules/test.md` del backend: menciona una carpeta `test/mocks/` que no
+- [ ] Actualizar `.agents/rules/test.md` del backend: menciona una carpeta `test/mocks/` que no
   existe.
 
 ## Tokens y repos privados (los configura José)

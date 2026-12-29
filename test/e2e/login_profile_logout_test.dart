@@ -44,7 +44,7 @@ final _pushMessagingTestOverrides = <Override>[
   ),
 ];
 
-/// Único flujo e2e de esta fase (login + un flujo representativo, ver `.claude/rules/test.md`):
+/// Único flujo e2e de esta fase (login + un flujo representativo, ver `.agents/rules/test.md`):
 /// login real → home → Mi perfil (ruta protegida) → logout → el guard de `go_router` redirige
 /// solo. Solo se mockea el límite de red (`Dio`, vía `apiClientProvider`) — todo lo demás
 /// (`AuthRepository`, `SessionNotifier`, `LoginController`, el cifrado RSA real, el guard con

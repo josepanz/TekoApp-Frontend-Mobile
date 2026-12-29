@@ -60,7 +60,7 @@ class LocationsSubscriptionError {
 
 /// Contrato del socket de `/locations` — interfaz propia (no exponer `socket_io_client` directo
 /// fuera de `core/`) para que los tests inyecten un fake en vez de tocar red real, ver
-/// `.claude/rules/test.md`.
+/// `.agents/rules/test.md`.
 abstract class LocationsSocketService {
   void connect(String accessToken);
   void disconnect();

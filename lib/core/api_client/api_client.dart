@@ -10,7 +10,7 @@ import 'locale_header_interceptor.dart';
 import 'retry_on_transient_error_interceptor.dart';
 
 /// Único lugar que conoce la URL real del backend y arma el cliente HTTP — ningún `data/` de un
-/// dominio crea su propio `Dio` (ver `.claude/rules/flutter-architecture.md`).
+/// dominio crea su propio `Dio` (ver `.agents/rules/flutter-architecture.md`).
 ///
 /// `cookieJar` adjunta/captura el `refreshToken` (viaja solo como cookie httpOnly, ver
 /// `openspec/decisions.md`) — se pasa `null` en tests/smoke-checks que no lo necesitan.

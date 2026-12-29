@@ -6,7 +6,7 @@ import '../../design_system/tokens.generated.dart';
 /// Colores semánticos de estado (éxito/alerta/info) — no tienen equivalente directo en
 /// `ColorScheme` de Material 3 (que solo define `error`), así que viajan como `ThemeExtension`
 /// (mecanismo oficial de Flutter para esto). Nunca reusar `primary`/`accent` para comunicar
-/// estado — ver `.claude/rules/design-system.md`.
+/// estado — ver `.agents/rules/design-system.md`.
 @immutable
 class TekoSemanticColors extends ThemeExtension<TekoSemanticColors> {
   const TekoSemanticColors({

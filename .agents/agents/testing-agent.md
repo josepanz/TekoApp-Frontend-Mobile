@@ -8,7 +8,7 @@
 
 Responsible for generating, reviewing, and maintaining tests across the project. Knows the
 feature-based architecture (`lib/features/`, `lib/core/`, `lib/shared/`) and the testing
-conventions defined in `.claude/rules/test.md`.
+conventions defined in `.agents/rules/test.md`.
 
 ## When to invoke
 

@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 /// `TekoApp-Web/src/components/ui/password-input.tsx`: mismo `TextFormField` de siempre, con un
 /// botón de ojito (mostrar/ocultar) como único agregado. Toda pantalla que pida una contraseña usa
 /// este widget, nunca un `TextFormField(obscureText: true)` suelto sin forma de revisar lo tipeado
-/// (ver `.claude/rules/design-system.md`, accesibilidad — ningún control solo-ícono sin label).
+/// (ver `.agents/rules/design-system.md`, accesibilidad — ningún control solo-ícono sin label).
 class TekoPasswordField extends StatefulWidget {
   const TekoPasswordField({
     super.key,

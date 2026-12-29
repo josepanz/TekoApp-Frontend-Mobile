@@ -6,7 +6,7 @@ El backend ya tiene un `LocationsGateway` (Socket.io) para tracking de profesion
 con histórico pesado en MongoDB usando índices `2dsphere` (geoespaciales). `TekoApp-Web` consume
 esto para mostrar profesionales cercanos en un mapa (`features/locations/`).
 
-**Riesgo ya identificado, sin confirmar** (ver `TekoApp-Web/.claude/documentation/architecture.md`,
+**Riesgo ya identificado, sin confirmar** (ver `TekoApp-Web/.agents/documentation/architecture.md`,
 sección de hallazgos del mapeo de API): el `LocationsGateway` podría estar verificando el JWT del
 socket con una config de `JwtModule` que usa un secreto simétrico distinto del par RS256 de los
 access tokens REST — si el handshake de socket falla en la práctica al implementar esto en mobile,

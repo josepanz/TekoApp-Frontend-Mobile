@@ -41,5 +41,5 @@ tipo(alcance): descripción
    b. Ejecutá `git commit -m "mensaje"` **directamente, sin pedir confirmación**.
 4. Al terminar todos los commits, mostrá `git log --oneline -10`.
 5. **No pushees** salvo pedido explícito.
-6. Recordá el guardrail de rama (`.claude/rules/auth.md`): nunca commitear directo a
+6. Recordá el guardrail de rama (`.agents/rules/auth.md`): nunca commitear directo a
    `develop`/`qa`/`master` — confirmar que la rama actual no es una de esas tres antes de commitear.

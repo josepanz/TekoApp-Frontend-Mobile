@@ -4,7 +4,7 @@
 /// `referenceId` es el identificador público (UUID) — nunca el `id` interno del backend. OJO: en
 /// la respuesta real de `GET /auth/scope` ese UUID viaja en un campo llamado literalmente `id`
 /// (`AuthApiService.scope()` mapea `fullUser.referenceId` ahí) — no confundir con el `id` interno
-/// numérico, que esa respuesta nunca expone (ver `.claude/rules/flutter-architecture.md`).
+/// numérico, que esa respuesta nunca expone (ver `.agents/rules/flutter-architecture.md`).
 class UserSummary {
   const UserSummary({
     required this.referenceId,
@@ -23,7 +23,7 @@ class UserSummary {
   final String? phoneNumber;
 
   /// URL presignada, resuelta fresca en cada `GET /auth/scope` (expira en 900s) — nunca persistir
-  /// esto más allá de la sesión/pantalla actual, ver `.claude/rules/auth.md`.
+  /// esto más allá de la sesión/pantalla actual, ver `.agents/rules/auth.md`.
   final String? avatarUrl;
 
   /// No-`null` mientras la cuenta tiene una solicitud de borrado activa (`PENDING_DELETION`, ver

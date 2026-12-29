@@ -85,7 +85,7 @@ end-to-end: hoy ni `build.yml` ni `release.yml` pasan ese define — agregarlo e
 - `GET https://api.github.com/repos/josepanz/TekoApp-Frontend-Mobile/releases?per_page=100` (repo
   público → no requiere token; **nunca embeber un GitHub PAT en el binario de la app** — innecesario
   para lectura pública y es un secreto más para filtrar en el APK descompilado, mismo riesgo ya
-  documentado para el Basic Auth secret en `.claude/rules/auth.md`).
+  documentado para el Basic Auth secret en `.agents/rules/auth.md`).
 - **No usar** `GET /releases/latest`: ese endpoint devuelve el último release que NO es prerelease
   y NO es draft. Como `qa`/`develop` están marcados `"prerelease": true` en `.releaserc.json`, ese
   endpoint jamás devolvería un release de esos 2 ambientes (siempre el último de `master`).

@@ -1,6 +1,6 @@
 # Regla de fechas / zona horaria
 
-Mismo bug ya encontrado y corregido en `TekoApp-Backend` (ver su `.claude/rules/datetime.md`) —
+Mismo bug ya encontrado y corregido en `TekoApp-Backend` (ver su `.agents/rules/datetime.md`) —
 aplica igual acá porque es una propiedad del dominio (Paraguay), no del stack.
 
 ## Prohibido

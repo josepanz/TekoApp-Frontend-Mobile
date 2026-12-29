@@ -30,7 +30,7 @@ Crear `memory/sessions/session_N_usuario_accion.md` donde:
 - `accion` = slug 2-3 palabras de lo hecho (ej: `bootstrap_flutter`, `auth_login`, `fix_refresh`)
 
 Aprender proactivamente de errores y soluciones de cada sesión — si algo costó tiempo de debugging,
-documentarlo acá Y considerar si amerita ajustar una regla en `.claude/rules/`.
+documentarlo acá Y considerar si amerita ajustar una regla en `.agents/rules/`.
 
 Archivar sesiones antiguas (> 5 sesiones atrás) en `memory/sessions/archive/` (crear la carpeta si
 no existe) — mismo criterio que los otros 2 repos.

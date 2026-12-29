@@ -198,7 +198,7 @@ class _RecruitProfessionalCta extends ConsumerWidget {
 }
 
 /// Única tarjeta `accent` de la pantalla — regla 80/20 de balance de marca (ver
-/// `.claude/rules/design-system.md`): "pedir servicio" es la acción más importante del home de
+/// `.agents/rules/design-system.md`): "pedir servicio" es la acción más importante del home de
 /// cliente, así que es el único punto de énfasis teal.
 class _RequestServiceCta extends StatelessWidget {
   const _RequestServiceCta({required this.label, required this.onPressed});

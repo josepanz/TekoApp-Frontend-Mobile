@@ -36,7 +36,7 @@ final currentPositionFetcherProvider = Provider<CurrentPositionFetcher>((ref) {
 });
 
 /// Compartido con `features/locations` (emisión de ubicación en vivo del profesional) — un solo
-/// lugar que pide el permiso de ubicación en foreground, ver `.claude/rules/flutter-architecture.md`
+/// lugar que pide el permiso de ubicación en foreground, ver `.agents/rules/flutter-architecture.md`
 /// (DRY).
 Future<void> ensureLocationPermission() async {
   if (!await Geolocator.isLocationServiceEnabled()) {

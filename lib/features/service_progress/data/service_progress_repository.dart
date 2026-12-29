@@ -64,7 +64,7 @@ class ServiceProgressRepository {
 
   /// `images` guarda keys de S3, no URLs — resuelve una URL presignada fresca para mostrarla,
   /// nunca persistir el resultado más allá de la pantalla actual (mismo criterio que
-  /// `avatarKey`/`avatarUrl`, ver `.claude/rules/auth.md`).
+  /// `avatarKey`/`avatarUrl`, ver `.agents/rules/auth.md`).
   Future<String> resolvePhotoUrl(String key) async {
     try {
       final response = await _apiClient.raw.get<Map<String, dynamic>>(

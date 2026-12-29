@@ -8,7 +8,7 @@ import '../../legal_consents/providers/user_content_consent_preflight_provider.d
 import 'services_repository_provider.dart';
 
 /// Mutación de "pedir servicio" — un provider por operación de servidor (ver
-/// `.claude/rules/flutter-architecture.md`), separado del repositorio.
+/// `.agents/rules/flutter-architecture.md`), separado del repositorio.
 class RequestServiceController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}

@@ -8,7 +8,7 @@ import 'legal_consents_repository_provider.dart';
 import 'pending_consents_provider.dart';
 
 /// Aceptar una versión / revocar un consentimiento de uso — un `AsyncNotifier` por grupo de
-/// mutaciones sobre el mismo recurso (ver `.claude/rules/flutter-architecture.md`), invalida
+/// mutaciones sobre el mismo recurso (ver `.agents/rules/flutter-architecture.md`), invalida
 /// [pendingConsentsProvider]/[dataConsentsHistoryProvider] al terminar con éxito. Revocar puede
 /// ocultar contenido visible en otras pantallas (portafolio, avatar) — ver
 /// `openspec/specs/data-and-media-consent.md`; esta fase no invalida esos providers todavía porque

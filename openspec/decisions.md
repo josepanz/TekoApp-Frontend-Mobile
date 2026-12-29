@@ -99,7 +99,7 @@ backend local para confirmar el flujo end-to-end con la clave pública real (ví
 ## Notificaciones push: Firebase Cloud Messaging
 
 **Motivo**: ver el razonamiento completo en
-`TekoApp-Backend/.claude/documentation/notifications-push-architecture.md` — decisión tomada para
+`TekoApp-Backend/.agents/documentation/notifications-push-architecture.md` — decisión tomada para
 los 3 repos: Web Push (VAPID) en `TekoApp-Web`, FCM acá.
 
 **Estado (actualizado 2026-08-02): backend YA implementado, deja de estar bloqueado por
@@ -364,7 +364,7 @@ Mobile.
 
 Decisión revertida explícitamente por José: no usar `google_maps_flutter` — Google exige tarjeta
 de crédito cargada para emitir cualquier API key de mapa (ver
-`TekoApp-Backend/.claude/documentation/entorno-dev-demo.md`), aunque el backend ya use Google Maps
+`TekoApp-Backend/.agents/documentation/entorno-dev-demo.md`), aunque el backend ya use Google Maps
 para geocoding server-side. Mobile usa **`flutter_map`** (paquete open-source, MIT, sin key ni
 cuenta) con tiles de **OpenStreetMap** — cero fricción para levantar el mapa en un dispositivo real
 hoy mismo. Contras aceptados: sin geocoding/autocompletado de direcciones propio (no lo necesita
@@ -424,7 +424,7 @@ usuarios reales, sin apps ya instaladas desde una tienda) y caro después (forza
 API y actualizar clientes instalados). Alcance: backend agrega `id` a las respuestas de los 6
 dominios que hoy solo devuelven `referenceId` bajo la clave `id`; Mobile/Web se actualizan en el
 mismo ciclo de release para usar `id` únicamente en columnas de orden/sort de listados, nunca para
-navegar o pedir detalle. Ver `TekoApp-Backend/.claude/rules/database-conventions.md` para el
+navegar o pedir detalle. Ver `TekoApp-Backend/.agents/rules/database-conventions.md` para el
 estado de schema (ya migrado, solo falta el contrato de respuesta).
 
 ### 2. Propinas (tips) al pagar un servicio
@@ -530,7 +530,7 @@ reales.
 
 **Auditoría de strings sin traducir**: limpia — grep de `Text('...')`/`label:`/`hintText:`/
 `tooltip:`/`message:` con literales hardcodeados en `lib/` no encontró nada. Confirma que la
-disciplina "traducir sobre la marcha" (`.claude/rules/i18n.md`) se sostuvo en las Fases 0002-0005.
+disciplina "traducir sobre la marcha" (`.agents/rules/i18n.md`) se sostuvo en las Fases 0002-0005.
 
 **Selector de idioma explícito**: agregado en "Mi perfil" (`_LanguageSelector`, junto al botón de
 logout) — `Sistema` (sigue el idioma del dispositivo, default) / `Español` / `English`. Persistido
@@ -553,7 +553,7 @@ tenían label accesible (`IconButton` sin `tooltip`, un lector de pantalla las a
 solo-ícono ya tenían `Semantics(button:true, label:...)` (editar avatar) o no eran solo-ícono
 (cards con texto). Contraste y targets táctiles: no se re-verificó a mano — se apoya en los mismos
 tokens de `TekoApp-Web` ya auditados matemáticamente en su rebrand 2026-08-02 (`AppTheme.light/dark`
-los consume sin reinterpretación, ver `.claude/rules/design-system.md`). Estados (`ServiceStatusBadge`
+los consume sin reinterpretación, ver `.agents/rules/design-system.md`). Estados (`ServiceStatusBadge`
 y otros `TekoBadge`) ya combinan texto+color, nunca solo color.
 
 **Offline-first vs. online-only**: ya estaba decidido y confirmado con José (2026-08-08, ver
@@ -808,7 +808,7 @@ descartaba) y, si `aiAssisted` es true, disparan `AiDisclosuresRepository.declar
 `try/catch` que traga cualquier error — el disclosure es "siempre opcional y post-hoc" (spec), así
 que nunca debe hacer fallar la creación del servicio/perfil ya exitosa. Nota de mapeo: `Service.id`
 YA ES el UUID (`referenceId`) por la convención especial de esa tabla (ver
-`.claude/rules/database-conventions.md` del backend); `ProfessionalProfile` sí usa `referenceId`
+`.agents/rules/database-conventions.md` del backend); `ProfessionalProfile` sí usa `referenceId`
 separado — cada controller usa el campo correcto según su modelo.
 
 **Badge solo en `service_detail_screen.dart`.** Es la única pantalla real que renderiza el
@@ -930,7 +930,7 @@ crea la entrada — se suben antes vía `POST /uploads/image` (mismo endpoint/pa
 una URL mostrable (ni siquiera `Service.images`, que nunca se renderiza hoy) — se agregó
 `ServiceProgressRepository.resolvePhotoUrl(key)` (`GET /uploads/presigned-url`) +
 `serviceProgressPhotoUrlProvider`, resuelto fresco por widget (`autoDispose`), nunca persistido —
-mismo criterio que `avatarKey`/`avatarUrl` (`.claude/rules/auth.md`).
+mismo criterio que `avatarKey`/`avatarUrl` (`.agents/rules/auth.md`).
 
 **`editWindowExpired` calculado por el backend, no reimplementado en el cliente** — el
 `ServiceProgressEntryResponseDTO` ya trae ese booleano calculado contra la hora del servidor; el
@@ -1267,7 +1267,7 @@ controller de subida, widget de `MyPortfolioScreen`).
 
 ## Ofuscación del binario de release — decidido e implementado 2026-09-06 (I-02)
 
-Cierra la limitación documentada en `.claude/rules/auth.md`, sección "Qué NO replicar del BFF de
+Cierra la limitación documentada en `.agents/rules/auth.md`, sección "Qué NO replicar del BFF de
 `TekoApp-Web`": sin servidor intermedio, el secreto de Basic Auth de cliente (`BASIC_AUTH_CLIENT_ID`/
 `BASIC_AUTH_CLIENT_SECRET`, ver `Env` en `lib/core/config/env.dart`) entra por `--dart-define` y
 queda embebido en el binario.
@@ -1283,7 +1283,7 @@ contenido de un string constante. El valor literal del secreto (embebido vía
 antes. Lo que cambia es que ese string ya no aparece rodeado de nombres de clase/método legibles
 que ayuden a un atacante a ubicarlo rápido — sube el costo de encontrarlo de trivial a molesto,
 nunca lo vuelve imposible. La única forma real de eliminar el riesgo es un BFF (ver `TekoApp-Web`),
-explícitamente descartado para Mobile por alcance (`.claude/rules/auth.md`).
+explícitamente descartado para Mobile por alcance (`.agents/rules/auth.md`).
 
 **Por qué no `build.yml`** (a diferencia de lo que asumía el WORKPLAN original): ese workflow solo
 compila `--debug` (Android) y `--no-codesign` para simulador (iOS) — validación de compilación, sin

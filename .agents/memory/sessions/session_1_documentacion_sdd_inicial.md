@@ -22,4 +22,4 @@
 ## Pendiente para la próxima sesión
 
 - Ver sesión 2 — se retomó en la misma continuación de trabajo para agregar el ecosistema
-  `.claude/` completo y reflejar el desbloqueo de FCM del lado backend.
+  `.agents/` completo y reflejar el desbloqueo de FCM del lado backend.

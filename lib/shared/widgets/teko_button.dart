@@ -7,7 +7,7 @@ enum TekoButtonSize { sm, md, lg }
 /// Botón base compartido — variantes equivalentes a `TekoApp-Web/src/components/ui/button.tsx`
 /// (`default`→`primary`, `secondary`, `outline`, `ghost`, `destructive`; `link` no se portó, no
 /// hay un caso de uso todavía). Nunca colores hardcodeados: siempre `Theme.of(context).colorScheme`
-/// (ver `.claude/rules/design-system.md`).
+/// (ver `.agents/rules/design-system.md`).
 class TekoButton extends StatelessWidget {
   const TekoButton({
     super.key,

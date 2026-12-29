@@ -229,7 +229,7 @@ void main() {
             ),
             myProfessionalProfileProvider.overrideWith((ref) async => null),
             // ProfessionalOnboardingScreen pide el catálogo de categorías — sin este override
-            // pega a la red real (prohibido en tests, ver `.claude/rules/test.md`) y
+            // pega a la red real (prohibido en tests, ver `.agents/rules/test.md`) y
             // `pumpAndSettle` nunca converge mientras el spinner de carga sigue animando.
             categoriesProvider.overrideWith((ref) async => const []),
           ],
