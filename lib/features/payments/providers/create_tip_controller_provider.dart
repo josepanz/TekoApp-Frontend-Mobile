@@ -9,7 +9,7 @@ import 'payment_history_provider.dart';
 import 'payments_repository_provider.dart';
 
 /// Dejar propina para un pago propio ya resuelto (PAID/COMPLETED) — invalida el detalle y el
-/// historial para que aparezca al toque, mismo criterio que `RefundPaymentController`.
+/// historial para que aparezca al toque.
 class CreateTipController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}

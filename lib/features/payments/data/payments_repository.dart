@@ -131,20 +131,10 @@ class PaymentsRepository {
     }
   }
 
-  /// `userId`/`professionalId`: el Int interno, no el UUID — ver `openspec/decisions.md` para
-  /// cómo se resuelve el propio en cada modo (cliente/profesional).
-  Future<List<Payment>> fetchPayments({
-    int? userId,
-    int? professionalId,
-  }) async {
+  /// Solo los pagos hechos por el usuario autenticado; sin filtros ni paginación.
+  Future<List<Payment>> fetchMyPayments() async {
     try {
-      final response = await _apiClient.raw.get<List<dynamic>>(
-        '/payments',
-        queryParameters: {
-          if (userId != null) 'userId': userId,
-          if (professionalId != null) 'professionalId': professionalId,
-        },
-      );
+      final response = await _apiClient.raw.get<List<dynamic>>('/payments/me');
       return (response.data ?? [])
           .map((json) => Payment.fromJson(json as Map<String, dynamic>))
           .toList();
@@ -157,25 +147,6 @@ class PaymentsRepository {
     try {
       final response = await _apiClient.raw.get<Map<String, dynamic>>(
         '/payments/$id',
-      );
-      return Payment.fromJson(response.data!);
-    } on DioException catch (error) {
-      throw _classify(error);
-    }
-  }
-
-  /// El backend rechaza esto con mensajes textuales propios
-  /// (`payments.ONLY_COMPLETED_CAN_BE_REFUNDED`/`payments.REFUND_EXCEEDS_AVAILABLE`) — mismo
-  /// criterio que `deletePaymentMethod`.
-  Future<Payment> refundPayment(
-    String id, {
-    required double amount,
-    required String reason,
-  }) async {
-    try {
-      final response = await _apiClient.raw.post<Map<String, dynamic>>(
-        '/payments/$id/refund',
-        data: {'amount': amount, 'reason': reason},
       );
       return Payment.fromJson(response.data!);
     } on DioException catch (error) {
@@ -196,7 +167,7 @@ class PaymentsRepository {
 
   /// El backend rechaza esto con mensajes textuales propios
   /// (`tips.PAYMENT_NOT_ELIGIBLE`/`tips.ALREADY_TIPPED`/`tips.TIPS_DISABLED`) — mismo criterio
-  /// que `deletePaymentMethod`/`refundPayment`.
+  /// que `deletePaymentMethod`.
   Future<Tip> createTip(
     String paymentReferenceId, {
     required TipMode mode,

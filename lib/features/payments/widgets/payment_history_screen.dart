@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/mode/app_mode.dart';
+import '../../../core/mode/app_mode_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_state_view.dart';
 import '../../../shared/widgets/teko_skeleton.dart';
@@ -10,7 +12,7 @@ import '../models/payment.dart';
 import '../providers/payment_history_provider.dart';
 import 'payment_status_badge.dart';
 
-/// Historial de pagos propios (cliente o profesional, según `appModeProvider`) — ver
+/// Historial de pagos propios (modo profesional: aviso de que los cobros no se listan) — ver
 /// `openspec/changes/0004-payments-and-ratings.md`.
 class PaymentHistoryScreen extends ConsumerWidget {
   const PaymentHistoryScreen({super.key});
@@ -20,6 +22,7 @@ class PaymentHistoryScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final paymentsAsync = ref.watch(paymentHistoryProvider);
     final payments = paymentsAsync.valueOrNull;
+    final isProfessional = ref.watch(appModeProvider) == AppMode.professional;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.paymentHistoryTitle)),
@@ -30,7 +33,9 @@ class PaymentHistoryScreen extends ConsumerWidget {
         data: payments,
         isEmpty: payments != null && payments.isEmpty,
         errorMessage: l10n.paymentHistoryError,
-        emptyMessage: l10n.paymentHistoryEmpty,
+        emptyMessage: isProfessional
+            ? l10n.paymentHistoryProfessionalUnavailable
+            : l10n.paymentHistoryEmpty,
         emptyIcon: Icons.history_outlined,
         builder: (context, payments) => ListView.separated(
           padding: const EdgeInsets.all(16),

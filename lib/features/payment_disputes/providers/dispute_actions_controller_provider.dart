@@ -6,8 +6,7 @@ import '../models/dispute_enums.dart';
 import 'payment_disputes_provider.dart';
 import 'payment_disputes_repository_provider.dart';
 
-/// Abrir y retirar una disputa — invalida el historial del pago para que se vea al toque, mismo
-/// criterio que `RefundPaymentController`. Un único controller con `_run` (ambas acciones son
+/// Abrir y retirar una disputa — invalida el historial del pago para que se vea al toque. Un único controller con `_run` (ambas acciones son
 /// mutuamente excluyentes en la pantalla).
 class DisputeActionsController extends AsyncNotifier<void> {
   @override
