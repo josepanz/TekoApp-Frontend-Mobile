@@ -61,3 +61,13 @@ class RateLimitedFailure extends LoginFailure {
     return seconds < 1 ? 1 : seconds;
   }
 }
+
+/// 403 `CAPTCHA_REQUIRED` — faltó la verificación de seguridad o el token ya no vale (un solo uso).
+class CaptchaRequiredFailure extends LoginFailure {
+  const CaptchaRequiredFailure();
+}
+
+/// 503 `CAPTCHA_UNAVAILABLE` — el backend no pudo verificar el captcha.
+class CaptchaUnavailableFailure extends LoginFailure {
+  const CaptchaUnavailableFailure();
+}

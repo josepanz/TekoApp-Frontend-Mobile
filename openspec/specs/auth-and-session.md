@@ -29,6 +29,26 @@
   "servicio no disponible, reintentá" distinto (mismo criterio que el bug ya documentado y
   corregido en `TekoApp-Web/core/auth/session.ts`: 401 y 5xx NUNCA se colapsan al mismo estado).
 
+### Captcha
+
+- Antes de enviar el login (también el biométrico) y el registro, la app consulta `GET
+  /auth/captcha-config` → `{mode: off|shadow|enforce, siteKey, issuer, actions}`. Con `off` (o si
+  no se puede leer) envía sin desafío ni cabecera; el backend es quien lo exige.
+- Con `shadow` o `enforce` abre el widget de guardian en una hoja inferior, cancelable, y manda el
+  token en `X-Captcha-Token`. El token es de un solo uso: cada envío resuelve uno nuevo.
+- `actions.<flujo>`: nombre de la acción en guardian (si falta se usa `login` o `register`);
+  `false` desactiva el desafío de ese flujo.
+- 403 `CAPTCHA_REQUIRED`: "Completá la verificación de seguridad e intentá de nuevo" y reabre el
+  desafío una vez por envío. 503 `CAPTCHA_UNAVAILABLE`: "La verificación de seguridad no está
+  disponible; probá en unos minutos".
+- Si el widget no carga (script caído, o el iframe no responde en 90 s): en `enforce` avisa y
+  ofrece reintentar; en `shadow` envía sin token.
+- La app no tiene recuperación de contraseña ni reenvío de correos, así que las acciones `reset` y
+  `email` todavía no se usan.
+- La página del widget se carga como HTML local con `baseUrl` `https://<CAPTCHA_HOST>/`
+  (dart-define, default `teko-app-frontend-web.vercel.app`): ese host tiene que estar permitido en
+  el sitio de guardian.
+
 ### Sesión activa
 
 - Al abrir la app con tokens guardados: llamar `GET /auth/scope` para traer datos frescos

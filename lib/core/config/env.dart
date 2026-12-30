@@ -26,6 +26,13 @@ class Env {
     'BASIC_AUTH_CLIENT_SECRET',
   );
 
+  /// Hostname de la página (ficticia) que aloja el widget de captcha dentro del WebView. Tiene que
+  /// estar entre los hosts permitidos del sitio en guardian (ver `core/captcha/`).
+  static const String captchaHost = String.fromEnvironment(
+    'CAPTCHA_HOST',
+    defaultValue: 'teko-app-frontend-web.vercel.app',
+  );
+
   static const bool isProduction = bool.fromEnvironment('dart.vm.product');
 
   /// Ambiente de negocio (`dev`/`qa`/`prod`) — determina qué releases de GitHub considera el

@@ -143,6 +143,9 @@ flutter run \
   --dart-define=BASIC_AUTH_CLIENT_SECRET=dev-only-change-me
 ```
 
+Opcional: `--dart-define=CAPTCHA_HOST=<host>` (default `teko-app-frontend-web.vercel.app`) es el
+hostname con el que se carga el widget de captcha; tiene que estar permitido en el sitio de guardian.
+
 ### Android — dispositivo físico por USB
 
 1. Habilitar "Opciones de desarrollador" → "Depuración USB" en el teléfono.

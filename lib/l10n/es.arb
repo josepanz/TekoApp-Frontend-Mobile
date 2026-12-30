@@ -779,5 +779,10 @@
   "sessionsErrorNotFound": "Esa sesión ya no está activa",
   "sessionsErrorCurrentUnknown": "No pudimos identificar la sesión de este dispositivo. Cerrá sesión, volvé a ingresar y probá de nuevo.",
   "sessionsErrorNoConnection": "Sin conexión. Revisá tu internet e intentá de nuevo.",
-  "sessionsErrorService": "No pudimos completar la acción. Intentá de nuevo en unos minutos."
+  "sessionsErrorService": "No pudimos completar la acción. Intentá de nuevo en unos minutos.",
+  "captchaTitle": "Verificación de seguridad",
+  "captchaErrorRequired": "Completá la verificación de seguridad e intentá de nuevo",
+  "captchaErrorUnavailable": "La verificación de seguridad no está disponible; probá en unos minutos",
+  "captchaRetry": "Reintentar",
+  "captchaCancel": "Cancelar"
 }

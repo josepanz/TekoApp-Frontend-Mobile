@@ -673,5 +673,10 @@
   "sessionsErrorNotFound": "That session is no longer active",
   "sessionsErrorCurrentUnknown": "We couldn't identify this device's session. Sign out, sign in again and retry.",
   "sessionsErrorNoConnection": "No connection. Check your internet and try again.",
-  "sessionsErrorService": "We couldn't complete the action. Try again in a few minutes."
+  "sessionsErrorService": "We couldn't complete the action. Try again in a few minutes.",
+  "captchaTitle": "Security check",
+  "captchaErrorRequired": "Complete the security check and try again",
+  "captchaErrorUnavailable": "The security check is unavailable; try again in a few minutes",
+  "captchaRetry": "Retry",
+  "captchaCancel": "Cancel"
 }

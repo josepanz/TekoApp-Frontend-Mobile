@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekoapp_mobile/core/auth/biometric_device_supported_provider.dart';
+import 'package:tekoapp_mobile/core/captcha/captcha_config.dart';
 import 'package:tekoapp_mobile/features/auth/models/login_failure.dart';
 import 'package:tekoapp_mobile/features/auth/providers/biometric_login_available_provider.dart';
 import 'package:tekoapp_mobile/features/auth/providers/biometric_login_controller_provider.dart';
@@ -95,7 +96,10 @@ class _SpyBiometricLoginController extends BiometricLoginController {
   FutureOr<void> build() {}
 
   @override
-  Future<void> submit({required String localizedReason}) async {
+  Future<void> submit({
+    required String localizedReason,
+    Future<CaptchaOutcome> Function({bool rejected})? captcha,
+  }) async {
     submitCalled = true;
     receivedReason = localizedReason;
   }

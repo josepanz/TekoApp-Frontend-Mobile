@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/biometric_device_supported_provider.dart';
+import '../../../core/captcha/captcha_config.dart';
+import '../../../core/captcha/captcha_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_gradient_background.dart';
 import '../../../shared/widgets/teko_password_field.dart';
@@ -36,18 +38,54 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  /// `true` mientras se consulta la configuración del captcha o el desafío está abierto.
+  bool _preparingCaptcha = false;
+
+  /// `true` solo mientras se lee la configuración del captcha (muestra el spinner).
+  bool _loadingCaptcha = false;
+
+  /// El desafío se reabre solo una vez por envío ante un `CAPTCHA_REQUIRED`.
+  bool _captchaRetried = false;
+
   void _submit() {
     if (_formKey.currentState?.validate() != true) return;
-    ref.read(loginControllerProvider.notifier).submit(
+    _captchaRetried = false;
+    unawaited(_send());
+  }
+
+  Future<CaptchaOutcome> _solveCaptcha({bool rejected = false}) async {
+    setState(() => _preparingCaptcha = true);
+    final outcome = await requestCaptcha(
+      context,
+      ref,
+      CaptchaAction.login,
+      rejected: rejected,
+      onLoading: (loading) => setState(() => _loadingCaptcha = loading),
+    );
+    if (!mounted) return const CaptchaCancelled();
+    setState(() => _preparingCaptcha = false);
+    return outcome;
+  }
+
+  Future<void> _send({bool rejected = false}) async {
+    if (_preparingCaptcha) return;
+    final outcome = await _solveCaptcha(rejected: rejected);
+    if (!mounted || outcome is! CaptchaPassed) return;
+    // Sin token no hay nada distinto para reintentar tras un rechazo.
+    if (rejected && outcome.token == null) return;
+    await ref.read(loginControllerProvider.notifier).submit(
           email: _emailController.text.trim(),
           password: _passwordController.text,
+          captchaToken: outcome.token,
         );
   }
 
   void _submitBiometric(AppLocalizations l10n) {
-    ref
-        .read(biometricLoginControllerProvider.notifier)
-        .submit(localizedReason: l10n.loginBiometricReason);
+    if (_preparingCaptcha) return;
+    ref.read(biometricLoginControllerProvider.notifier).submit(
+          localizedReason: l10n.loginBiometricReason,
+          captcha: _solveCaptcha,
+        );
   }
 
   String _errorMessage(AppLocalizations l10n, Object? error) {
@@ -61,6 +99,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ? l10n.loginErrorRateLimitedNoTime
           : l10n.loginErrorRateLimited(retryAfterSeconds),
       AccountBlockedFailure() => l10n.loginErrorAccountBlocked,
+      CaptchaRequiredFailure() => l10n.captchaErrorRequired,
+      CaptchaUnavailableFailure() => l10n.captchaErrorUnavailable,
       NoConnectionFailure() => l10n.loginErrorNoConnection,
       ServiceUnavailableFailure() => l10n.loginErrorServiceUnavailable,
       _ => l10n.loginErrorServiceUnavailable,
@@ -131,12 +171,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final biometricLoginState = ref.watch(biometricLoginControllerProvider);
     final biometricAvailable =
         ref.watch(biometricLoginAvailableProvider).valueOrNull ?? false;
-    final isBusy = loginState.isLoading || biometricLoginState.isLoading;
+    final isBusy = loginState.isLoading ||
+        biometricLoginState.isLoading ||
+        _preparingCaptcha;
 
     ref.listen<AsyncValue<void>>(loginControllerProvider, (previous, next) {
       final wasLoading = previous?.isLoading ?? false;
       if (wasLoading && !next.isLoading && !next.hasError) {
         unawaited(_handleLoginSuccess());
+      }
+      if (wasLoading &&
+          !next.isLoading &&
+          next.error is CaptchaRequiredFailure &&
+          !_captchaRetried) {
+        _captchaRetried = true;
+        unawaited(_send(rejected: true));
       }
     });
 
@@ -220,7 +269,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           identifier: 'auth.login.submit_button',
                           child: FilledButton(
                             onPressed: isBusy ? null : _submit,
-                            child: loginState.isLoading
+                            child: loginState.isLoading || _loadingCaptcha
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,

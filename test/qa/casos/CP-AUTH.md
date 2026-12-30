@@ -424,6 +424,146 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Resultado esperado | Aviso de revisar y confirmar el correo antes de iniciar sesión, vuelta a Login sin sesión; no existe "ese email ya está registrado" |
 | Automatizado en | `test/features/auth/widgets/register_screen_test.dart` |
 
+## CP-MOB-AUTH-031 — Lee la configuración del captcha y cae a off ante respuestas inválidas
+
+| Campo | Contenido |
+|---|---|
+| Título | Lee la configuración del captcha y cae a off ante respuestas inválidas |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Dio mockeado |
+| Pasos | 1. Leer `GET /auth/captcha-config` en cada modo, con error y con formas inesperadas. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | `off`, issuer sin https o error no piden desafío; `shadow`/`enforce` piden la acción del flujo |
+| Automatizado en | `test/core/captcha/captcha_config_test.dart` |
+
+## CP-MOB-AUTH-032 — Arma la página del widget y valida los mensajes del canal
+
+| Campo | Contenido |
+|---|---|
+| Título | Arma la página del widget y valida los mensajes del canal |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Ninguna |
+| Pasos | 1. Generar la página. 2. Parsear mensajes. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | Carga `api.js` del issuer; los valores quedan escapados; solo se acepta un token ASCII visible |
+| Automatizado en | `test/core/captcha/captcha_page_test.dart` |
+
+## CP-MOB-AUTH-033 — Envía el token en X-Captcha-Token solo si hubo desafío
+
+| Campo | Contenido |
+|---|---|
+| Título | Envía el token en X-Captcha-Token solo si hubo desafío |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Dio mockeado |
+| Pasos | 1. Login y registro con y sin token. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | Cabecera presente con token y ausente sin él |
+| Automatizado en | `test/features/auth/data/auth_repository_captcha_test.dart` |
+
+## CP-MOB-AUTH-034 — Distingue CAPTCHA_REQUIRED y CAPTCHA_UNAVAILABLE
+
+| Campo | Contenido |
+|---|---|
+| Título | Distingue CAPTCHA_REQUIRED y CAPTCHA_UNAVAILABLE |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Dio mockeado responde 403 o 503 |
+| Pasos | 1. Login y registro. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | Fallas propias para cada código |
+| Automatizado en | `test/features/auth/data/auth_repository_captcha_test.dart` |
+
+## CP-MOB-AUTH-035 — Resuelve el desafío antes de enviar y no lo pide con mode off
+
+| Campo | Contenido |
+|---|---|
+| Título | Resuelve el desafío antes de enviar y no lo pide con mode off |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Repositorio, configuración y vista del captcha falsos |
+| Pasos | 1. Enviar el login en `off` y en `enforce`. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | `off` envía sin token; `enforce` envía tras resolver |
+| Automatizado en | `test/features/auth/widgets/auth_captcha_test.dart` |
+
+## CP-MOB-AUTH-036 — Cancelar el desafío no envía el formulario
+
+| Campo | Contenido |
+|---|---|
+| Título | Cancelar el desafío no envía el formulario |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Repositorio, configuración y vista del captcha falsos |
+| Pasos | 1. Enviar. 2. Cancelar. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | No hay envío y el botón queda habilitado |
+| Automatizado en | `test/features/auth/widgets/auth_captcha_test.dart` |
+
+## CP-MOB-AUTH-037 — Reabre el desafío una sola vez ante CAPTCHA_REQUIRED
+
+| Campo | Contenido |
+|---|---|
+| Título | Reabre el desafío una sola vez ante CAPTCHA_REQUIRED |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Repositorio, configuración y vista del captcha falsos; el envío responde 403 |
+| Pasos | 1. Enviar y resolver dos veces. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | Aviso, token nuevo en el reintento y sin tercer intento automático (login y registro) |
+| Automatizado en | `test/features/auth/widgets/auth_captcha_test.dart` |
+
+## CP-MOB-AUTH-038 — Informa captcha no disponible y permite reintentar la carga
+
+| Campo | Contenido |
+|---|---|
+| Título | Informa captcha no disponible y permite reintentar la carga |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Repositorio, configuración y vista del captcha falsos |
+| Pasos | 1. Responder 503. 2. Simular que el widget no carga en `enforce` y en `shadow`. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | 503: mensaje sin reabrir; `enforce`: reintento; `shadow`: envía sin token |
+| Automatizado en | `test/features/auth/widgets/auth_captcha_test.dart` |
+
+## CP-MOB-AUTH-039 — El login biométrico también resuelve el captcha
+
+| Campo | Contenido |
+|---|---|
+| Título | El login biométrico también resuelve el captcha |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Repositorio, configuración y vista del captcha falsos; biometría simulada |
+| Pasos | 1. Ingresar con huella. 2. Resolver. 3. Repetir con el envío respondiendo 403. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | El login repetido lleva el token; ante 403 reabre una vez sin volver a pedir la huella |
+| Automatizado en | `test/features/auth/widgets/auth_captcha_test.dart` |
+
+## CP-MOB-AUTH-040 — Resuelve el desafío real de guardian en un dispositivo
+
+| Campo | Contenido |
+|---|---|
+| Título | Resuelve el desafío real de guardian en un dispositivo |
+| Tipo / Nivel | e2e manual (pendiente, sin ejecutar) |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: captcha; `openspec/specs/auth-and-session.md`, sección Captcha |
+| Precondiciones | Android e iOS físicos, backend con `shadow` o `enforce`, host de `CAPTCHA_HOST` permitido en el sitio de guardian |
+| Pasos | 1. Enviar login y registro. 2. Resolver el desafío. 3. Repetir con el host no permitido. |
+| Datos de prueba | Datos ficticios del test (`sk_test`, `https://guardian.test`) |
+| Resultado esperado | El widget se ve y entrega el token; con host no permitido aparece el aviso a los 90 s |
+| Automatizado en | Manual |
+
 ## Defectos asociados
 
 | ID | Severidad | Detectado en | Descripción | Estado |

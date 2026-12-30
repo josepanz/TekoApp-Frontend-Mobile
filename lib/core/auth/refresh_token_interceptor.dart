@@ -51,6 +51,7 @@ class RefreshTokenInterceptor extends Interceptor {
   // SIN el prefijo — si alguno de los cuatro vuelve a llevar `/v1` a mano, esta lista deja de
   // matchear en silencio y el interceptor intentaría refrescar sobre su propio login/refresh.
   static const _excludedPaths = {
+    '/auth/captcha-config',
     '/auth/login',
     '/auth/nonce',
     '/auth/public-key',

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/captcha/captcha_config.dart';
+import '../../../core/captcha/captcha_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_toast.dart';
 import '../../../shared/widgets/teko_gradient_background.dart';
@@ -40,10 +44,38 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
+  /// `true` mientras se consulta la configuración del captcha o el desafío está abierto.
+  bool _preparingCaptcha = false;
+
+  /// `true` solo mientras se lee la configuración del captcha (muestra el spinner).
+  bool _loadingCaptcha = false;
+
+  /// El desafío se reabre solo una vez por envío ante un `CAPTCHA_REQUIRED`.
+  bool _captchaRetried = false;
+
   void _submit() {
     setState(() => _acceptTermsTouched = true);
     if (_formKey.currentState?.validate() != true || !_acceptTerms) return;
-    ref.read(registerControllerProvider.notifier).submit(
+    _captchaRetried = false;
+    unawaited(_send());
+  }
+
+  Future<void> _send({bool rejected = false}) async {
+    if (_preparingCaptcha) return;
+    setState(() => _preparingCaptcha = true);
+    final outcome = await requestCaptcha(
+      context,
+      ref,
+      CaptchaAction.register,
+      rejected: rejected,
+      onLoading: (loading) => setState(() => _loadingCaptcha = loading),
+    );
+    if (!mounted) return;
+    setState(() => _preparingCaptcha = false);
+    if (outcome is! CaptchaPassed) return;
+    // Sin token no hay nada distinto para reintentar tras un rechazo.
+    if (rejected && outcome.token == null) return;
+    await ref.read(registerControllerProvider.notifier).submit(
           firstName: _firstNameController.text.trim(),
           lastName: _lastNameController.text.trim(),
           email: _emailController.text.trim(),
@@ -51,12 +83,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           password: _passwordController.text,
           confirmPassword: _confirmPasswordController.text,
           acceptTerms: _acceptTerms,
+          captchaToken: outcome.token,
         );
   }
 
   String _errorMessage(AppLocalizations l10n, Object? error) {
     return switch (error) {
       RegisterNoConnectionFailure() => l10n.registerErrorNoConnection,
+      RegisterCaptchaRequiredFailure() => l10n.captchaErrorRequired,
+      RegisterCaptchaUnavailableFailure() => l10n.captchaErrorUnavailable,
       RegisterServiceUnavailableFailure() =>
         l10n.registerErrorServiceUnavailable,
       _ => l10n.registerErrorServiceUnavailable,
@@ -67,6 +102,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final registerState = ref.watch(registerControllerProvider);
+    final isBusy = registerState.isLoading || _preparingCaptcha;
 
     ref.listen<AsyncValue<void>>(registerControllerProvider, (previous, next) {
       final wasLoading = previous?.isLoading ?? false;
@@ -77,6 +113,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           variant: TekoToastVariant.success,
         );
         context.go('/login');
+      }
+      if (wasLoading &&
+          !next.isLoading &&
+          next.error is RegisterCaptchaRequiredFailure &&
+          !_captchaRetried) {
+        _captchaRetried = true;
+        unawaited(_send(rejected: true));
       }
     });
 
@@ -112,7 +155,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           identifier: 'auth.register.first_name_field',
                           child: TextFormField(
                             controller: _firstNameController,
-                            enabled: !registerState.isLoading,
+                            enabled: !isBusy,
                             decoration: InputDecoration(
                               labelText: l10n.registerFirstNameLabel,
                             ),
@@ -127,7 +170,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           identifier: 'auth.register.last_name_field',
                           child: TextFormField(
                             controller: _lastNameController,
-                            enabled: !registerState.isLoading,
+                            enabled: !isBusy,
                             decoration: InputDecoration(
                               labelText: l10n.registerLastNameLabel,
                             ),
@@ -142,7 +185,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           identifier: 'auth.register.email_field',
                           child: TextFormField(
                             controller: _emailController,
-                            enabled: !registerState.isLoading,
+                            enabled: !isBusy,
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(
                               labelText: l10n.registerEmailLabel,
@@ -158,7 +201,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           identifier: 'auth.register.phone_field',
                           child: TextFormField(
                             controller: _phoneNumberController,
-                            enabled: !registerState.isLoading,
+                            enabled: !isBusy,
                             keyboardType: TextInputType.phone,
                             decoration: InputDecoration(
                               labelText: l10n.registerPhoneNumberLabel,
@@ -172,7 +215,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         const SizedBox(height: 12),
                         TekoPasswordField(
                           controller: _passwordController,
-                          enabled: !registerState.isLoading,
+                          enabled: !isBusy,
                           labelText: l10n.registerPasswordLabel,
                           semanticsIdentifier: 'auth.register.password_field',
                           validator: (value) {
@@ -188,7 +231,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         const SizedBox(height: 12),
                         TekoPasswordField(
                           controller: _confirmPasswordController,
-                          enabled: !registerState.isLoading,
+                          enabled: !isBusy,
                           labelText: l10n.registerConfirmPasswordLabel,
                           semanticsIdentifier:
                               'auth.register.confirm_password_field',
@@ -204,7 +247,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         // legal_consent_screen.dart, que sí usa CheckboxListTile porque está
                         // dentro de un Card, que ya es Material).
                         GestureDetector(
-                          onTap: registerState.isLoading
+                          onTap: isBusy
                               ? null
                               : () => setState(
                                     () => _acceptTerms = !_acceptTerms,
@@ -217,7 +260,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     'auth.register.accept_terms_checkbox',
                                 child: Checkbox(
                                   value: _acceptTerms,
-                                  onChanged: registerState.isLoading
+                                  onChanged: isBusy
                                       ? null
                                       : (checked) => setState(
                                             () =>
@@ -256,8 +299,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         Semantics(
                           identifier: 'auth.register.submit_button',
                           child: FilledButton(
-                            onPressed: registerState.isLoading ? null : _submit,
-                            child: registerState.isLoading
+                            onPressed: isBusy ? null : _submit,
+                            child: registerState.isLoading || _loadingCaptcha
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
