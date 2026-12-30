@@ -185,6 +185,19 @@ void main() {
       ),
     );
 
+    when(
+      () => dio.post<dynamic>(
+        '/auth/logout',
+        options: any(named: 'options'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/auth/logout'),
+        statusCode: 204,
+      ),
+    );
+
     // Act — arrancar la app sin sesión guardada.
     await tester.pumpWidget(
       ProviderScope(
@@ -233,6 +246,15 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('profile_logout_button')));
     await tester.tap(find.byKey(const Key('profile_logout_button')));
     await tester.pumpAndSettle();
+
+    // Assert — la sesión se revocó en el backend.
+    verify(
+      () => dio.post<dynamic>(
+        '/auth/logout',
+        options: any(named: 'options'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).called(1);
 
     // Assert — el guard de go_router (refreshListenable) redirige solo, sin navegación manual.
     expect(find.byType(LoginScreen), findsOneWidget);

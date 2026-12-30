@@ -580,6 +580,75 @@ void main() {
     );
   });
 
+  group('revokeSession (CP-MOB-AUTH-009..010)', () {
+    void stubLogout(Future<Response<dynamic>> Function(Invocation) answer) {
+      when(
+        () => dio.post<dynamic>(
+          '/auth/logout',
+          options: any(named: 'options'),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer(answer);
+    }
+
+    Response<dynamic> noContent() => Response(
+          requestOptions: RequestOptions(path: '/auth/logout'),
+          statusCode: 204,
+        );
+
+    test('llama a POST /auth/logout con el Basic Auth del cliente', () async {
+      // Arrange
+      stubLogout((_) async => noContent());
+
+      // Act
+      await repository.revokeSession();
+
+      // Assert
+      final options = verify(
+        () => dio.post<dynamic>(
+          '/auth/logout',
+          options: captureAny(named: 'options'),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).captured.single as Options;
+      expect(options.headers!['Authorization'], startsWith('Basic '));
+    });
+
+    for (final status in [null, 401, 500]) {
+      test('no lanza si el backend falla (status $status)', () async {
+        // Arrange
+        final request = RequestOptions(path: '/auth/logout');
+        stubLogout(
+          (_) async => throw DioException(
+            requestOptions: request,
+            response: status == null
+                ? null
+                : Response(requestOptions: request, statusCode: status),
+          ),
+        );
+
+        // Act + Assert
+        await expectLater(repository.revokeSession(), completes);
+      });
+    }
+
+    test('cancela el pedido si el backend no responde a tiempo', () async {
+      // Arrange
+      final slowRepository = AuthRepository(
+        ApiClient(dio: dio),
+        secureStorage: secureStorage,
+        logoutTimeout: const Duration(milliseconds: 10),
+      );
+      stubLogout((invocation) async {
+        final token = invocation.namedArguments[#cancelToken] as CancelToken;
+        throw await token.whenCancel;
+      });
+
+      // Act + Assert
+      await expectLater(slowRepository.revokeSession(), completes);
+    });
+  });
+
   group('readAccessToken / clearSession', () {
     test('lee el accessToken guardado', () async {
       // Arrange

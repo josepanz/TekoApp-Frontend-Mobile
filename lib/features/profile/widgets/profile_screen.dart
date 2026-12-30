@@ -171,6 +171,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late final TextEditingController _lastNameController;
   late final TextEditingController _phoneController;
   UserSummary? _initializedFor;
+  bool _isLoggingOut = false;
 
   @override
   void initState() {
@@ -186,6 +187,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _lastNameController.dispose();
     _phoneController.dispose();
     super.dispose();
+  }
+
+  /// El logout espera la revocación en el backend; el botón queda en carga para no repetirlo.
+  Future<void> _logout() async {
+    setState(() => _isLoggingOut = true);
+    await ref.read(sessionProvider.notifier).logout();
+    if (mounted) setState(() => _isLoggingOut = false);
   }
 
   /// Los controllers se completan una sola vez por usuario logueado — si el usuario ya empezó a
@@ -392,7 +400,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 semanticsIdentifier: 'profile.profile.logout_button',
                 label: l10n.logout,
                 variant: TekoButtonVariant.outline,
-                onPressed: () => ref.read(sessionProvider.notifier).logout(),
+                loading: _isLoggingOut,
+                onPressed: _logout,
               ),
               // Separación deliberada del logout — nunca el mismo estilo/proximidad, para que no
               // se toquen por error (ver openspec/specs/account-deletion.md).

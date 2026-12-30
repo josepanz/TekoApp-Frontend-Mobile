@@ -108,6 +108,7 @@ void main() {
     (tester) async {
       // Arrange
       final repository = _MockAuthRepository();
+      when(() => repository.revokeSession()).thenAnswer((_) async {});
       when(() => repository.clearSession()).thenAnswer((_) async {});
       when(
         () => repository.hasBiometricCredentials(),
@@ -152,6 +153,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
+      verify(() => repository.revokeSession()).called(1);
       verify(() => repository.clearSession()).called(1);
       expect(find.byType(LoginScreen), findsOneWidget);
     },
