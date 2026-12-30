@@ -10,7 +10,7 @@ Documentación de pruebas según `openspec/ecosystem/qa-doc-standard.md` (base I
 | `casos/CP-A11Y.md` | Accesibilidad y selectores E2E (login, home, pagos) |
 | `casos/CP-UI.md` | TekoSkeleton, TekoEmptyState, TekoToast, AsyncStateView |
 | `casos/CP-LOC.md` | Ubicación exacta del profesional asignado y aviso de aproximada |
-| `casos/CP-AUTH.md` | Auth y sesión: e2e de widgets, flujos Maestro, logout y sesiones activas (CP-MOB-AUTH-001..027) |
+| `casos/CP-AUTH.md` | Auth y sesión: e2e de widgets, flujos Maestro, logout y sesiones activas (CP-MOB-AUTH-001..030) |
 | `casos/CP-CAT.md` | Catálogos (categorías y tipos de servicio) con Maestro + parser JUnit |
 | `casos/CP-PAY.md` | Pagos W3: monto del servidor, promotionCode, 409 i18n, reintento, details (CP-MOB-PAY-001..021) |
 | `casos/CP-RAT.md` | Ratings, propinas y disputas W4 (CP-MOB-RAT-001..030; propinas según config 017..019) |

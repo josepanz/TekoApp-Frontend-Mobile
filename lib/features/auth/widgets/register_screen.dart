@@ -9,9 +9,8 @@ import '../../../shared/widgets/teko_password_field.dart';
 import '../models/register_failure.dart';
 import '../providers/register_controller_provider.dart';
 
-/// Registro público (`POST /onboarding`, ver `AuthRepository.register`) — el usuario queda
-/// `PENDING_VERIFICATION` y debe iniciar sesión aparte una vez verificado el email (sin login
-/// automático acá, mismo criterio que `RegisterForm` de TekoApp-Web).
+/// Registro público (`POST /onboarding`, ver `AuthRepository.register`). La confirmación es la
+/// misma para un correo nuevo o ya registrado ("revisá tu correo") y no hay login automático.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -57,8 +56,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   String _errorMessage(AppLocalizations l10n, Object? error) {
     return switch (error) {
-      EmailAlreadyRegisteredFailure() =>
-        l10n.registerErrorEmailAlreadyRegistered,
       RegisterNoConnectionFailure() => l10n.registerErrorNoConnection,
       RegisterServiceUnavailableFailure() =>
         l10n.registerErrorServiceUnavailable,
@@ -76,7 +73,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (wasLoading && !next.isLoading && !next.hasError) {
         TekoToast.show(
           context,
-          l10n.registerSuccess,
+          l10n.registerCheckEmail,
           variant: TekoToastVariant.success,
         );
         context.go('/login');

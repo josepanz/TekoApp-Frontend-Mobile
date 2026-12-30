@@ -5,9 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_repository_provider.dart';
 
 /// Mutación de registro — un provider por operación de servidor (ver
-/// `.agents/rules/flutter-architecture.md`). No inicia sesión automáticamente: el usuario queda
-/// `PENDING_VERIFICATION` (ver `OnboardingUserResponseDTO.status`) y debe loguearse aparte una vez
-/// verificado el email — misma UX que Web (`register-form.tsx` redirige a `/login`).
+/// `.agents/rules/flutter-architecture.md`). No inicia sesión automáticamente: el backend no dice
+/// si el correo era nuevo, así que la app solo pide revisar el correo y vuelve a `/login`.
 class RegisterController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}

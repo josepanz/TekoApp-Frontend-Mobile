@@ -21,6 +21,13 @@ import 'package:tekoapp_mobile/l10n/app_localizations.dart';
 
 import '../../../helpers/semantics_finders.dart';
 
+/// Un solo mensaje para correo inexistente, contraseña incorrecta, cuenta sin contraseña y cuenta
+/// sin correo verificado.
+const _invalidCredentialsMessage =
+    'Credenciales inválidas. Si recién te registraste, confirmá tu correo: '
+    'te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te '
+    'enviamos uno para crearla.';
+
 /// Fija el estado inicial de `loginControllerProvider` sin pegarle a ningún repositorio — cada
 /// test declara exactamente el estado que quiere ver renderizado.
 class _FixedLoginController extends LoginController {
@@ -155,7 +162,7 @@ void main() {
       await pumpLoginScreen(tester, error: const InvalidCredentialsFailure());
 
       // Assert
-      expect(find.text('Email o contraseña incorrectos'), findsOneWidget);
+      expect(find.text(_invalidCredentialsMessage), findsOneWidget);
     },
   );
 
@@ -204,7 +211,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('6 minutos'), findsOneWidget);
-      expect(find.textContaining('Revisá tu correo'), findsOneWidget);
+      expect(find.textContaining('te enviamos un aviso'), findsOneWidget);
     },
   );
 
@@ -216,7 +223,7 @@ void main() {
 
       // Assert
       expect(find.textContaining('unos minutos'), findsOneWidget);
-      expect(find.textContaining('Revisá tu correo'), findsOneWidget);
+      expect(find.textContaining('te enviamos un aviso'), findsOneWidget);
     },
   );
 
@@ -232,7 +239,7 @@ void main() {
       // Assert
       expect(find.textContaining('Demasiados intentos'), findsOneWidget);
       expect(find.textContaining('30 segundos'), findsOneWidget);
-      expect(find.textContaining('Revisá tu correo'), findsNothing);
+      expect(find.textContaining('te enviamos un aviso'), findsNothing);
       expect(find.textContaining('bloqueado'), findsNothing);
     },
   );
@@ -245,7 +252,7 @@ void main() {
 
       // Assert
       expect(find.textContaining('esperá un momento'), findsOneWidget);
-      expect(find.textContaining('Revisá tu correo'), findsNothing);
+      expect(find.textContaining('te enviamos un aviso'), findsNothing);
     },
   );
 
@@ -360,7 +367,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Assert
-        expect(find.text('Email o contraseña incorrectos'), findsOneWidget);
+        expect(find.text(_invalidCredentialsMessage), findsOneWidget);
       },
     );
 

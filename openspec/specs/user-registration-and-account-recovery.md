@@ -11,6 +11,16 @@ Hoy `lib/features/auth/` solo tiene login — no hay forma de registrarse ni rec
 desde la app. Agregar el registro y el disparo de recuperación de contraseña, manteniendo el mismo
 contrato de cifrado RSA-OAEP que ya usa `login_screen.dart`.
 
+## Contrato sin enumeración de cuentas (AUTH-1)
+
+- `POST /onboarding` responde `202 {accepted, message}` tanto para un correo nuevo como para uno ya
+  registrado (no hay 201, `referenceId` ni 409 `USER_ALREADY_EXISTS`). La app muestra siempre
+  "Revisá tu correo: tenés que confirmarlo antes de iniciar sesión" y vuelve a `/login`, sin
+  iniciar sesión. Siguen el 400 de validación y el 429.
+- `POST /auth/email/send-*` responden 202 siempre (sin 404). La app todavía no los consume: la
+  pantalla de "olvidé mi contraseña" descrita abajo no está implementada. Cuando se haga, la
+  confirmación debe ser única y sin manejo de 404.
+
 ## Alcance
 
 **Incluye**: pantalla de registro, pantalla de "olvidé mi contraseña" (dispara el email, sin
