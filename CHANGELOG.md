@@ -1,3 +1,9 @@
+## [1.3.0-develop.15](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.14...v1.3.0-develop.15) (2026-12-30)
+
+### Features
+
+* **auth:** pantalla de sesiones activas y dispositivos ([#105](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/105)) ([d78bf88](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/d78bf882dcf9c450a2ecabb55c034901caedd397))
+
 ## [1.3.0-develop.14](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.13...v1.3.0-develop.14) (2026-12-30)
 
 ### Bug Fixes
