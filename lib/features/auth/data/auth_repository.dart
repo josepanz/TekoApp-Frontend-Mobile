@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,22 +24,50 @@ class AuthRepository {
     this._apiClient, {
     FlutterSecureStorage? secureStorage,
     CookieJar? cookieJar,
+    Duration logoutTimeout = const Duration(seconds: 10),
   })  : _secureStorage = secureStorage ?? const FlutterSecureStorage(),
-        _cookieJar = cookieJar;
+        _cookieJar = cookieJar,
+        _logoutTimeout = logoutTimeout;
 
   final ApiClient _apiClient;
   final FlutterSecureStorage _secureStorage;
   final CookieJar? _cookieJar;
+  final Duration _logoutTimeout;
 
   static const accessTokenStorageKey = TokenStorageKeys.accessToken;
 
   Future<String?> readAccessToken() =>
       _secureStorage.read(key: TokenStorageKeys.accessToken);
 
+  /// `POST /auth/logout`: revoca la sesión en el backend. La credencial es la cookie
+  /// `refreshToken` (la adjunta el cookie jar), así que hay que llamarlo ANTES de [clearSession].
+  ///
+  /// Mejor esfuerzo: nunca lanza, porque el logout local no puede depender de la red. Se cancela
+  /// a los `logoutTimeout` para no retener al usuario y para que una respuesta tardía no pise las
+  /// cookies de un login posterior.
+  Future<void> revokeSession() async {
+    final cancelToken = CancelToken();
+    final timer = Timer(_logoutTimeout, cancelToken.cancel);
+    try {
+      await _apiClient.raw.post<dynamic>(
+        '/auth/logout',
+        options: ClientBasicAuth.options(),
+        cancelToken: cancelToken,
+      );
+    } on DioException catch (error) {
+      developer.log(
+        'No se pudo cerrar la sesión en el backend '
+        '(${error.type.name}, status ${error.response?.statusCode})',
+        name: 'auth',
+      );
+    } finally {
+      timer.cancel();
+    }
+  }
+
   /// Limpia el estado local de sesión por completo: `accessToken` + la cookie `refreshToken` (si
-  /// hay un cookie jar disponible — en tests no siempre se inyecta uno). Se usa tanto en logout
-  /// explícito como cuando un refresh automático falla (ver `RefreshTokenInterceptor`) — en ambos
-  /// casos el refresh token dejó de ser válido, no tiene sentido conservar la cookie.
+  /// hay un cookie jar disponible — en tests no siempre se inyecta uno). Se usa en el logout
+  /// explícito (después de [revokeSession]) y cuando el backend rechaza el refresh.
   Future<void> clearSession() async {
     await _secureStorage.delete(key: TokenStorageKeys.accessToken);
     await _cookieJar?.deleteAll();

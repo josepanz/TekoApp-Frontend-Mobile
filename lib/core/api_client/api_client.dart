@@ -16,7 +16,8 @@ import 'retry_on_transient_error_interceptor.dart';
 /// `openspec/decisions.md`) — se pasa `null` en tests/smoke-checks que no lo necesitan.
 /// `onConsentRequired` conecta con `ConsentGateway` (ver `features/legal_consents`) — `null` en
 /// tests/smoke-checks que no ejercitan ese flujo, en cuyo caso un `403 CONSENT_REQUIRED` pasa como
-/// cualquier otro error sin reintento. Orden de interceptors: Bearer (adjunta el `accessToken`) →
+/// cualquier otro error sin reintento. `onSessionExpired` avisa que el backend rechazó el refresh
+/// (ver `session_expired_bridge.dart`). Orden de interceptors: Bearer (adjunta el `accessToken`) →
 /// `x-lang` (idioma activo, para que el backend traduzca sus propios mensajes de error) →
 /// refresh-en-401 (lo renueva si hace falta) → consentimiento-en-403 (pide aceptación y reintenta)
 /// → retry-transitorio (reintenta `GET`/`HEAD` que nunca llegaron a tener respuesta, ver M-02) →
@@ -27,13 +28,17 @@ class ApiClient {
     Dio? dio,
     CookieJar? cookieJar,
     Future<bool> Function()? onConsentRequired,
+    void Function()? onSessionExpired,
   }) : _dio = dio ?? _buildDefaultDio() {
     if (cookieJar != null) {
       _dio.interceptors.add(CookieManager(cookieJar));
     }
     _dio.interceptors.add(BearerAuthInterceptor());
     _dio.interceptors.add(LocaleHeaderInterceptor());
-    _refreshInterceptor = RefreshTokenInterceptor(_dio);
+    _refreshInterceptor = RefreshTokenInterceptor(
+      _dio,
+      onSessionExpired: onSessionExpired,
+    );
     _dio.interceptors.add(_refreshInterceptor);
     if (onConsentRequired != null) {
       _dio.interceptors.add(

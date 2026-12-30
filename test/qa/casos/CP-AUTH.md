@@ -116,6 +116,132 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Resultado esperado | Entra directo a Home sin pasar por Login |
 | Automatizado en | Automatizado en: `.maestro/m1-sesion-persistida.yaml`. Estado: **pendiente de ejecución: sin dispositivo** |
 
+## CP-MOB-AUTH-009 — El logout revoca la sesión en el backend antes de limpiar la local
+
+| Campo | Contenido |
+|---|---|
+| Título | El logout revoca la sesión en el backend antes de limpiar la local |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Sesión iniciada; backend simulado, secure storage en memoria |
+| Pasos | 1. Tocar Cerrar sesión. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | `POST /auth/logout` con Basic Auth, después limpieza local y Login |
+| Automatizado en | `test/features/auth/data/auth_repository_test.dart` (grupo `revokeSession`), `test/core/auth/session_provider_test.dart`, `test/e2e/login_profile_logout_test.dart` |
+
+## CP-MOB-AUTH-010 — El logout local se completa aunque el backend no responda
+
+| Campo | Contenido |
+|---|---|
+| Título | El logout local se completa aunque el backend no responda |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Sin red, 401, 500 o backend lento; backend simulado, secure storage en memoria |
+| Pasos | 1. Tocar Cerrar sesión. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | No lanza, cancela a los 10 s y queda en Login |
+| Automatizado en | `test/features/auth/data/auth_repository_test.dart` — `no lanza si el backend falla`, `cancela el pedido si el backend no responde a tiempo` |
+
+## CP-MOB-AUTH-011 — Una sesión vencida cierra la app sin llamar al logout
+
+| Campo | Contenido |
+|---|---|
+| Título | Una sesión vencida cierra la app sin llamar al logout |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Sesión iniciada; refresh rechazado; backend simulado, secure storage en memoria |
+| Pasos | 1. Cualquier request autenticado. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Limpieza local y Login; no se llama `/auth/logout` |
+| Automatizado en | `test/core/auth/session_provider_test.dart` |
+
+## CP-MOB-AUTH-012 — La cookie rotada se usa en el siguiente refresh
+
+| Campo | Contenido |
+|---|---|
+| Título | La cookie rotada se usa en el siguiente refresh |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Cookie `refresh-0` guardada; backend simulado, secure storage en memoria |
+| Pasos | 1. Vencer el access token dos veces. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Se envían `refresh-0` y luego `refresh-1`; el reintento usa el access token nuevo |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
+## CP-MOB-AUTH-013 — La cookie rotada sobrevive al reinicio
+
+| Campo | Contenido |
+|---|---|
+| Título | La cookie rotada sobrevive al reinicio |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Un refresh ya hecho; backend simulado, secure storage en memoria |
+| Pasos | 1. Recrear cliente y cookie jar; vencer el token. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Se envía la cookie rotada |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
+## CP-MOB-AUTH-014 — Refresh 401 con requests en paralelo
+
+| Campo | Contenido |
+|---|---|
+| Título | Refresh 401 con requests en paralelo |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Refresh responde 401; backend simulado, secure storage en memoria |
+| Pasos | 1. Dos requests a la vez. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Ambos reciben 401, se borra el token y se avisa una vez |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
+## CP-MOB-AUTH-015 — Refresh 429 o 500 no cierra la sesión
+
+| Campo | Contenido |
+|---|---|
+| Título | Refresh 429 o 500 no cierra la sesión |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P0 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Refresh responde 429 o 500; backend simulado, secure storage en memoria |
+| Pasos | 1. Un request autenticado. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Llega ese error; el token se conserva |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
+## CP-MOB-AUTH-016 — Un reintento fallido no borra el token nuevo
+
+| Campo | Contenido |
+|---|---|
+| Título | Un reintento fallido no borra el token nuevo |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P1 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | Refresh correcto; el reintento da 500; backend simulado, secure storage en memoria |
+| Pasos | 1. Un request autenticado. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Llega el 500; el token nuevo se conserva |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
+## CP-MOB-AUTH-017 — Un 401 persistente no entra en bucle
+
+| Campo | Contenido |
+|---|---|
+| Título | Un 401 persistente no entra en bucle |
+| Tipo / Nivel | unitaria / integración |
+| Prioridad | P1 |
+| Trazabilidad | Ola AUTH-1: sesiones por dispositivo y rotación del refresh token |
+| Precondiciones | El reintento vuelve a dar 401; backend simulado, secure storage en memoria |
+| Pasos | 1. Un request autenticado. |
+| Datos de prueba | Tokens ficticios del test |
+| Resultado esperado | Un solo refresh |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
 ## Defectos asociados
 
 | ID | Severidad | Detectado en | Descripción | Estado |

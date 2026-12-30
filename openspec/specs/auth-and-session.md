@@ -32,7 +32,16 @@
 
 - Interceptor de `dio`: cualquier request que devuelva 401 (que no sea el propio login/refresh)
   dispara un refresh automático una sola vez y reintenta el request original. Si el refresh
-  también falla, cierra sesión localmente y navega a login.
+  responde 401/403, cierra sesión localmente y navega a login; ante red caída, 429 o 5xx la
+  sesión se conserva y el request muestra ese error.
+- El backend rota el refresh token en cada uso: la cookie nueva la persiste el cookie jar.
+
+### Logout
+
+- El logout pedido por el usuario llama a `POST /auth/logout` (Basic Auth + cookie `refreshToken`)
+  antes de limpiar la sesión local. Es mejor esfuerzo: si falla o tarda más de 10 s, el logout
+  local se completa igual y la sesión del servidor queda viva hasta que venza.
+- El logout forzado (refresh rechazado) no llama al backend: la sesión ya no existe.
 
 ### Modo cliente / profesional / admin
 
