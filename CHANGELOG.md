@@ -1,3 +1,9 @@
+## [1.3.0-develop.13](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.12...v1.3.0-develop.13) (2026-12-30)
+
+### CI/CD
+
+* apuntar cada ambiente de mobile a su propio backend de demo ([#103](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/103)) ([ee80710](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/ee8071056bcfec064f51b3da37b88cca772f79ac))
+
 ## [1.3.0-develop.12](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.11...v1.3.0-develop.12) (2026-12-29)
 
 ### Bug Fixes
