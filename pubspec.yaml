@@ -99,6 +99,10 @@ dependencies:
   # SHA-256 del APK descargado antes de instalarlo — ver openspec/specs/app-version-update.md.
   crypto: ^3.0.8
 
+  # WebView que aloja el widget de captcha de guardian en el login y el registro — ver
+  # openspec/decisions.md ("Captcha de guardian en un WebView"). Paquete oficial de flutter.dev.
+  webview_flutter: ^4.14.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

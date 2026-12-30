@@ -124,6 +124,17 @@ void main() {
     final dio = _MockDio();
     when(() => dio.interceptors).thenReturn(Interceptors());
     when(
+      () => dio.get<dynamic>(
+        '/auth/captcha-config',
+        options: any(named: 'options'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/auth/captcha-config'),
+        data: {'mode': 'off', 'siteKey': null, 'issuer': null},
+      ),
+    );
+    when(
       () => dio.get<Map<String, dynamic>>(
         '/auth/public-key',
         options: any(named: 'options'),

@@ -13,6 +13,8 @@ import 'package:tekoapp_mobile/features/auth/providers/register_controller_provi
 import 'package:tekoapp_mobile/features/auth/widgets/register_screen.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_captcha.dart';
+
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 /// Fija el estado inicial de `registerControllerProvider` sin pegarle a ningún repositorio —
@@ -148,7 +150,10 @@ void main() {
       );
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [authRepositoryProvider.overrideWithValue(repository)],
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repository),
+            captchaConfigOverride(),
+          ],
           child: MaterialApp.router(
             locale: const Locale('es'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,

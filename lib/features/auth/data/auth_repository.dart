@@ -146,6 +146,7 @@ class AuthRepository {
   Future<LoginResult> login({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     try {
       final publicKeyPem = await fetchPublicKeyPem();
@@ -157,7 +158,7 @@ class AuthRepository {
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
         '/auth/login',
         data: {'email': email, 'encryptedPassword': encryptedPassword},
-        options: ClientBasicAuth.options(),
+        options: _publicOptions(captchaToken),
       );
 
       final accessToken = response.data?['accessToken'] as String?;
@@ -189,6 +190,7 @@ class AuthRepository {
     required String password,
     required String confirmPassword,
     required bool acceptTerms,
+    String? captchaToken,
   }) async {
     try {
       final publicKeyPem = await fetchPublicKeyPem();
@@ -205,7 +207,7 @@ class AuthRepository {
           'confirmPassword': encryptor.encryptValue(confirmPassword),
           'acceptTerms': acceptTerms,
         },
-        options: ClientBasicAuth.options(),
+        options: _publicOptions(captchaToken),
       );
     } on DioException catch (error) {
       throw _classifyRegister(error);
@@ -214,6 +216,12 @@ class AuthRepository {
 
   /// Cualquier respuesta de error del servidor → servicio no disponible. Sin respuesta (timeout/sin red) → sin conexión.
   RegisterFailure _classifyRegister(DioException error) {
+    switch (_captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const RegisterCaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const RegisterCaptchaUnavailableFailure();
+    }
     if (error.response != null) {
       return const RegisterServiceUnavailableFailure();
     }
@@ -240,6 +248,27 @@ class AuthRepository {
     }
   }
 
+  /// Basic Auth de cliente y, si hubo desafío, el token de captcha de un solo uso.
+  Options _publicOptions(String? captchaToken) {
+    final options = ClientBasicAuth.options();
+    if (captchaToken != null) {
+      options.headers!['X-Captcha-Token'] = captchaToken;
+    }
+    return options;
+  }
+
+  /// `CAPTCHA_REQUIRED` solo vale con 403 y `CAPTCHA_UNAVAILABLE` solo con 503.
+  String? _captchaErrorCode(DioException error) {
+    final body = error.response?.data;
+    final errorBody = body is Map ? body['error'] : null;
+    final code = errorBody is Map ? errorBody['errorCode'] : null;
+    return switch ((error.response?.statusCode, code)) {
+      (403, 'CAPTCHA_REQUIRED') => 'CAPTCHA_REQUIRED',
+      (503, 'CAPTCHA_UNAVAILABLE') => 'CAPTCHA_UNAVAILABLE',
+      _ => null,
+    };
+  }
+
   /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` → bloqueo temporal por intentos fallidos. Un 429 sin ese
   /// código es el límite general de pedidos del servidor → [RateLimitedFailure] (con el header
   /// `Retry-After` si viene), nunca el aviso de "revisá tu correo". 401 `USER_BLOCKED` → bloqueo administrativo.
@@ -256,6 +285,12 @@ class AuthRepository {
     final errorMap = errorBody is Map ? errorBody : const <Object?, Object?>{};
     final errorCode = errorMap['errorCode'];
 
+    switch (_captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const CaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const CaptchaUnavailableFailure();
+    }
     if (errorCode == 'ACCOUNT_TEMPORARILY_LOCKED') {
       return _lockedFailure(response!, errorMap);
     }

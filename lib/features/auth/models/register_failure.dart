@@ -16,3 +16,13 @@ class RegisterNoConnectionFailure extends RegisterFailure {
 class RegisterServiceUnavailableFailure extends RegisterFailure {
   const RegisterServiceUnavailableFailure();
 }
+
+/// 403 `CAPTCHA_REQUIRED` — ver `CaptchaRequiredFailure` del login.
+class RegisterCaptchaRequiredFailure extends RegisterFailure {
+  const RegisterCaptchaRequiredFailure();
+}
+
+/// 503 `CAPTCHA_UNAVAILABLE` — ver `CaptchaUnavailableFailure` del login.
+class RegisterCaptchaUnavailableFailure extends RegisterFailure {
+  const RegisterCaptchaUnavailableFailure();
+}

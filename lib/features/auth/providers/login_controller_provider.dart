@@ -13,12 +13,18 @@ class LoginController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
 
-  Future<void> submit({required String email, required String password}) async {
+  Future<void> submit({
+    required String email,
+    required String password,
+    String? captchaToken,
+  }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final result = await ref
-          .read(authRepositoryProvider)
-          .login(email: email, password: password);
+      final result = await ref.read(authRepositoryProvider).login(
+            email: email,
+            password: password,
+            captchaToken: captchaToken,
+          );
 
       if (!result.success) {
         throw const InvalidCredentialsFailure();

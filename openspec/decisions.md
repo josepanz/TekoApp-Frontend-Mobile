@@ -1404,3 +1404,24 @@ siempre con motivo. Reemplaza lo dicho antes sobre el reembolso directo desde la
   `/pagos/historial/:referenceId`; `data.referenceId` es el del pago.
 - `payment_collected` no navega: la app no tiene pantalla de cobros ni bandeja de notificaciones.
   Se revisa cuando exista alguna de las dos.
+
+## Captcha de guardian en un WebView — 2026-12-30
+
+**Decisión**: el login y el registro resuelven el captcha con el widget web de guardian
+(`{issuer}/captcha/v1/api.js`) dentro de un WebView, y el token GCT-1 vuelve a Dart por un canal
+JavaScript. Dependencia nueva: `webview_flutter` `^4.14.1`.
+
+- **Por qué el widget**: guardian no publica SDK nativo; su guía indica que la app obtiene el token
+  con el widget o el API de captcha. El widget ya resuelve proveedor externo, failover, escalada y
+  señales de interacción; reimplementar `issue`/`solve`/`redeem` en Dart duplicaría todo eso. La
+  prohibición de WebView de guardian es para el login OAuth, que acá no se usa.
+- **Por qué `webview_flutter`**: paquete oficial de flutter.dev, mantenido, con canal JavaScript y
+  `loadHtmlString` con `baseUrl`. El repo no tenía ningún WebView. `flutter_inappwebview` es mucho
+  más pesado para lo que se necesita. No cambia la decisión de abrir los textos legales con
+  `url_launcher`.
+- **Origen**: la página es HTML local con `baseUrl` en `CAPTCHA_HOST`; guardian valida ese
+  hostname contra el sitio y lo usa en `frame-ancestors`. No se pide nada a ese servidor.
+- **Prueba**: el WebView está detrás de `captchaViewBuilderProvider`; los tests usan una vista
+  falsa y nunca hablan con guardian.
+
+**Estado**: implementado; falta probarlo en un dispositivo real.

@@ -19,6 +19,7 @@ class RegisterController extends AsyncNotifier<void> {
     required String password,
     required String confirmPassword,
     required bool acceptTerms,
+    String? captchaToken,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
@@ -30,6 +31,7 @@ class RegisterController extends AsyncNotifier<void> {
             password: password,
             confirmPassword: confirmPassword,
             acceptTerms: acceptTerms,
+            captchaToken: captchaToken,
           );
     });
   }
