@@ -27,12 +27,11 @@ on:
         default: dev
 
 env:
-  # Backend real en Render (free tier, confirmado por José 2026-08-28) — los 3 ambientes apuntan
-  # hoy a la MISMA instancia a propósito (todavía no hay backend/DB separado por ambiente, ver
-  # openspec/decisions.md). Actualizar cuando qa/prod tengan su propio deploy.
+  # Backend de demo en Render (free tier): un servicio por ambiente desde 2026-12-29, cada uno con
+  # su propia base (ver openspec/decisions.md).
   API_BASE_URL_DEV: https://tekoapp-backend.onrender.com/tekoapp-backend/api
-  API_BASE_URL_QA: https://tekoapp-backend.onrender.com/tekoapp-backend/api
-  API_BASE_URL_PROD: https://tekoapp-backend.onrender.com/tekoapp-backend/api
+  API_BASE_URL_QA: https://tekoapp-backend-qa.onrender.com/tekoapp-backend/api
+  API_BASE_URL_PROD: https://tekoapp-backend-prod.onrender.com/tekoapp-backend/api
 
 permissions:
   contents: read

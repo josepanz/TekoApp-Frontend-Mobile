@@ -18,13 +18,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Backend real en Render (free tier, confirmado por José 2026-08-28) — los 3 ambientes apuntan
-  # hoy a la MISMA instancia a propósito (sin backend/DB separado por ambiente todavía, ver
-  # openspec/decisions.md). CORRECCIÓN 2026-08-28: este workflow nunca había pasado
-  # --dart-define=API_BASE_URL en ningún build de release — todo release publicado hasta ahora
-  # quedó con el default hardcodeado de Env.apiBaseUrl (el alias de emulador `10.0.2.2`),
-  # inservible para instalar en un dispositivo real.
-  API_BASE_URL: https://tekoapp-backend.onrender.com/tekoapp-backend/api
+  # Backend de demo en Render (free tier), un servicio por ambiente desde 2026-12-29: la rama
+  # elige el suyo (develop -> dev, qa -> qa, master -> prod; ver openspec/decisions.md). Sin
+  # --dart-define=API_BASE_URL el build queda con el default de emulador (`10.0.2.2`), inservible
+  # en un dispositivo real.
+  API_BASE_URL: ${{ github.ref_name == 'master' && 'https://tekoapp-backend-prod.onrender.com/tekoapp-backend/api' || github.ref_name == 'qa' && 'https://tekoapp-backend-qa.onrender.com/tekoapp-backend/api' || 'https://tekoapp-backend.onrender.com/tekoapp-backend/api' }}
 
 # Mínimo por defecto; los jobs que necesitan más lo declaran (release). Los uploads al GitHub
 # Release usan el secret GH_TOKEN, no el GITHUB_TOKEN.
