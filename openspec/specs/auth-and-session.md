@@ -43,6 +43,21 @@
   local se completa igual y la sesión del servidor queda viva hasta que venza.
 - El logout forzado (refresh rechazado) no llama al backend: la sesión ya no existe.
 
+### Sesiones activas (dispositivos)
+
+- La app manda `User-Agent: TekoApp/<versión> (<Android|iOS> <versión del sistema>)` en cada
+  request; el backend lo guarda al iniciar y renovar la sesión.
+- Desde Mi perfil, cualquier rol ve sus sesiones (`GET /auth/sessions`, última actividad primero):
+  dispositivo (leído del `userAgent`), IP, última actividad y cuál es este dispositivo. La fecha
+  absoluta (más de una semana) se muestra en hora de Paraguay (UTC-3).
+- Cerrar otra sesión (`DELETE /auth/sessions/:id`, con confirmación). El otro dispositivo conserva
+  su access token unos minutos, así que se avisa que se cierra "en unos minutos". Un 404 muestra
+  "ya no está activa" y vuelve a pedir la lista.
+- Cerrar la sesión de este dispositivo usa el logout de siempre (ver arriba), no el `DELETE`.
+- Cerrar las demás (`POST /auth/sessions/revoke-others`, con confirmación). Un 409
+  `CURRENT_SESSION_UNKNOWN` (token anterior a las sesiones por dispositivo) pide cerrar sesión y
+  volver a ingresar.
+
 ### Modo cliente / profesional / admin
 
 - Un usuario puede tener perfil de cliente y de profesional simultáneamente (mismo `Users`, ver

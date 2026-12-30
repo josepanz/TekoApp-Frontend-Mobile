@@ -595,5 +595,84 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileLinkSessions": "Active sessions and devices",
+  "sessionsTitle": "Active sessions",
+  "sessionsEmpty": "There are no active sessions",
+  "sessionsCurrentBadge": "This device",
+  "sessionsDeviceUnknown": "Unknown device",
+  "sessionsDeviceApp": "Mobile app",
+  "sessionsDeviceOnSystem": "{name} on {system}",
+  "@sessionsDeviceOnSystem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsIp": "IP: {ip}",
+  "@sessionsIp": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsActivityNow": "Last active: just now",
+  "sessionsActivityMinutes": "{count, plural, =1{Last active: 1 minute ago} other{Last active: {count} minutes ago}}",
+  "@sessionsActivityMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityHours": "{count, plural, =1{Last active: 1 hour ago} other{Last active: {count} hours ago}}",
+  "@sessionsActivityHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDays": "{count, plural, =1{Last active: 1 day ago} other{Last active: {count} days ago}}",
+  "@sessionsActivityDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDate": "Last active: {date}",
+  "@sessionsActivityDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCloseButton": "Sign out",
+  "sessionsCloseTitle": "Close this session?",
+  "sessionsCloseMessage": "The other device will be signed out in a few minutes.",
+  "sessionsCloseCurrentMessage": "You will be signed out of the app on this device.",
+  "sessionsCloseOthersButton": "Sign out other sessions",
+  "sessionsCloseOthersTitle": "Sign out other sessions?",
+  "sessionsCloseOthersMessage": "The other devices will be signed out in a few minutes. This one stays signed in.",
+  "sessionsDialogCancel": "Cancel",
+  "sessionsClosedNotice": "Session closed. The other device will be signed out in a few minutes.",
+  "sessionsClosedOthersNotice": "{count, plural, =0{There were no other open sessions.} =1{1 session closed. The other device will be signed out in a few minutes.} other{{count} sessions closed. The other devices will be signed out in a few minutes.}}",
+  "@sessionsClosedOthersNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsErrorNotFound": "That session is no longer active",
+  "sessionsErrorCurrentUnknown": "We couldn't identify this device's session. Sign out, sign in again and retry.",
+  "sessionsErrorNoConnection": "No connection. Check your internet and try again.",
+  "sessionsErrorService": "We couldn't complete the action. Try again in a few minutes."
 }

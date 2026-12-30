@@ -8,6 +8,7 @@ import 'consent_required_interceptor.dart';
 import 'envelope_interceptor.dart';
 import 'locale_header_interceptor.dart';
 import 'retry_on_transient_error_interceptor.dart';
+import 'user_agent_interceptor.dart';
 
 /// Único lugar que conoce la URL real del backend y arma el cliente HTTP — ningún `data/` de un
 /// dominio crea su propio `Dio` (ver `.agents/rules/flutter-architecture.md`).
@@ -17,7 +18,7 @@ import 'retry_on_transient_error_interceptor.dart';
 /// `onConsentRequired` conecta con `ConsentGateway` (ver `features/legal_consents`) — `null` en
 /// tests/smoke-checks que no ejercitan ese flujo, en cuyo caso un `403 CONSENT_REQUIRED` pasa como
 /// cualquier otro error sin reintento. `onSessionExpired` avisa que el backend rechazó el refresh
-/// (ver `session_expired_bridge.dart`). Orden de interceptors: Bearer (adjunta el `accessToken`) →
+/// (ver `session_expired_bridge.dart`). Orden de interceptors: `User-Agent` de la app → Bearer (adjunta el `accessToken`) →
 /// `x-lang` (idioma activo, para que el backend traduzca sus propios mensajes de error) →
 /// refresh-en-401 (lo renueva si hace falta) → consentimiento-en-403 (pide aceptación y reintenta)
 /// → retry-transitorio (reintenta `GET`/`HEAD` que nunca llegaron a tener respuesta, ver M-02) →
@@ -33,6 +34,7 @@ class ApiClient {
     if (cookieJar != null) {
       _dio.interceptors.add(CookieManager(cookieJar));
     }
+    _dio.interceptors.add(UserAgentInterceptor());
     _dio.interceptors.add(BearerAuthInterceptor());
     _dio.interceptors.add(LocaleHeaderInterceptor());
     _refreshInterceptor = RefreshTokenInterceptor(

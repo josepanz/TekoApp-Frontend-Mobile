@@ -701,5 +701,84 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileLinkSessions": "Sesiones activas y dispositivos",
+  "sessionsTitle": "Sesiones activas",
+  "sessionsEmpty": "No hay sesiones activas",
+  "sessionsCurrentBadge": "Este dispositivo",
+  "sessionsDeviceUnknown": "Dispositivo desconocido",
+  "sessionsDeviceApp": "App móvil",
+  "sessionsDeviceOnSystem": "{name} en {system}",
+  "@sessionsDeviceOnSystem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsIp": "IP: {ip}",
+  "@sessionsIp": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsActivityNow": "Última actividad: hace un momento",
+  "sessionsActivityMinutes": "{count, plural, =1{Última actividad: hace 1 minuto} other{Última actividad: hace {count} minutos}}",
+  "@sessionsActivityMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityHours": "{count, plural, =1{Última actividad: hace 1 hora} other{Última actividad: hace {count} horas}}",
+  "@sessionsActivityHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDays": "{count, plural, =1{Última actividad: hace 1 día} other{Última actividad: hace {count} días}}",
+  "@sessionsActivityDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDate": "Última actividad: {date}",
+  "@sessionsActivityDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCloseButton": "Cerrar sesión",
+  "sessionsCloseTitle": "¿Cerrar esta sesión?",
+  "sessionsCloseMessage": "El otro dispositivo se va a cerrar en unos minutos.",
+  "sessionsCloseCurrentMessage": "Vas a salir de la app en este dispositivo.",
+  "sessionsCloseOthersButton": "Cerrar las demás sesiones",
+  "sessionsCloseOthersTitle": "¿Cerrar las demás sesiones?",
+  "sessionsCloseOthersMessage": "Los otros dispositivos se van a cerrar en unos minutos. Este queda abierto.",
+  "sessionsDialogCancel": "Cancelar",
+  "sessionsClosedNotice": "Sesión cerrada. El otro dispositivo se cierra en unos minutos.",
+  "sessionsClosedOthersNotice": "{count, plural, =0{No había otras sesiones abiertas.} =1{Se cerró 1 sesión. El otro dispositivo se cierra en unos minutos.} other{Se cerraron {count} sesiones. Los otros dispositivos se cierran en unos minutos.}}",
+  "@sessionsClosedOthersNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsErrorNotFound": "Esa sesión ya no está activa",
+  "sessionsErrorCurrentUnknown": "No pudimos identificar la sesión de este dispositivo. Cerrá sesión, volvé a ingresar y probá de nuevo.",
+  "sessionsErrorNoConnection": "Sin conexión. Revisá tu internet e intentá de nuevo.",
+  "sessionsErrorService": "No pudimos completar la acción. Intentá de nuevo en unos minutos."
 }
