@@ -1,3 +1,9 @@
+## [1.3.0-develop.16](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.15...v1.3.0-develop.16) (2026-12-30)
+
+### Features
+
+* **auth:** adaptar la app al acceso sin enumeración de cuentas ([#106](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/106)) ([072bf08](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/072bf08d0eb2209c01c5a168763c70ae1989e1f7))
+
 ## [1.3.0-develop.15](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.14...v1.3.0-develop.15) (2026-12-30)
 
 ### Features
