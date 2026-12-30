@@ -25,7 +25,8 @@ import '../../../helpers/semantics_finders.dart';
 /// sin correo verificado.
 const _invalidCredentialsMessage =
     'Credenciales inválidas. Si recién te registraste, confirmá tu correo: '
-    'te reenviamos el enlace.';
+    'te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te '
+    'enviamos uno para crearla.';
 
 /// Fija el estado inicial de `loginControllerProvider` sin pegarle a ningún repositorio — cada
 /// test declara exactamente el estado que quiere ver renderizado.

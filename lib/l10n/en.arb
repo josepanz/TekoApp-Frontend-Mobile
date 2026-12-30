@@ -14,7 +14,7 @@
   "networkSmokeCheckError": "Could not connect to the backend",
   "loginEmailRequired": "Enter your email",
   "loginPasswordRequired": "Enter your password",
-  "loginErrorInvalidCredentials": "Invalid credentials. If you just signed up, confirm your email: we sent you the link again.",
+  "loginErrorInvalidCredentials": "Invalid credentials. If you just signed up, confirm your email: we sent you the link again. If your account doesn't have a password yet, we sent you one to create it.",
   "loginErrorNoConnection": "No connection — check your internet and try again",
   "loginErrorServiceUnavailable": "The service is unavailable — try again in a few minutes",
   "loginErrorAccountLocked": "Access temporarily blocked due to failed attempts. Wait {minutes, plural, one{{minutes} minute} other{{minutes} minutes}} and try again. If the email belongs to an account, we sent you a notice.",

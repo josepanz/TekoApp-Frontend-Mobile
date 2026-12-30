@@ -17,7 +17,8 @@
   contraseña incorrecta, nonce inválido, cuenta sin contraseña (le manda el link para crearla) y
   cuenta con correo sin verificar y contraseña correcta (le reenvía la verificación). La app
   muestra un único mensaje: "Credenciales inválidas. Si recién te registraste, confirmá tu correo:
-  te reenviamos el enlace."
+  te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te enviamos uno para
+  crearla."
 - El login exige el correo verificado; el registro nunca inicia sesión.
 - El éxito es `200 {login: true, accessToken}`; ya no existen `requiredNewPassword` ni el 200 con
   `login: false`.

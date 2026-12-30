@@ -33,7 +33,7 @@
   "networkSmokeCheckError": "No se pudo conectar con el backend",
   "loginEmailRequired": "Ingresá tu email",
   "loginPasswordRequired": "Ingresá tu contraseña",
-  "loginErrorInvalidCredentials": "Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace.",
+  "loginErrorInvalidCredentials": "Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te enviamos uno para crearla.",
   "loginErrorNoConnection": "Sin conexión — revisá tu internet e intentá de nuevo",
   "loginErrorServiceUnavailable": "El servicio no está disponible — intentá de nuevo en unos minutos",
   "loginErrorAccountLocked": "Acceso bloqueado temporalmente por intentos fallidos. Esperá {minutes, plural, one{{minutes} minuto} other{{minutes} minutos}} e intentá de nuevo. Si el correo corresponde a una cuenta, te enviamos un aviso.",
