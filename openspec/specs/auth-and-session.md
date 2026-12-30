@@ -13,8 +13,17 @@
   `POST /auth/login` (Basic Auth de cliente) con `{email, encryptedPassword}`.
 - Éxito: recibe `accessToken` + `refreshToken`, se guardan en almacenamiento seguro (ver
   `decisions.md`), navega a la pantalla principal según el modo por default (cliente).
-- Error 401: mensaje "credenciales inválidas" — nunca distinguir entre "email no existe" y
-  "password incorrecto" (mismo criterio de seguridad que ya aplica en `TekoApp-Web`).
+- Error 401 (`INVALID_CREDENTIALS`): el backend responde lo mismo para correo inexistente,
+  contraseña incorrecta, nonce inválido, cuenta sin contraseña (le manda el link para crearla) y
+  cuenta con correo sin verificar y contraseña correcta (le reenvía la verificación). La app
+  muestra un único mensaje: "Credenciales inválidas. Si recién te registraste, confirmá tu correo:
+  te reenviamos el enlace."
+- El login exige el correo verificado; el registro nunca inicia sesión.
+- El éxito es `200 {login: true, accessToken}`; ya no existen `requiredNewPassword` ni el 200 con
+  `login: false`.
+- 401 `USER_BLOCKED` (solo llega con la contraseña correcta): mensaje de cuenta bloqueada.
+- 429 `ACCOUNT_TEMPORARILY_LOCKED`: muestra el tiempo restante. Se aplica también a correos sin
+  cuenta, así que el texto no afirma que se haya enviado un aviso.
 - Error 5xx / sin conexión: nunca tratarlo como "credenciales inválidas" — mostrar un estado de
   "servicio no disponible, reintentá" distinto (mismo criterio que el bug ya documentado y
   corregido en `TekoApp-Web/core/auth/session.ts`: 401 y 5xx NUNCA se colapsan al mismo estado).

@@ -6,7 +6,8 @@ sealed class LoginFailure implements Exception {
   const LoginFailure();
 }
 
-/// 401 — email o password incorrectos. Nunca distinguir cuál de los dos falló.
+/// 401 — credenciales rechazadas, incluida la cuenta sin contraseña o sin correo verificado. Nunca
+/// distinguir la causa.
 class InvalidCredentialsFailure extends LoginFailure {
   const InvalidCredentialsFailure();
 }

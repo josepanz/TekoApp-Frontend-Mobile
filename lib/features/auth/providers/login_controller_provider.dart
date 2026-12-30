@@ -20,9 +20,6 @@ class LoginController extends AsyncNotifier<void> {
           .read(authRepositoryProvider)
           .login(email: email, password: password);
 
-      // `requiresNewPassword` (usuario legacy sin credencial todavía) es un flujo aparte no
-      // cubierto por esta fase (ver openspec/changes/0002-auth-and-design-system.md) — se trata
-      // como credenciales inválidas hasta que se implemente esa pantalla explícitamente.
       if (!result.success) {
         throw const InvalidCredentialsFailure();
       }

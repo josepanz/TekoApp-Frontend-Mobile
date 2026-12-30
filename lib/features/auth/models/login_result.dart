@@ -4,11 +4,9 @@
 class LoginResult {
   const LoginResult({
     required this.success,
-    required this.requiresNewPassword,
     this.accessToken,
   });
 
   final bool success;
-  final bool requiresNewPassword;
   final String? accessToken;
 }

@@ -164,7 +164,6 @@ void main() {
         requestOptions: RequestOptions(path: '/auth/login'),
         data: {
           'login': true,
-          'requiredNewPassword': false,
           'accessToken': 'fake-access-token',
         },
       );

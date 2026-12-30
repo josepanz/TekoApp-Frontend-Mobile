@@ -37,5 +37,5 @@ tags:
     visible:
       id: auth.login.submit_button
     timeout: 20000
-- assertVisible: "Cuenta creada.*"
+- assertVisible: "Revisá tu correo.*"
 - takeScreenshot: build/qa/maestro/m1-registro

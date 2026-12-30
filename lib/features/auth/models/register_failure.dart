@@ -4,11 +4,6 @@ sealed class RegisterFailure implements Exception {
   const RegisterFailure();
 }
 
-/// 409 — el email ya está registrado (`OnboardingService.registerUser`, `USER_ALREADY_EXISTS`).
-class EmailAlreadyRegisteredFailure extends RegisterFailure {
-  const EmailAlreadyRegisteredFailure();
-}
-
 /// Error de red (sin conexión, timeout) — el dispositivo no llegó a hablar con el servidor.
 /// Nombre con prefijo `Register` a propósito: `login_failure.dart` ya define un
 /// `NoConnectionFailure` propio (sealed en su propia jerarquía) — mismo concepto, jerarquías

@@ -13,7 +13,6 @@ import '../../../core/auth/user_summary.dart';
 import '../models/login_failure.dart';
 import '../models/login_result.dart';
 import '../models/register_failure.dart';
-import '../models/register_result.dart';
 import '../models/scope_failure.dart';
 
 /// Llamadas a `/auth/*` — equivalente a `features/auth` en TekoApp-Web, pero sin BFF: acá el
@@ -171,8 +170,6 @@ class AuthRepository {
 
       return LoginResult(
         success: response.data?['login'] as bool? ?? false,
-        requiresNewPassword:
-            response.data?['requiredNewPassword'] as bool? ?? false,
         accessToken: accessToken,
       );
     } on DioException catch (error) {
@@ -180,10 +177,11 @@ class AuthRepository {
     }
   }
 
-  /// `POST /onboarding` (registro público, sin sesión) — cifra `password`/`confirmPassword` cada
+  /// `POST /onboarding` (registro público, sin sesión). El 202 es igual si el correo es nuevo o ya
+  /// tiene cuenta, así que no devuelve nada del usuario. Cifra `password`/`confirmPassword` cada
   /// uno por separado con RSA-OAEP (sin el envelope `{password, nonce}` del login, ver
   /// `OnboardingApiService.onboarding` del backend: desencripta cada campo suelto).
-  Future<RegisterResult> register({
+  Future<void> register({
     required String firstName,
     required String lastName,
     required String email,
@@ -196,7 +194,7 @@ class AuthRepository {
       final publicKeyPem = await fetchPublicKeyPem();
       final encryptor = RsaEncryptor(publicKeyPem);
 
-      final response = await _apiClient.raw.post<Map<String, dynamic>>(
+      await _apiClient.raw.post<dynamic>(
         '/onboarding',
         data: {
           'firstName': firstName,
@@ -209,24 +207,13 @@ class AuthRepository {
         },
         options: ClientBasicAuth.options(),
       );
-
-      final data = response.data!;
-      return RegisterResult(
-        referenceId: data['referenceId'] as String,
-        email: data['email'] as String,
-        status: data['status'] as String,
-      );
     } on DioException catch (error) {
       throw _classifyRegister(error);
     }
   }
 
-  /// 409 → email ya registrado. Cualquier otra respuesta del servidor → servicio no disponible.
-  /// Sin respuesta (timeout/sin red) → sin conexión.
+  /// Cualquier respuesta de error del servidor → servicio no disponible. Sin respuesta (timeout/sin red) → sin conexión.
   RegisterFailure _classifyRegister(DioException error) {
-    if (error.response?.statusCode == 409) {
-      return const EmailAlreadyRegisteredFailure();
-    }
     if (error.response != null) {
       return const RegisterServiceUnavailableFailure();
     }
@@ -256,7 +243,9 @@ class AuthRepository {
   /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` → bloqueo temporal por intentos fallidos. Un 429 sin ese
   /// código es el límite general de pedidos del servidor → [RateLimitedFailure] (con el header
   /// `Retry-After` si viene), nunca el aviso de "revisá tu correo". 401 `USER_BLOCKED` → bloqueo administrativo.
-  /// Cualquier otro 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa).
+  /// Cualquier otro 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa; el
+  /// backend responde lo mismo para correo inexistente, contraseña incorrecta, cuenta sin
+  /// contraseña y correo sin verificar).
   /// Cualquier otra respuesta del servidor → servicio no disponible. Sin respuesta (timeout/sin
   /// red) → sin conexión. Nunca colapsar estos casos (ver `specs/auth-and-session.md`).
   LoginFailure _classifyLogin(DioException error) {

@@ -18,7 +18,7 @@ tags:
     visible:
       id: auth.login.error_message
     timeout: 15000
-- assertVisible: "Email o contraseña incorrectos"
+- assertVisible: "Credenciales inválidas.*"
 - assertNotVisible:
     id: home.home.request_service_cta
 - takeScreenshot: build/qa/maestro/m1-login-invalido

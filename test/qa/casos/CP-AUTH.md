@@ -57,7 +57,7 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Precondiciones | Backend e2e en `:3100` con seed (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve` en el repo Backend); APK debug compilado con `dart_defines.e2e.json`; dispositivo o emulador Android; `clearState` al iniciar el flujo |
 | Pasos | 1. Abrir la app limpia. 2. Email de cliente_a con contraseña incorrecta. 3. Tocar Entrar. |
 | Datos de prueba | `cliente_a@e2e.tekoapp.local` / `Contrasena-Incorrecta-1` |
-| Resultado esperado | `auth.login.error_message` visible con `Email o contraseña incorrectos`; no se llega a Home |
+| Resultado esperado | `auth.login.error_message` visible con `Credenciales inválidas. Si recién te registraste, …`; no se llega a Home |
 | Automatizado en | Automatizado en: `.maestro/m1-login-invalido.yaml`. Estado: **pendiente de ejecución: sin dispositivo** |
 
 ## CP-MOB-AUTH-005 — Registra un usuario nuevo
@@ -71,7 +71,7 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Precondiciones | Backend e2e en `:3100` con seed (`pnpm e2e:up && pnpm e2e:seed && pnpm e2e:serve` en el repo Backend); APK debug compilado con `dart_defines.e2e.json`; dispositivo o emulador Android; `clearState` al iniciar el flujo |
 | Pasos | 1. Ir a Crear cuenta desde Login. 2. Completar nombre, apellido, email, teléfono y contraseña (dos veces). 3. Aceptar términos. 4. Enviar. |
 | Datos de prueba | Email generado por JS de Maestro: `maestro_<epoch>@e2e.tekoapp.local`; contraseña `E2e-Passw0rd!` |
-| Resultado esperado | Vuelve a Login con el aviso `Cuenta creada ...` (el alta exige verificar el email antes de iniciar sesión) |
+| Resultado esperado | Vuelve a Login con el aviso `Revisá tu correo ...`: hay que confirmarlo antes de iniciar sesión (igual si el correo ya tenía cuenta) |
 | Automatizado en | Automatizado en: `.maestro/m1-registro.yaml`. Estado: **pendiente de ejecución: sin dispositivo** |
 
 ## CP-MOB-AUTH-006 — Cierra sesión y vuelve a Login
@@ -381,6 +381,48 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Datos de prueba | Versiones ficticias |
 | Resultado esperado | `User-Agent: TekoApp/<versión> (<sistema> <versión>)` en cada request, solo ASCII; la pantalla de sesiones lo reconoce como app |
 | Automatizado en | `test/core/api_client/user_agent_interceptor_test.dart`, `test/features/auth/models/device_description_test.dart` |
+
+## CP-MOB-AUTH-028 — El login fallido muestra un único mensaje
+
+| Campo | Contenido |
+|---|---|
+| Título | El login fallido muestra un único mensaje |
+| Tipo / Nivel | widget / unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: anti enumeración; `openspec/specs/auth-and-session.md`, `user-registration-and-account-recovery.md` |
+| Precondiciones | Backend simulado con 401 `INVALID_CREDENTIALS` |
+| Pasos | 1. Intentar ingresar. |
+| Datos de prueba | Datos ficticios del test |
+| Resultado esperado | Mismo texto para cualquier causa, incluida la cuenta sin verificar; pide confirmar el correo; `USER_BLOCKED` mantiene su mensaje |
+| Automatizado en | `test/features/auth/widgets/login_screen_test.dart`, `test/features/auth/data/auth_repository_test.dart` |
+
+## CP-MOB-AUTH-029 — El registro acepta el 202 sin datos del usuario
+
+| Campo | Contenido |
+|---|---|
+| Título | El registro acepta el 202 sin datos del usuario |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: anti enumeración; `openspec/specs/auth-and-session.md`, `user-registration-and-account-recovery.md` |
+| Precondiciones | `POST /onboarding` responde 202 `{accepted, message}` |
+| Pasos | 1. Registrarse. |
+| Datos de prueba | Datos ficticios del test |
+| Resultado esperado | Termina sin error y sin leer `referenceId` |
+| Automatizado en | `test/features/auth/data/auth_repository_test.dart` — `completa con el 202, que no trae datos del usuario` |
+
+## CP-MOB-AUTH-030 — El registro siempre pide revisar el correo
+
+| Campo | Contenido |
+|---|---|
+| Título | El registro siempre pide revisar el correo |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: anti enumeración; `openspec/specs/auth-and-session.md`, `user-registration-and-account-recovery.md` |
+| Precondiciones | Repositorio simulado |
+| Pasos | 1. Completar el formulario. 2. Enviar. |
+| Datos de prueba | Datos ficticios del test |
+| Resultado esperado | Aviso de revisar y confirmar el correo antes de iniciar sesión, vuelta a Login sin sesión; no existe "ese email ya está registrado" |
+| Automatizado en | `test/features/auth/widgets/register_screen_test.dart` |
 
 ## Defectos asociados
 
