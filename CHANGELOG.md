@@ -1,3 +1,10 @@
+## [1.3.0-develop.14](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.13...v1.3.0-develop.14) (2026-12-30)
+
+### Bug Fixes
+
+* **auth:** cerrar la sesión en el backend y conservarla ante fallos transitorios ([f4becbb](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/f4becbba430729d6e36d8a9a44cd317efc41d43d))
+* **auth:** cerrar la sesión en el backend y conservarla ante fallos transitorios ([#104](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/104)) ([ca60a3c](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/ca60a3c991308fa0412e0712f081fe8150442a6b)), closes [#87](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/87) [#56](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/56)
+
 ## [1.3.0-develop.13](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.12...v1.3.0-develop.13) (2026-12-30)
 
 ### CI/CD
