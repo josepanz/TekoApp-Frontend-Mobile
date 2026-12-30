@@ -242,6 +242,146 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Resultado esperado | Un solo refresh |
 | Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
 
+## CP-MOB-AUTH-018 — Nombra cada dispositivo a partir de su User-Agent
+
+| Campo | Contenido |
+|---|---|
+| Título | Nombra cada dispositivo a partir de su User-Agent |
+| Tipo / Nivel | unitaria |
+| Prioridad | P2 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Ninguna |
+| Pasos | 1. Leer User-Agents de Android, iOS, app Dart y navegadores. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Nombre legible en el idioma activo; si no se reconoce, "Dispositivo desconocido" |
+| Automatizado en | `test/features/auth/models/device_description_test.dart`, `test/features/auth/widgets/session_labels_test.dart` |
+
+## CP-MOB-AUTH-019 — Muestra la última actividad relativa según el idioma
+
+| Campo | Contenido |
+|---|---|
+| Título | Muestra la última actividad relativa según el idioma |
+| Tipo / Nivel | unitaria |
+| Prioridad | P2 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Catálogos es/en |
+| Pasos | 1. Formatear actividades de segundos a semanas. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Tiempo transcurrido; desde 7 días, fecha en hora de Paraguay (UTC-3) |
+| Automatizado en | `test/features/auth/widgets/session_labels_test.dart` |
+
+## CP-MOB-AUTH-020 — Lista las sesiones con estados de carga, vacío y error
+
+| Campo | Contenido |
+|---|---|
+| Título | Lista las sesiones con estados de carga, vacío y error |
+| Tipo / Nivel | widget / unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Sesión iniciada; backend simulado |
+| Pasos | 1. Mi perfil → Sesiones activas. 2. Deslizar para actualizar. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Dispositivo, IP, última actividad y "Este dispositivo"; reintento ante error; la lista se vuelve a pedir al deslizar |
+| Automatizado en | `test/features/auth/data/sessions_repository_test.dart`, `test/features/auth/widgets/sessions_screen_test.dart` |
+
+## CP-MOB-AUTH-021 — Cierra la sesión de otro dispositivo con confirmación
+
+| Campo | Contenido |
+|---|---|
+| Título | Cierra la sesión de otro dispositivo con confirmación |
+| Tipo / Nivel | widget / unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Dos sesiones activas |
+| Pasos | 1. Tocar "Cerrar sesión" en la otra. 2. Confirmar (o cancelar). |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Cancelar no llama al backend; confirmar llama `DELETE /auth/sessions/:id`, avisa "en unos minutos" y recarga |
+| Automatizado en | `test/features/auth/providers/sessions_providers_test.dart`, `test/features/auth/widgets/sessions_screen_test.dart` |
+
+## CP-MOB-AUTH-022 — Avisa cuando la sesión ya no está activa
+
+| Campo | Contenido |
+|---|---|
+| Título | Avisa cuando la sesión ya no está activa |
+| Tipo / Nivel | widget / unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | El backend responde 404 |
+| Pasos | 1. Cerrar una sesión y confirmar. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | "Esa sesión ya no está activa" y la lista se recarga |
+| Automatizado en | `test/features/auth/data/sessions_repository_test.dart`, `test/features/auth/widgets/sessions_screen_test.dart` |
+
+## CP-MOB-AUTH-023 — Cierra las demás sesiones
+
+| Campo | Contenido |
+|---|---|
+| Título | Cierra las demás sesiones |
+| Tipo / Nivel | widget / unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Más de una sesión; variante con 409 `CURRENT_SESSION_UNKNOWN` |
+| Pasos | 1. Tocar "Cerrar las demás sesiones". 2. Confirmar. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Muestra cuántas se cerraron; con 409 sugiere cerrar sesión y volver a ingresar |
+| Automatizado en | `test/features/auth/data/sessions_repository_test.dart`, `test/features/auth/providers/sessions_providers_test.dart`, `test/features/auth/widgets/sessions_screen_test.dart` |
+
+## CP-MOB-AUTH-024 — Cerrar la sesión de este dispositivo usa el logout
+
+| Campo | Contenido |
+|---|---|
+| Título | Cerrar la sesión de este dispositivo usa el logout |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Sesión iniciada |
+| Pasos | 1. Cerrar la sesión marcada "Este dispositivo" y confirmar. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Revoca y limpia por el logout existente; no llama `DELETE` |
+| Automatizado en | `test/features/auth/widgets/sessions_screen_test.dart` |
+
+## CP-MOB-AUTH-025 — La pantalla se muestra en español e inglés
+
+| Campo | Contenido |
+|---|---|
+| Título | La pantalla se muestra en español e inglés |
+| Tipo / Nivel | widget |
+| Prioridad | P3 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Locale es y en |
+| Pasos | 1. Abrir la pantalla en cada idioma. |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Textos del catálogo en el idioma activo |
+| Automatizado en | `test/features/auth/widgets/sessions_screen_test.dart` |
+
+## CP-MOB-AUTH-026 — Mi perfil da acceso a Sesiones activas
+
+| Campo | Contenido |
+|---|---|
+| Título | Mi perfil da acceso a Sesiones activas |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Sesión iniciada con cualquier rol |
+| Pasos | 1. Mi perfil → "Sesiones activas y dispositivos". |
+| Datos de prueba | Sesiones ficticias definidas en el test |
+| Resultado esperado | Se abre la pantalla de sesiones |
+| Automatizado en | `test/features/profile/widgets/profile_screen_test.dart` |
+
+## CP-MOB-AUTH-027 — La app se identifica con su propio User-Agent
+
+| Campo | Contenido |
+|---|---|
+| Título | La app se identifica con su propio User-Agent |
+| Tipo / Nivel | unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: sesiones por dispositivo; `openspec/specs/auth-and-session.md` |
+| Precondiciones | Adaptador HTTP falso |
+| Pasos | 1. Hacer requests con el cliente de API. |
+| Datos de prueba | Versiones ficticias |
+| Resultado esperado | `User-Agent: TekoApp/<versión> (<sistema> <versión>)` en cada request, solo ASCII; la pantalla de sesiones lo reconoce como app |
+| Automatizado en | `test/core/api_client/user_agent_interceptor_test.dart`, `test/features/auth/models/device_description_test.dart` |
+
 ## Defectos asociados
 
 | ID | Severidad | Detectado en | Descripción | Estado |

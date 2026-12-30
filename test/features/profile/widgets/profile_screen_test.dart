@@ -1,3 +1,9 @@
+// Suite: pantalla "Mi perfil"
+// Casos: CP-MOB-AUTH-026 (ver test/qa/casos/CP-AUTH.md) y casos de perfil previos
+// Tipo: widget   Prioridad: P1
+// Precondiciones: repositorios y sesión mockeados
+// Trazabilidad: specs/auth-and-session.md
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +21,9 @@ import 'package:tekoapp_mobile/core/auth/user_summary.dart';
 import 'package:tekoapp_mobile/core/locale/locale_provider.dart';
 import 'package:tekoapp_mobile/features/auth/data/auth_repository.dart';
 import 'package:tekoapp_mobile/features/auth/providers/auth_repository_provider.dart';
+import 'package:tekoapp_mobile/features/auth/providers/sessions_repository_provider.dart';
+import 'package:tekoapp_mobile/features/auth/data/sessions_repository.dart';
+import 'package:tekoapp_mobile/features/auth/widgets/sessions_screen.dart';
 import 'package:tekoapp_mobile/features/auth/widgets/login_screen.dart';
 import 'package:tekoapp_mobile/features/home/widgets/home_screen.dart';
 import 'package:tekoapp_mobile/features/notifications/providers/push_messaging_provider.dart';
@@ -26,6 +35,8 @@ import 'package:tekoapp_mobile/features/profile/widgets/profile_screen.dart';
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockDio extends Mock implements Dio {}
+
+class _MockSessionsRepository extends Mock implements SessionsRepository {}
 
 /// Ver `test/app_redirect_test.dart` — mismo motivo para fijar `sessionProvider` en vez de dejar
 /// que resuelva solo.
@@ -103,6 +114,47 @@ final _pushMessagingTestOverrides = <Override>[
 ];
 
 void main() {
+  // CP-MOB-AUTH-026: el acceso a Sesiones activas está en Mi perfil para cualquier rol.
+  testWidgets('abre Sesiones activas desde Mi perfil', (tester) async {
+    // Arrange
+    final sessions = _MockSessionsRepository();
+    when(() => sessions.fetchSessions()).thenAnswer((_) async => []);
+    const user = UserSummary(
+      referenceId: 'ref-1',
+      email: 'ana@test.com',
+      firstName: 'Ana',
+      lastName: 'Pérez',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          networkSmokeCheckProvider.overrideWith((ref) async => const []),
+          localeControllerProvider.overrideWith(
+            () => _FixedLocaleController(null),
+          ),
+          ..._pushMessagingTestOverrides,
+          sessionsRepositoryProvider.overrideWithValue(sessions),
+          sessionProvider.overrideWith(
+            () => _FixedSessionNotifier(const SessionAuthenticated(user)),
+          ),
+        ],
+        child: const TekoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).go('/perfil');
+    await tester.pumpAndSettle();
+
+    // Act
+    final button = find.byKey(const Key('profile_sessions_button'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byType(SessionsScreen), findsOneWidget);
+  });
+
   testWidgets(
     'el botón de logout limpia la sesión y navega a /login',
     (tester) async {

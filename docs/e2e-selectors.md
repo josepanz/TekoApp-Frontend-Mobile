@@ -29,6 +29,8 @@ Sin id propio (usar texto): el diálogo de confirmación de revocar consentimien
 | `auth.register.password_field` | `lib/features/auth/widgets/register_screen.dart` |
 | `auth.register.phone_field` | `lib/features/auth/widgets/register_screen.dart` |
 | `auth.register.submit_button` | `lib/features/auth/widgets/register_screen.dart` |
+| `auth.sessions.close_button` | `lib/features/auth/widgets/sessions_screen.dart` |
+| `auth.sessions.close_others_button` | `lib/features/auth/widgets/sessions_screen.dart` |
 | `budgets.comparison.option_select_button` | `lib/features/budgets/widgets/budget_comparison_screen.dart` |
 | `budgets.comparison.toggle_details_button` | `lib/features/budgets/widgets/budget_comparison_screen.dart` |
 | `home.home.${quickAccessKey.replaceFirst(` | `lib/features/home/widgets/home_screen.dart` |
@@ -76,6 +78,7 @@ Sin id propio (usar texto): el diálogo de confirmación de revocar consentimien
 | `profile.profile.phone_field` | `lib/features/profile/widgets/profile_screen.dart` |
 | `profile.profile.privacy_button` | `lib/features/profile/widgets/profile_screen.dart` |
 | `profile.profile.save_button` | `lib/features/profile/widgets/profile_screen.dart` |
+| `profile.profile.sessions_button` | `lib/features/profile/widgets/profile_screen.dart` |
 | `profile.profile.share_contact_checkbox` | `lib/features/profile/widgets/profile_screen.dart` |
 | `ratings.rate.cancel_button` | `lib/features/ratings/widgets/rate_dialog.dart` |
 | `ratings.rate.comment_field` | `lib/features/ratings/widgets/rate_dialog.dart` |

@@ -396,6 +396,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               TekoButton(
+                key: const Key('profile_sessions_button'),
+                semanticsIdentifier: 'profile.profile.sessions_button',
+                label: l10n.profileLinkSessions,
+                variant: TekoButtonVariant.ghost,
+                onPressed: () => context.push('/perfil/sesiones'),
+              ),
+              const SizedBox(height: 12),
+              TekoButton(
                 key: const Key('profile_logout_button'),
                 semanticsIdentifier: 'profile.profile.logout_button',
                 label: l10n.logout,

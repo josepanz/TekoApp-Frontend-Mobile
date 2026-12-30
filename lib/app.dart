@@ -15,6 +15,7 @@ import 'features/contracts/widgets/my_contracts_screen.dart';
 import 'features/notifications/widgets/push_notification_gateway.dart';
 import 'features/auth/widgets/login_screen.dart';
 import 'features/auth/widgets/register_screen.dart';
+import 'features/auth/widgets/sessions_screen.dart';
 import 'features/home/widgets/home_screen.dart';
 import 'features/legal_consents/widgets/consent_gateway.dart';
 import 'features/legal_consents/widgets/legal_consent_screen.dart';
@@ -47,6 +48,7 @@ const _protectedPaths = {
   '/perfil',
   '/perfil/privacidad-y-datos',
   '/perfil/eliminar-cuenta',
+  '/perfil/sesiones',
   '/legal/consentimiento',
   '/solicitar',
   '/mapa/cercanos',
@@ -148,6 +150,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/perfil/eliminar-cuenta',
         builder: (context, state) => const AccountDeletionScreen(),
+      ),
+      GoRoute(
+        path: '/perfil/sesiones',
+        builder: (context, state) => const SessionsScreen(),
       ),
       GoRoute(
         path: '/legal/consentimiento',
