@@ -1115,9 +1115,17 @@ URL real de Render. `release.yml` — agregado `env.API_BASE_URL` a nivel de wor
 con su propia resolución de `APP_ENVIRONMENT` vía `github.ref_name` ya que corre en un job
 separado sin acceso al `steps` de `build-android`).
 
-**Pendiente futuro, no bloqueante**: cuando `qa`/`prod` tengan su propio backend/DB desplegado
-(separado del compartido de hoy), actualizar `API_BASE_URL_QA`/`API_BASE_URL_PROD` — la estructura
-de 3 variables separadas ya está lista para eso, solo hay que cambiar el valor.
+**Actualización 2026-12-29 — un backend por ambiente.** Ya no comparten instancia: cada rama
+tiene su servicio de demo en Render y su propia base.
+
+| Rama      | Ambiente | Backend                                       |
+| --------- | -------- | --------------------------------------------- |
+| `develop` | dev      | `https://tekoapp-backend.onrender.com`        |
+| `qa`      | qa       | `https://tekoapp-backend-qa.onrender.com`     |
+| `master`  | prod     | `https://tekoapp-backend-prod.onrender.com`   |
+
+`build.yml` usa las tres variables y `release.yml` elige la URL según `github.ref_name`. Es un
+despliegue de demo en planes gratuitos: el definitivo va a correr en el clúster propio.
 
 ## id/referenceId estandarizado — implementado 2026-08-28 (backlog post-Fase 0004, ítem 1)
 
