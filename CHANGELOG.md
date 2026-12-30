@@ -1,3 +1,9 @@
+## [1.3.0-develop.17](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.16...v1.3.0-develop.17) (2026-12-30)
+
+### Features
+
+* **auth:** verificar login y registro con el captcha de guardian ([#107](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/107)) ([febabac](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/febabacff80b5779af815f4e0719d692cf4aa586))
+
 ## [1.3.0-develop.16](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.15...v1.3.0-develop.16) (2026-12-30)
 
 ### Features
