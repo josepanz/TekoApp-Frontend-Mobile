@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/captcha/captcha_http.dart';
 import '../../../core/api_client/backend_error_message.dart';
 import '../models/payment.dart';
 import '../models/payment_failure.dart';
@@ -108,6 +109,7 @@ class PaymentsRepository {
     String? paymentMethodId,
     String? description,
     String? promotionCode,
+    String? captchaToken,
   }) async {
     try {
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
@@ -124,6 +126,7 @@ class PaymentsRepository {
           if (promotionCode != null && promotionCode.isNotEmpty)
             'promotionCode': promotionCode,
         },
+        options: captchaOptions(captchaToken),
       );
       return Payment.fromJson(response.data!);
     } on DioException catch (error) {
@@ -193,6 +196,12 @@ class PaymentsRepository {
     final statusCode = error.response?.statusCode;
     final errorCode = _extractErrorCode(error);
     final backendMessage = extractBackendMessage(error);
+    switch (captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const PaymentCaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const PaymentCaptchaUnavailableFailure();
+    }
     if (errorCode == 'PAYMENT_METHOD_EXPIRED') {
       return PaymentMethodExpiredFailure(backendMessage);
     }

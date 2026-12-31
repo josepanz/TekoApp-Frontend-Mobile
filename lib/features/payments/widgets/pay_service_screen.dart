@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/captcha/captcha_config.dart';
+import '../../../core/captcha/captcha_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_toast.dart';
 import '../../../shared/widgets/teko_button.dart';
@@ -87,6 +89,7 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
   PromotionValidation? _promoPreview;
   String? _promoMessage;
   bool _validatingPromo = false;
+  bool _preparingCaptcha = false;
 
   double get _serviceAmount =>
       resolvePayableBaseAmount(widget.service, widget.requests) ?? 0;
@@ -132,7 +135,13 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
 
   Future<void> _confirm() async {
     final method = _selectedMethod;
-    if (method == null) return;
+    if (method == null || _preparingCaptcha) return;
+
+    setState(() => _preparingCaptcha = true);
+    final captcha = await requestCaptcha(context, ref, CaptchaAction.payment);
+    if (!mounted) return;
+    setState(() => _preparingCaptcha = false);
+    if (captcha is! CaptchaPassed) return;
 
     await ref.read(payServiceControllerProvider.notifier).submit(
           professionalReferenceId: widget.service.professional!.referenceId,
@@ -141,6 +150,7 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
           method: method,
           promotionCode:
               _promoPreview != null ? _promoCodeController.text.trim() : null,
+          captchaToken: captcha.token,
         );
     if (!mounted) return;
 
@@ -164,6 +174,8 @@ class _PayServiceBodyState extends ConsumerState<_PayServiceBody> {
         l10n.payServicePromotionNotApplicableError,
       PaymentServiceAmountUnknownFailure() => l10n.payServiceAmountUnknownError,
       PaymentAmountNotPayableFailure() => l10n.payServiceAmountNotPayableError,
+      PaymentCaptchaRequiredFailure() => l10n.captchaErrorRequired,
+      PaymentCaptchaUnavailableFailure() => l10n.captchaErrorUnavailable,
       PaymentConflictFailure(:final backendMessage) =>
         backendMessage ?? l10n.payServiceError,
       _ => l10n.payServiceError,

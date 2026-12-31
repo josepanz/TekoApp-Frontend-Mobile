@@ -52,6 +52,10 @@
   (dart-define, default `teko-app-frontend-web.vercel.app`): ese host tiene que estar permitido en
   el sitio de guardian.
 
+- Pago y alta de solicitudes: `actionModes.payment` y `actionModes.service_create` rigen esas acciones
+  (sin `actionModes`, apagadas). El token va en `POST /payments` y `POST /services`. Ante 403 o 503 se
+  muestra el mensaje de captcha y el usuario reenvía.
+
 ### Verificación en dos pasos (TOTP, opcional)
 
 - Con MFA, `POST /auth/login` responde `{mfaRequired: true, mfaToken}` sin tokens. La app abre el

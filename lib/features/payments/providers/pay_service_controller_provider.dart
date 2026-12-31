@@ -33,6 +33,7 @@ class PayServiceController extends AsyncNotifier<void> {
     required double serviceAmount,
     required PaymentMethod method,
     String? promotionCode,
+    String? captchaToken,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
@@ -60,6 +61,7 @@ class PayServiceController extends AsyncNotifier<void> {
             paymentProvider: method.provider,
             paymentMethodId: method.referenceId,
             promotionCode: hasPromo ? promotionCode : null,
+            captchaToken: captchaToken,
           );
     });
   }

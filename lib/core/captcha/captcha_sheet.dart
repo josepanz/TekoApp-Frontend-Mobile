@@ -39,7 +39,7 @@ Future<CaptchaOutcome> requestCaptcha(
     builder: (_) => _CaptchaSheet(
       request: request,
       rejected: rejected,
-      observeOnly: config.mode == CaptchaMode.shadow,
+      observeOnly: config.modeFor(action) == CaptchaMode.shadow,
     ),
   );
   return outcome ?? const CaptchaCancelled();

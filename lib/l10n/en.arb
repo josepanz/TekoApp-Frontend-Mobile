@@ -86,6 +86,7 @@
   "requestServiceLocationPermissionDenied": "We need location permission to continue",
   "requestServiceSubmit": "Confirm",
   "requestServiceErrorValidation": "Check the entered data",
+  "requestServiceErrorRateLimited": "Too many requests. Wait a moment and try again",
   "requestServiceErrorServiceUnavailable": "Could not create the service — try again in a few minutes",
   "requestServiceCatalogError": "Could not load the catalog",
   "myServicesTitle": "My services",

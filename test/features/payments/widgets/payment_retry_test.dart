@@ -15,6 +15,8 @@ import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
 import 'package:tekoapp_mobile/features/payments/widgets/payment_detail_screen.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_captcha.dart';
+
 class _MockDio extends Mock implements Dio {}
 
 Map<String, dynamic> _paymentJson(String status) => {
@@ -60,7 +62,10 @@ Future<void> _pump(WidgetTester tester, _MockDio dio, String status) async {
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [apiClientProvider.overrideWithValue(ApiClient(dio: dio))],
+      overrides: [
+        apiClientProvider.overrideWithValue(ApiClient(dio: dio)),
+        captchaConfigOverride(),
+      ],
       child: MaterialApp.router(
         routerConfig: router,
         locale: const Locale('es'),

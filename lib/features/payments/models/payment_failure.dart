@@ -75,3 +75,13 @@ class PaymentAmountNotPayableFailure extends PaymentFailure {
 class PaymentServiceUnavailableFailure extends PaymentFailure {
   const PaymentServiceUnavailableFailure();
 }
+
+/// 403 `CAPTCHA_REQUIRED`: falta el token o fue rechazado.
+class PaymentCaptchaRequiredFailure extends PaymentFailure {
+  const PaymentCaptchaRequiredFailure();
+}
+
+/// 503 `CAPTCHA_UNAVAILABLE`: no se pudo verificar el captcha.
+class PaymentCaptchaUnavailableFailure extends PaymentFailure {
+  const PaymentCaptchaUnavailableFailure();
+}
