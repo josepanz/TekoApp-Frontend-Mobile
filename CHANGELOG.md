@@ -1,3 +1,13 @@
+## [2.0.0-develop.1](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.18...v2.0.0-develop.1) (2026-12-31)
+
+### ⚠ BREAKING CHANGES
+
+* **auth:** identificar la app como cliente público sin secreto (#109)
+
+### Features
+
+* **auth:** identificar la app como cliente público sin secreto ([#109](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/109)) ([93d934d](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/93d934d49499603b970a09ed22bab02a145f4f46))
+
 ## [1.3.0-develop.18](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.17...v1.3.0-develop.18) (2026-12-31)
 
 ### Features
