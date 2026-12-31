@@ -1,7 +1,7 @@
 # Spec: Auth y sesión
 
-> Leer `project.md` primero — ahí está el contrato exacto del backend (RSA, nonce, Basic Auth de
-> cliente). Esta spec define cómo se comporta la app alrededor de ese contrato.
+> Leer `project.md` primero — ahí está el contrato exacto del backend (RSA, nonce, cliente
+> público). Esta spec define cómo se comporta la app alrededor de ese contrato.
 
 ## Comportamiento esperado
 
@@ -9,8 +9,11 @@
 
 - Pantalla de login pide email + password en texto plano (el cifrado pasa dentro de la app, nunca
   se manda plano por red).
-- Flujo: `POST /auth/nonce` (Basic Auth de cliente) → cifrar `{password, nonce}` con RSA-OAEP →
-  `POST /auth/login` (Basic Auth de cliente) con `{email, encryptedPassword}`.
+- Flujo: `POST /auth/nonce` → cifrar `{password, nonce}` con RSA-OAEP → `POST /auth/login` con
+  `{email, encryptedPassword}`.
+- Rutas previas a la sesión (las de `publicClientPaths`): cabecera `X-Client-Id` (dart-define
+  `CLIENT_ID`, default `tekoapp-mobile`) y **ningún** `Authorization`; con un Bearer de usuario el
+  backend responde 401.
 - Éxito: recibe `accessToken` + `refreshToken`, se guardan en almacenamiento seguro (ver
   `decisions.md`), navega a la pantalla principal según el modo por default (cliente).
 - Error 401 (`INVALID_CREDENTIALS`): el backend responde lo mismo para correo inexistente,
@@ -53,7 +56,7 @@
 
 - Con MFA, `POST /auth/login` responde `{mfaRequired: true, mfaToken}` sin tokens. La app abre el
   paso `/login/mfa` (el desafío viaja en memoria, nunca en la URL) y completa con `POST
-  /auth/login/mfa` `{mfaToken, code | recoveryCode}`, con Basic Auth de cliente y sin captcha. No
+  /auth/login/mfa` `{mfaToken, code | recoveryCode}`, sin captcha. No
   manda `rememberMe`: el backend conserva el del primer paso.
 - 401 `MFA_INVALID_CODE`: reintentar en el mismo paso. 401 `MFA_CHALLENGE_EXPIRED`: volver al
   formulario, pedir la contraseña de nuevo. 429: mismos mensajes que el login. Un 401 de este
@@ -88,7 +91,7 @@
 
 ### Logout
 
-- El logout pedido por el usuario llama a `POST /auth/logout` (Basic Auth + cookie `refreshToken`)
+- El logout pedido por el usuario llama a `POST /auth/logout` (`X-Client-Id` + cookie `refreshToken`)
   antes de limpiar la sesión local. Es mejor esfuerzo: si falla o tarda más de 10 s, el logout
   local se completa igual y la sesión del servidor queda viva hasta que venza.
 - El logout forzado (refresh rechazado) no llama al backend: la sesión ya no existe.

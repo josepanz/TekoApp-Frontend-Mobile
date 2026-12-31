@@ -95,8 +95,8 @@ que se toque el modelo de datos del backend.
 1. `POST /auth/nonce` — pide un nonce anti-replay de un solo uso.
 2. Cifrar `{ password, nonce }` con **RSA-OAEP** usando la clave pública del backend
    (`BACKEND_JWT_PUBLIC_KEY`).
-3. `POST /auth/login` con Basic Auth de **cliente** (`clientId:clientSecret` de la app, no del
-   usuario) + `{ email, encryptedPassword }`.
+3. `POST /auth/login` con `X-Client-Id` (cliente público, sin secreto ni `Authorization`) +
+   `{ email, encryptedPassword }`. Lo mismo en todas las rutas previas a la sesión.
 4. Resultado: `accessToken` (~15 min) + `refreshToken` (~12h). Mobile no tiene servidor intermedio
    (a diferencia de TekoApp-Web, que los guarda en cookies httpOnly) — dónde guardarlos de forma
    segura en el dispositivo está pendiente de decidir (ver "Sin decidir todavía").
@@ -135,9 +135,9 @@ actual (bug real ya encontrado y corregido en TekoApp-Web).
 ### Qué NO replicar de TekoApp-Web
 
 TekoApp-Web resuelve varias cosas con un servidor Next.js intermedio (BFF) que mobile no tiene:
-cifrado RSA del lado servidor, Basic Auth sin exponerlo al cliente, cookies httpOnly. Mobile
-necesita el equivalente nativo (el secreto de cliente vive en el binario/config de la app —
-extraíble con suficiente esfuerzo de reversing, es una limitación conocida, no un descuido).
+cifrado RSA del lado servidor, autenticación de cliente confidencial, cookies httpOnly. Mobile es
+un cliente público: no puede guardar un secreto en el binario, así que solo se identifica con
+`X-Client-Id` y el backend protege esas rutas con captcha, límites de uso y bloqueo.
 
 ## Notificaciones push (Firebase Cloud Messaging)
 

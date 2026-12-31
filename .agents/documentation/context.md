@@ -2,8 +2,8 @@
 
 > Para correr esta app en un Android físico por USB (sin Android Studio) contra el backend local,
 > ver `TekoApp-Backend/.agents/documentation/entorno-dev-demo.md` — incluye el
-> `dart_defines.local.json` de este repo y el `MOBILE_CLIENT_SECRET` que debe coincidir con el
-> `.env` del backend.
+> `dart_defines.local.json` de este repo. La app no lleva secretos: su `CLIENT_ID` debe figurar en
+> `PUBLIC_CLIENT_IDS` del backend.
 
 > Leer esto + la última sesión de `.agents/memory/sessions/` al empezar cualquier sesión nueva
 > (ver `.agents/memory/memory.md`). Este archivo es un snapshot de alto nivel — el detalle vivo

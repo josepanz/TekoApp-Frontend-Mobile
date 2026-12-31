@@ -127,7 +127,7 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Precondiciones | Sesión iniciada; backend simulado, secure storage en memoria |
 | Pasos | 1. Tocar Cerrar sesión. |
 | Datos de prueba | Tokens ficticios del test |
-| Resultado esperado | `POST /auth/logout` con Basic Auth, después limpieza local y Login |
+| Resultado esperado | `POST /auth/logout` con la cookie `refreshToken` y sin `Authorization`, después limpieza local y Login |
 | Automatizado en | `test/features/auth/data/auth_repository_test.dart` (grupo `revokeSession`), `test/core/auth/session_provider_test.dart`, `test/e2e/login_profile_logout_test.dart` |
 
 ## CP-MOB-AUTH-010 — El logout local se completa aunque el backend no responda
@@ -578,11 +578,11 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Resultado esperado | Devuelve `mfaToken`; no se escribe ningún token |
 | Automatizado en | `test/features/auth/data/auth_repository_mfa_test.dart` |
 
-## CP-MOB-AUTH-042 — El segundo paso usa Basic Auth y abre la sesión
+## CP-MOB-AUTH-042 — El segundo paso va sin Authorization y abre la sesión
 
 | Campo | Contenido |
 |---|---|
-| Título | El segundo paso usa Basic Auth y abre la sesión |
+| Título | El segundo paso va sin Authorization y abre la sesión |
 | Tipo / Nivel | unitaria |
 | Prioridad | P0 |
 | Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
@@ -857,6 +857,48 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Datos de prueba | Datos ficticios definidos en el test |
 | Resultado esperado | El código real es aceptado y la autenticadora abre |
 | Automatizado en | Manual |
+
+## CP-MOB-AUTH-062 — Una ruta previa a la sesión identifica la app sin Authorization
+
+| Campo | Contenido |
+|---|---|
+| Título | Una ruta previa a la sesión identifica la app sin Authorization |
+| Tipo / Nivel | integración |
+| Prioridad | P0 |
+| Trazabilidad | Clientes públicos del backend (`X-Client-Id`); `openspec/specs/auth-and-session.md` |
+| Precondiciones | `ApiClient` con adapter HTTP en memoria; access token guardado |
+| Pasos | `POST /auth/nonce` |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Sale con `X-Client-Id: tekoapp-mobile` y sin `Authorization` |
+| Automatizado en | `test/core/api_client/api_client_credentials_test.dart` |
+
+## CP-MOB-AUTH-063 — La renovación va sin Bearer y el reintento lo recupera
+
+| Campo | Contenido |
+|---|---|
+| Título | La renovación va sin Bearer y el reintento lo recupera |
+| Tipo / Nivel | integración |
+| Prioridad | P0 |
+| Trazabilidad | Clientes públicos del backend (`X-Client-Id`); `openspec/specs/auth-and-session.md` |
+| Precondiciones | `ApiClient` con adapter HTTP en memoria; el primer `/auth/scope` responde 401 |
+| Pasos | `GET /auth/scope` |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | `refresh-token` lleva `X-Client-Id` sin `Authorization`; el reintento lleva el Bearer nuevo |
+| Automatizado en | `test/core/api_client/api_client_credentials_test.dart` |
+
+## CP-MOB-AUTH-064 — Ninguna de las rutas previas a la sesión lleva Authorization
+
+| Campo | Contenido |
+|---|---|
+| Título | Ninguna de las rutas previas a la sesión lleva Authorization |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | Clientes públicos del backend (`X-Client-Id`); `openspec/specs/auth-and-session.md` |
+| Precondiciones | Secure storage simulado |
+| Pasos | Pasar cada ruta de `publicClientPaths` por el interceptor, con un Bearer previo |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Se quita `Authorization`, se agrega `X-Client-Id` y no se lee el token |
+| Automatizado en | `test/core/auth/bearer_auth_interceptor_test.dart` |
 
 ## Defectos asociados
 
