@@ -1,3 +1,9 @@
+## [1.3.0-develop.18](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.17...v1.3.0-develop.18) (2026-12-31)
+
+### Features
+
+* **auth:** verificación en dos pasos con TOTP ([#108](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/108)) ([ea05bf9](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/ea05bf9d7587f21f83f18919761ebc99ee354ecd))
+
 ## [1.3.0-develop.17](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.16...v1.3.0-develop.17) (2026-12-30)
 
 ### Features
