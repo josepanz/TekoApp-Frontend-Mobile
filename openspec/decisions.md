@@ -1425,3 +1425,16 @@ JavaScript. Dependencia nueva: `webview_flutter` `^4.14.1`.
   falsa y nunca hablan con guardian.
 
 **Estado**: implementado; falta probarlo en un dispositivo real.
+
+## QR de la verificación en dos pasos — 2026-12-30
+
+**Decisión**: el QR del alta de MFA se dibuja con `qr_flutter` `^4.1.0` a partir del `otpauthUri`
+que entrega el backend.
+
+- **Por qué**: Dart puro (sin código nativo, no toca `gradle.lockfile` ni permisos), licencia
+  BSD-3 y una sola transitiva (`qr`). La última versión es de 2023; el uso es un widget estático.
+- **Sin "compartir" los códigos de recuperación**: solo copiar. Compartir pediría `share_plus`
+  (dependencia nativa) y mandaría los códigos a otra app.
+- **Autenticadora en el mismo teléfono**: botón que abre `otpauth://` con `url_launcher`, más la
+  clave copiable si ninguna app lo atiende.
+

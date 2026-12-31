@@ -564,6 +564,300 @@ Nota: el equivalente real contra backend local son los flujos Maestro CP-MOB-AUT
 | Resultado esperado | El widget se ve y entrega el token; con host no permitido aparece el aviso a los 90 s |
 | Automatizado en | Manual |
 
+## CP-MOB-AUTH-041 — Con MFA el login no guarda tokens y devuelve el desafío
+
+| Campo | Contenido |
+|---|---|
+| Título | Con MFA el login no guarda tokens y devuelve el desafío |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Login con `mfaRequired` |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Devuelve `mfaToken`; no se escribe ningún token |
+| Automatizado en | `test/features/auth/data/auth_repository_mfa_test.dart` |
+
+## CP-MOB-AUTH-042 — El segundo paso usa Basic Auth y abre la sesión
+
+| Campo | Contenido |
+|---|---|
+| Título | El segundo paso usa Basic Auth y abre la sesión |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Enviar código o código de recuperación |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Body con uno solo; se guarda el accessToken |
+| Automatizado en | `test/features/auth/data/auth_repository_mfa_test.dart` |
+
+## CP-MOB-AUTH-043 — Los errores del segundo paso se distinguen
+
+| Campo | Contenido |
+|---|---|
+| Título | Los errores del segundo paso se distinguen |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Responder 401, 429, 503 y sin red |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Cada uno produce su fallo |
+| Automatizado en | `test/features/auth/data/auth_repository_mfa_test.dart` |
+
+## CP-MOB-AUTH-044 — Un 401 del segundo paso no dispara refresh
+
+| Campo | Contenido |
+|---|---|
+| Título | Un 401 del segundo paso no dispara refresh |
+| Tipo / Nivel | unitaria |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | 401 en `/auth/login/mfa` |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | No se llama a refresh-token |
+| Automatizado en | `test/core/auth/refresh_token_interceptor_test.dart` |
+
+## CP-MOB-AUTH-045 — Lee el estado, da de alta y obtiene códigos
+
+| Campo | Contenido |
+|---|---|
+| Título | Lee el estado, da de alta y obtiene códigos |
+| Tipo / Nivel | unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Estado, enroll, confirm y regenerar |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Contrato respetado; contraseña cifrada |
+| Automatizado en | `test/features/auth/data/mfa_repository_test.dart` |
+
+## CP-MOB-AUTH-046 — Desactiva con un solo segundo factor
+
+| Campo | Contenido |
+|---|---|
+| Título | Desactiva con un solo segundo factor |
+| Tipo / Nivel | unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Desactivar con código y con recuperación |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Body con uno solo |
+| Automatizado en | `test/features/auth/data/mfa_repository_test.dart` |
+
+## CP-MOB-AUTH-047 — Clasifica los errores de administración
+
+| Campo | Contenido |
+|---|---|
+| Título | Clasifica los errores de administración |
+| Tipo / Nivel | unitaria |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | 400, 409, 429, 503, 500 y sin red |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Fallo específico; espera tomada de details o Retry-After |
+| Automatizado en | `test/features/auth/data/mfa_repository_test.dart` |
+
+## CP-MOB-AUTH-048 — Pide el código y recién entonces entra
+
+| Campo | Contenido |
+|---|---|
+| Título | Pide el código y recién entonces entra |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Login, ver el paso, enviar 6 dígitos |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Teclado numérico, autofill y llegada a home |
+| Automatizado en | `test/features/auth/widgets/mfa_login_test.dart` |
+
+## CP-MOB-AUTH-049 — Ingresa con código de recuperación
+
+| Campo | Contenido |
+|---|---|
+| Título | Ingresa con código de recuperación |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Cambiar de modo y enviar |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Se manda `recoveryCode` |
+| Automatizado en | `test/features/auth/widgets/mfa_login_test.dart` |
+
+## CP-MOB-AUTH-050 — Código incorrecto, bloqueo o sin red dejan reintentar
+
+| Campo | Contenido |
+|---|---|
+| Título | Código incorrecto, bloqueo o sin red dejan reintentar |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Enviar un código rechazado |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Sigue en el paso con el mensaje |
+| Automatizado en | `test/features/auth/widgets/mfa_login_test.dart` |
+
+## CP-MOB-AUTH-051 — Desafío vencido vuelve a la contraseña
+
+| Campo | Contenido |
+|---|---|
+| Título | Desafío vencido vuelve a la contraseña |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Responder `MFA_CHALLENGE_EXPIRED` |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Formulario con aviso y contraseña vacía |
+| Automatizado en | `test/features/auth/widgets/mfa_login_test.dart` |
+
+## CP-MOB-AUTH-052 — Biometría con MFA: pide código; el opt-in funciona tras MFA
+
+| Campo | Contenido |
+|---|---|
+| Título | Biometría con MFA: pide código; el opt-in funciona tras MFA |
+| Tipo / Nivel | widget |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Activar opt-in tras MFA; ingresar con biometría |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Se guarda el opt-in; la biometría pasa por el código |
+| Automatizado en | `test/features/auth/widgets/mfa_login_test.dart` |
+
+## CP-MOB-AUTH-053 — Activa la verificación de punta a punta
+
+| Campo | Contenido |
+|---|---|
+| Título | Activa la verificación de punta a punta |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Contraseña, QR, código, guardar códigos |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | No se sale sin confirmar "Los guardé" |
+| Automatizado en | `test/features/auth/widgets/two_step_verification_screen_test.dart` |
+
+## CP-MOB-AUTH-054 — Avisa si no hay app autenticadora
+
+| Campo | Contenido |
+|---|---|
+| Título | Avisa si no hay app autenticadora |
+| Tipo / Nivel | widget |
+| Prioridad | P2 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Abrir `otpauth://` sin app |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Aviso de error |
+| Automatizado en | `test/features/auth/widgets/two_step_verification_screen_test.dart` |
+
+## CP-MOB-AUTH-055 — Contraseña incorrecta o alta vencida
+
+| Campo | Contenido |
+|---|---|
+| Título | Contraseña incorrecta o alta vencida |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Rechazos en enroll y confirm |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Mensaje y vuelta al inicio |
+| Automatizado en | `test/features/auth/widgets/two_step_verification_screen_test.dart` |
+
+## CP-MOB-AUTH-056 — Desactiva y genera códigos nuevos
+
+| Campo | Contenido |
+|---|---|
+| Título | Desactiva y genera códigos nuevos |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Completar cada formulario |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Estado actualizado o códigos nuevos |
+| Automatizado en | `test/features/auth/widgets/two_step_verification_screen_test.dart` |
+
+## CP-MOB-AUTH-057 — Demasiados intentos informa la espera
+
+| Campo | Contenido |
+|---|---|
+| Título | Demasiados intentos informa la espera |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | 429 al desactivar |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Muestra los minutos |
+| Automatizado en | `test/features/auth/widgets/two_step_verification_screen_test.dart` |
+
+## CP-MOB-AUTH-058 — Error al leer el estado permite reintentar
+
+| Campo | Contenido |
+|---|---|
+| Título | Error al leer el estado permite reintentar |
+| Tipo / Nivel | widget |
+| Prioridad | P2 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Fallar `GET /auth/mfa` y reintentar |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Carga el estado |
+| Automatizado en | `test/features/auth/widgets/two_step_verification_screen_test.dart` |
+
+## CP-MOB-AUTH-059 — Acceso desde Mi perfil
+
+| Campo | Contenido |
+|---|---|
+| Título | Acceso desde Mi perfil |
+| Tipo / Nivel | widget |
+| Prioridad | P1 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Tocar "Verificación en dos pasos" |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Abre la pantalla |
+| Automatizado en | `test/features/profile/widgets/profile_screen_test.dart` |
+
+## CP-MOB-AUTH-060 — `/login/mfa` sin desafío vuelve a `/login`
+
+| Campo | Contenido |
+|---|---|
+| Título | `/login/mfa` sin desafío vuelve a `/login` |
+| Tipo / Nivel | widget |
+| Prioridad | P2 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | Navegar sin `extra` |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | Redirige |
+| Automatizado en | `test/app_redirect_test.dart` |
+
+## CP-MOB-AUTH-061 — Alta e ingreso con una app autenticadora real
+
+| Campo | Contenido |
+|---|---|
+| Título | Alta e ingreso con una app autenticadora real |
+| Tipo / Nivel | e2e manual (pendiente, sin ejecutar) |
+| Prioridad | P0 |
+| Trazabilidad | AUTH-1: MFA TOTP; `openspec/specs/auth-and-session.md`, sección Verificación en dos pasos |
+| Precondiciones | Repositorios o Dio mockeados; sin backend real |
+| Pasos | 1. Activar en un Android e iOS físicos. 2. Escanear el QR y usar `otpauth://`. 3. Salir e ingresar con código y con biometría. |
+| Datos de prueba | Datos ficticios definidos en el test |
+| Resultado esperado | El código real es aceptado y la autenticadora abre |
+| Automatizado en | Manual |
+
 ## Defectos asociados
 
 | ID | Severidad | Detectado en | Descripción | Estado |
