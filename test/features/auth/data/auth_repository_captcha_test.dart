@@ -71,7 +71,7 @@ void main() {
         options: any(named: 'options'),
       ),
     ).thenAnswer((invocation) async {
-      sent = invocation.namedArguments[#options] as Options;
+      sent = invocation.namedArguments[#options] as Options?;
       if (error != null) throw error;
       return ok('/auth/login', {'login': false});
     });
@@ -85,7 +85,7 @@ void main() {
         options: any(named: 'options'),
       ),
     ).thenAnswer((invocation) async {
-      sent = invocation.namedArguments[#options] as Options;
+      sent = invocation.namedArguments[#options] as Options?;
       if (error != null) throw error;
       return ok('/onboarding', {'accepted': true});
     });
@@ -125,10 +125,10 @@ void main() {
     stubRegister();
 
     await login();
-    expect(sent!.headers, isNot(contains('X-Captcha-Token')));
+    expect(sent?.headers?['X-Captcha-Token'], isNull);
 
     await register();
-    expect(sent!.headers, isNot(contains('X-Captcha-Token')));
+    expect(sent?.headers?['X-Captcha-Token'], isNull);
   });
 
   test('login distingue CAPTCHA_REQUIRED y CAPTCHA_UNAVAILABLE', () async {

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client.dart';
 
 /// Responde a todo en memoria y registra los headers con los que salió cada request.
@@ -44,6 +45,7 @@ void main() {
   late ApiClient apiClient;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     var token = 'token-viejo';
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(storage, (call) async {
