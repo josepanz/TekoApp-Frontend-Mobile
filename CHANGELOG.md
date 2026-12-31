@@ -1,3 +1,9 @@
+## [2.0.0-develop.2](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.1...v2.0.0-develop.2) (2026-12-31)
+
+### Features
+
+* **security:** captcha en el pago y en el alta de solicitudes ([#110](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/110)) ([5b9278b](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/5b9278b795cb5f8903cd4fda132e77370c1847df)), closes [tekoapp/TekoApp-Backend#96](https://github.com/tekoapp/TekoApp-Backend/issues/96)
+
 ## [2.0.0-develop.1](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v1.3.0-develop.18...v2.0.0-develop.1) (2026-12-31)
 
 ### ⚠ BREAKING CHANGES
