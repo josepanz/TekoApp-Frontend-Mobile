@@ -1438,3 +1438,11 @@ que entrega el backend.
 - **Autenticadora en el mismo teléfono**: botón que abre `otpauth://` con `url_launcher`, más la
   clave copiable si ninguna app lo atiende.
 
+## Cliente público sin secreto — 2026-12-31
+
+El backend deja de aceptar credenciales Basic estáticas. Mobile pasa a ser un cliente público: en
+las rutas previas a la sesión manda `X-Client-Id` (`CLIENT_ID`, default `tekoapp-mobile`) y ningún
+`Authorization`. `refresh-token` y `logout` se autentican además con la cookie `refreshToken`, como
+antes. Reemplaza al secreto embebido y a los dart-defines `BASIC_AUTH_*`; la ofuscación de release
+(I-02) se mantiene. `X-Client-Id` identifica, no autentica: la defensa es del backend (captcha,
+límites de uso, bloqueo).

@@ -126,21 +126,16 @@ por fases — es un complemento para ese flujo de trabajo, no una fuente de verd
 
 ### Levantar la app
 
-Los endpoints pre-login (`/auth/nonce`, `/auth/login`, `/auth/public-key`) exigen Basic Auth de
-**cliente** (no de usuario) — el mismo mecanismo que ya usa `TekoApp-Web`
-(`BasicAuthGuard`/`ApiClientCredential` del backend). Hoy `TekoApp-Backend/prisma/seed.ts` solo
-siembra el cliente `tekoapp-web` (clientId `tekoapp-web`, secret `WEB_CLIENT_SECRET` o
-`dev-only-change-me` si no está seteada) — reusarlo para desarrollo local hasta que el backend
-sume un client id propio de mobile:
+La app es un **cliente público**: no lleva ningún secreto. En las rutas previas a la sesión se
+identifica con la cabecera `X-Client-Id` (dart-define `CLIENT_ID`, default `tekoapp-mobile`) y sin
+`Authorization`; el backend tiene que listar ese valor en `PUBLIC_CLIENT_IDS`.
 
 ```bash
 # Emulador/dispositivo Android, apuntando al backend local (10.0.2.2 = alias del host desde el
 # emulador Android; en un dispositivo físico o iOS Simulator, reemplazar por la IP LAN de la
 # máquina que corre el backend, ej. 192.168.1.50)
 flutter run \
-  --dart-define=API_BASE_URL=http://10.0.2.2:3000/tekoapp-backend/api \
-  --dart-define=BASIC_AUTH_CLIENT_ID=tekoapp-web \
-  --dart-define=BASIC_AUTH_CLIENT_SECRET=dev-only-change-me
+  --dart-define=API_BASE_URL=http://10.0.2.2:3000/tekoapp-backend/api
 ```
 
 Opcional: `--dart-define=CAPTCHA_HOST=<host>` (default `teko-app-frontend-web.vercel.app`) es el
@@ -165,9 +160,7 @@ hostname con el que se carga el widget de captcha; tiene que estar permitido en 
 ```bash
 open -a Simulator
 flutter run \
-  --dart-define=API_BASE_URL=http://localhost:3000/tekoapp-backend/api \
-  --dart-define=BASIC_AUTH_CLIENT_ID=tekoapp-web \
-  --dart-define=BASIC_AUTH_CLIENT_SECRET=dev-only-change-me
+  --dart-define=API_BASE_URL=http://localhost:3000/tekoapp-backend/api
 ```
 
 **Dispositivo físico**: conectar por USB, confiar en la computadora desde el teléfono, abrir

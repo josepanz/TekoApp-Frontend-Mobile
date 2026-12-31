@@ -7,8 +7,8 @@ import '../../../core/api_client/api_client.dart';
 import '../models/profile_failure.dart';
 
 /// Autoedición de perfil (`PUT /auth/me`) y avatar (`POST /uploads/avatar`) — ambos requieren
-/// sesión (Bearer, adjuntado solo por `BearerAuthInterceptor` de `ApiClient`, ningún Basic Auth
-/// de cliente acá). Ver `openspec/project.md` sobre `avatarKey` (persistido) vs `avatarUrl`
+/// sesión (Bearer, adjuntado solo por `BearerAuthInterceptor` de `ApiClient`).
+/// Ver `openspec/project.md` sobre `avatarKey` (persistido) vs `avatarUrl`
 /// (resuelta, nunca persistida).
 class ProfileRepository {
   ProfileRepository(this._apiClient);

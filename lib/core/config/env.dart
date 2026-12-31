@@ -14,16 +14,12 @@ class Env {
     defaultValue: 'http://10.0.2.2:3000/tekoapp-backend/api',
   );
 
-  /// Secret de Basic Auth de *cliente* (no de usuario) que exigen los endpoints pre-login
-  /// (`/auth/nonce`, `/auth/login`, `/auth/public-key`, ver `BasicAuthGuard` del backend). Mobile
-  /// no tiene servidor propio para ocultarlo (ver `.agents/rules/auth.md`, "Qué NO replicar del
-  /// BFF de TekoApp-Web") — vive en el binario/config de la app, asumido extraíble con esfuerzo de
-  /// reversing, igual que cualquier secret embebido en un cliente móvil.
-  static const String basicAuthClientId = String.fromEnvironment(
-    'BASIC_AUTH_CLIENT_ID',
-  );
-  static const String basicAuthClientSecret = String.fromEnvironment(
-    'BASIC_AUTH_CLIENT_SECRET',
+  /// Identificador público de la app, enviado en `X-Client-Id` en las rutas previas a la sesión
+  /// (ver `core/auth/public_client_routes.dart`). No es un secreto: el backend lo admite si figura
+  /// en su `PUBLIC_CLIENT_IDS`.
+  static const String clientId = String.fromEnvironment(
+    'CLIENT_ID',
+    defaultValue: 'tekoapp-mobile',
   );
 
   /// Hostname de la página (ficticia) que aloja el widget de captcha dentro del WebView. Tiene que

@@ -6,7 +6,7 @@
 ## Nunca cuestionar el contrato del backend
 
 Login = `POST /auth/nonce` → cifrar `{password, nonce}` con RSA-OAEP (clave pública del backend)
-→ `POST /auth/login` con Basic Auth de cliente + `{email, encryptedPassword}`. Es una decisión ya
+→ `POST /auth/login` con `X-Client-Id` (sin `Authorization`) + `{email, encryptedPassword}`. Es una decisión ya
 tomada y probada en producción del lado backend — implementarlo tal cual, no simplificar a un
 login "normal" sin nonce ni cifrado.
 
@@ -42,10 +42,9 @@ también falla, cerrar sesión y navegar a login (nunca un loop de reintentos).
 
 ## Qué NO replicar del BFF de `TekoApp-Web`
 
-Mobile no tiene un servidor intermedio — el secreto de cliente (Basic Auth) vive en el
-binario/config de la app, no server-side. Documentar esto como limitación conocida en
-`decisions.md` cuando se decida cómo manejarlo (ofuscación, verificación de integridad de la app,
-etc.) — no ignorarlo ni asumir que es tan seguro como el secreto server-side de `TekoApp-Web`.
+Mobile no tiene un servidor intermedio: es un cliente público y **no embebe secretos**. En las
+rutas previas a la sesión manda `X-Client-Id` y ningún `Authorization`; una ruta nueva de ese tipo
+se agrega a `publicClientPaths` (`lib/core/auth/public_client_routes.dart`).
 
 ## Guardrail de rama — a partir de esta sesión
 

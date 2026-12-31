@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'client_basic_auth.dart';
+import 'public_client_routes.dart';
 import 'token_storage_keys.dart';
 
 /// Resultado de un refresh: el access token nuevo, o el error transitorio (red, 429, 5xx) que no
@@ -11,7 +11,7 @@ import 'token_storage_keys.dart';
 typedef _RefreshOutcome = ({String? accessToken, DioException? transientError});
 
 /// Refresh automático (ver `openspec/specs/auth-and-session.md`): un 401 en cualquier request que
-/// no sea el propio login/nonce/refresh-token/public-key/logout dispara `POST /auth/refresh-token` una
+/// no sea una ruta previa a la sesión ([publicClientPaths]) dispara `POST /auth/refresh-token` una
 /// sola vez (el cookie jar de `ApiClient` ya adjunta la cookie `refreshToken` sola, ver
 /// `openspec/decisions.md`) y reintenta el request original.
 ///
@@ -45,26 +45,11 @@ class RefreshTokenInterceptor extends Interceptor {
   /// esperan este mismo resultado en vez de disparar un segundo request.
   Completer<_RefreshOutcome>? _refreshCompleter;
 
-  // Comparan contra `RequestOptions.path` (el string relativo que cada call-site pasa a
-  // `dio.get/post(...)`), NO contra la URL absoluta. Desde que `/v1` vive en el `baseUrl` de
-  // `ApiClient` (ver `api_client.dart`) y ya no se escribe a mano por call-site, estos paths van
-  // SIN el prefijo — si alguno de los cuatro vuelve a llevar `/v1` a mano, esta lista deja de
-  // matchear en silencio y el interceptor intentaría refrescar sobre su propio login/refresh.
-  static const _excludedPaths = {
-    '/auth/captcha-config',
-    '/auth/login',
-    '/auth/login/mfa',
-    '/auth/nonce',
-    '/auth/public-key',
-    '/auth/refresh-token',
-    '/auth/logout',
-  };
-
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     final path = err.requestOptions.path;
     if (err.response?.statusCode != 401 ||
-        _excludedPaths.contains(path) ||
+        publicClientPaths.contains(path) ||
         err.requestOptions.extra[_retriedKey] == true) {
       return handler.next(err);
     }
@@ -107,7 +92,6 @@ class RefreshTokenInterceptor extends Interceptor {
     try {
       final refreshResponse = await _dio.post<Map<String, dynamic>>(
         '/auth/refresh-token',
-        options: ClientBasicAuth.options(),
       );
       final newAccessToken = refreshResponse.data?['accessToken'] as String?;
       if (newAccessToken != null) {

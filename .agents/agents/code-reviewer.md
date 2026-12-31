@@ -14,7 +14,7 @@
 
 ## Checklist (run in order)
 
-1. CRITICAL: hardcoded secret (client Basic Auth secret, API keys) committed in Dart source
+1. CRITICAL: hardcoded secret (client secrets, API keys) committed in Dart source
 2. CRITICAL: `id` interno (no `referenceId`) usado en una ruta de `go_router` o persistido como
    identificador de UI
 3. CRITICAL: `avatarUrl` persistido más allá de la sesión/pantalla actual (debe ser `avatarKey`)

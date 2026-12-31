@@ -128,7 +128,7 @@ void main() {
     );
   });
 
-  test('el código se envía con Basic Auth de cliente y abre la sesión',
+  test('el código se envía sin Authorization propio y abre la sesión',
       () async {
     // Arrange
     stubMfa(data: {'login': true, 'accessToken': 'at'});
@@ -141,10 +141,7 @@ void main() {
     expect(result.success, isTrue);
     final sent = sentToMfa();
     expect(sent[0], {'mfaToken': 'tk', 'code': '123456'});
-    expect(
-      (sent[1] as Options).headers!['Authorization'],
-      startsWith('Basic '),
-    );
+    expect(sent[1], isNull);
     verify(
       () => secureStorage.write(
         key: TokenStorageKeys.accessToken,

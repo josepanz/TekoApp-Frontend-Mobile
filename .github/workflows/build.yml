@@ -71,22 +71,14 @@ jobs:
 
       # --debug: sin keystore de release configurado todavía. Cambiar a `--release` con
       # `key.properties` (desde secrets, uno por ambiente) cuando exista la cuenta de Play Console.
-      # BASIC_AUTH_CLIENT_ID/SECRET: credencial de ApiClientCredential (BasicAuthGuard) que exigen
-      # /auth/nonce, /auth/public-key, /auth/login y /onboarding — sin esto el build corre pero
-      # cualquier request pre-login del backend responde 401 INVALID_CLIENT_ID (ver
-      # TekoApp-Backend/prisma/seed.ts, clientId "tekoapp-mobile").
       - name: Build APK debug
         env:
           TARGET_ENV: ${{ inputs.environment }}
           API_URL: ${{ steps.env.outputs.api_base_url }}
-          BASIC_AUTH_CLIENT_ID: ${{ secrets.BASIC_AUTH_CLIENT_ID }}
-          BASIC_AUTH_CLIENT_SECRET: ${{ secrets.BASIC_AUTH_CLIENT_SECRET }}
         run: |
           flutter build apk --debug \
             --dart-define=API_BASE_URL=$API_URL \
-            --dart-define=APP_ENVIRONMENT=$TARGET_ENV \
-            --dart-define=BASIC_AUTH_CLIENT_ID=$BASIC_AUTH_CLIENT_ID \
-            --dart-define=BASIC_AUTH_CLIENT_SECRET=$BASIC_AUTH_CLIENT_SECRET
+            --dart-define=APP_ENVIRONMENT=$TARGET_ENV
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -127,11 +119,7 @@ jobs:
         env:
           TARGET_ENV: ${{ inputs.environment }}
           API_URL: ${{ steps.env.outputs.api_base_url }}
-          BASIC_AUTH_CLIENT_ID: ${{ secrets.BASIC_AUTH_CLIENT_ID }}
-          BASIC_AUTH_CLIENT_SECRET: ${{ secrets.BASIC_AUTH_CLIENT_SECRET }}
         run: |
           flutter build ios --simulator --no-codesign \
             --dart-define=API_BASE_URL=$API_URL \
-            --dart-define=APP_ENVIRONMENT=$TARGET_ENV \
-            --dart-define=BASIC_AUTH_CLIENT_ID=$BASIC_AUTH_CLIENT_ID \
-            --dart-define=BASIC_AUTH_CLIENT_SECRET=$BASIC_AUTH_CLIENT_SECRET
+            --dart-define=APP_ENVIRONMENT=$TARGET_ENV
