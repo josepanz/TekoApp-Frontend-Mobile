@@ -223,8 +223,11 @@ void main() {
     // Arrange
     final captchaView = FakeCaptchaView();
     when(
-      () => dio.post<Map<String, dynamic>>('/services',
-          data: any(named: 'data'), options: any(named: 'options')),
+      () => dio.post<Map<String, dynamic>>(
+        '/services',
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+      ),
     ).thenAnswer(
       (_) async => Response(
         requestOptions: RequestOptions(path: '/services'),
