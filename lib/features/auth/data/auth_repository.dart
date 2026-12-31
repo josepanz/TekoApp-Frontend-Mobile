@@ -6,7 +6,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../core/api_client/api_client.dart';
-import '../../../core/auth/client_basic_auth.dart';
 import '../../../core/auth/rsa_encryptor.dart';
 import '../../../core/auth/token_storage_keys.dart';
 import '../../../core/auth/user_summary.dart';
@@ -15,9 +14,9 @@ import '../models/login_result.dart';
 import '../models/register_failure.dart';
 import '../models/scope_failure.dart';
 
-/// Llamadas a `/auth/*` — equivalente a `features/auth` en TekoApp-Web, pero sin BFF: acá el
-/// secret de Basic Auth de cliente vive en la config de la app, no server-side (ver
-/// `.agents/rules/auth.md`, sección "Qué NO replicar del BFF de TekoApp-Web").
+/// Llamadas a `/auth/*` — equivalente a `features/auth` en TekoApp-Web, pero sin BFF: la app es un
+/// cliente público sin secreto y el interceptor de credenciales la identifica en las rutas previas
+/// a la sesión (ver `core/auth/public_client_routes.dart`).
 class AuthRepository {
   AuthRepository(
     this._apiClient, {
@@ -50,7 +49,6 @@ class AuthRepository {
     try {
       await _apiClient.raw.post<dynamic>(
         '/auth/logout',
-        options: ClientBasicAuth.options(),
         cancelToken: cancelToken,
       );
     } on DioException catch (error) {
@@ -125,7 +123,6 @@ class AuthRepository {
   Future<String> fetchPublicKeyPem() async {
     final response = await _apiClient.raw.get<Map<String, dynamic>>(
       '/auth/public-key',
-      options: ClientBasicAuth.options(),
     );
     return response.data!['publicKeyPem'] as String;
   }
@@ -134,7 +131,6 @@ class AuthRepository {
   Future<String> fetchNonce() async {
     final response = await _apiClient.raw.post<Map<String, dynamic>>(
       '/auth/nonce',
-      options: ClientBasicAuth.options(),
     );
     return response.data!['nonce'] as String;
   }
@@ -154,7 +150,7 @@ class AuthRepository {
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
         '/auth/login',
         data: {'email': email, 'encryptedPassword': encryptedPassword},
-        options: _publicOptions(captchaToken),
+        options: _captchaOptions(captchaToken),
       );
 
       // Con MFA todavía no hay sesión: solo el desafío para `loginWithMfa`.
@@ -188,7 +184,6 @@ class AuthRepository {
           if (code != null) 'code': code,
           if (recoveryCode != null) 'recoveryCode': recoveryCode,
         },
-        options: ClientBasicAuth.options(),
       );
       return _openSession(response.data);
     } on DioException catch (error) {
@@ -258,7 +253,7 @@ class AuthRepository {
           'confirmPassword': encryptor.encryptValue(confirmPassword),
           'acceptTerms': acceptTerms,
         },
-        options: _publicOptions(captchaToken),
+        options: _captchaOptions(captchaToken),
       );
     } on DioException catch (error) {
       throw _classifyRegister(error);
@@ -299,14 +294,10 @@ class AuthRepository {
     }
   }
 
-  /// Basic Auth de cliente y, si hubo desafío, el token de captcha de un solo uso.
-  Options _publicOptions(String? captchaToken) {
-    final options = ClientBasicAuth.options();
-    if (captchaToken != null) {
-      options.headers!['X-Captcha-Token'] = captchaToken;
-    }
-    return options;
-  }
+  /// El token de captcha de un solo uso, si hubo desafío.
+  Options? _captchaOptions(String? captchaToken) => captchaToken == null
+      ? null
+      : Options(headers: {'X-Captcha-Token': captchaToken});
 
   /// `CAPTCHA_REQUIRED` solo vale con 403 y `CAPTCHA_UNAVAILABLE` solo con 503.
   String? _captchaErrorCode(DioException error) {

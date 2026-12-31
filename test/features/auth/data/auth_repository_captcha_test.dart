@@ -114,7 +114,7 @@ void main() {
 
     await login(token: 'gct1.a');
     expect(sent!.headers!['X-Captcha-Token'], 'gct1.a');
-    expect(sent!.headers!['Authorization'], startsWith('Basic '));
+    expect(sent!.headers!.containsKey('Authorization'), isFalse);
 
     await register(token: 'gct1.b');
     expect(sent!.headers!['X-Captcha-Token'], 'gct1.b');

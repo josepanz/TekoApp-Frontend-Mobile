@@ -557,7 +557,7 @@ void main() {
           statusCode: 204,
         );
 
-    test('llama a POST /auth/logout con el Basic Auth del cliente', () async {
+    test('llama a POST /auth/logout sin Authorization propio', () async {
       // Arrange
       stubLogout((_) async => noContent());
 
@@ -571,8 +571,8 @@ void main() {
           options: captureAny(named: 'options'),
           cancelToken: any(named: 'cancelToken'),
         ),
-      ).captured.single as Options;
-      expect(options.headers!['Authorization'], startsWith('Basic '));
+      ).captured.single;
+      expect(options, isNull);
     });
 
     for (final status in [null, 401, 500]) {

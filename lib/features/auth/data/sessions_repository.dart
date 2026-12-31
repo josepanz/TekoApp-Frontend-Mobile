@@ -5,7 +5,7 @@ import '../models/auth_session.dart';
 import '../models/session_failure.dart';
 
 /// `/auth/sessions` — sesiones activas de la cuenta. Todo el árbol usa el Bearer del usuario
-/// (ver `BearerAuthInterceptor`), sin Basic Auth de cliente.
+/// (ver `BearerAuthInterceptor`).
 class SessionsRepository {
   SessionsRepository(this._apiClient);
 
