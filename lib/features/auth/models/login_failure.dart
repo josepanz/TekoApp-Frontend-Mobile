@@ -71,3 +71,13 @@ class CaptchaRequiredFailure extends LoginFailure {
 class CaptchaUnavailableFailure extends LoginFailure {
   const CaptchaUnavailableFailure();
 }
+
+/// 401 `MFA_INVALID_CODE` — segundo factor incorrecto; el desafío sigue vigente.
+class MfaInvalidCodeFailure extends LoginFailure {
+  const MfaInvalidCodeFailure();
+}
+
+/// 401 `MFA_CHALLENGE_EXPIRED` — hay que volver al paso de correo y contraseña.
+class MfaChallengeExpiredFailure extends LoginFailure {
+  const MfaChallengeExpiredFailure();
+}

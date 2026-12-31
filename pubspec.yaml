@@ -103,6 +103,9 @@ dependencies:
   # openspec/decisions.md ("Captcha de guardian en un WebView"). Paquete oficial de flutter.dev.
   webview_flutter: ^4.14.1
 
+  # QR del alta de la verificación en dos pasos (otpauth://) — Dart puro, sin código nativo.
+  qr_flutter: ^4.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -149,11 +149,7 @@ class AuthRepository {
     String? captchaToken,
   }) async {
     try {
-      final publicKeyPem = await fetchPublicKeyPem();
-      final nonce = await fetchNonce();
-      final encryptedPassword = RsaEncryptor(
-        publicKeyPem,
-      ).encryptLoginPayload(password: password, nonce: nonce);
+      final encryptedPassword = await encryptPassword(password);
 
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
         '/auth/login',
@@ -161,21 +157,76 @@ class AuthRepository {
         options: _publicOptions(captchaToken),
       );
 
-      final accessToken = response.data?['accessToken'] as String?;
-      if (accessToken != null) {
-        await _secureStorage.write(
-          key: TokenStorageKeys.accessToken,
-          value: accessToken,
+      // Con MFA todavía no hay sesión: solo el desafío para `loginWithMfa`.
+      if (response.data?['mfaRequired'] == true) {
+        return LoginResult(
+          success: false,
+          mfaToken: response.data!['mfaToken'] as String,
         );
       }
 
-      return LoginResult(
-        success: response.data?['login'] as bool? ?? false,
-        accessToken: accessToken,
-      );
+      return _openSession(response.data);
     } on DioException catch (error) {
       throw _classifyLogin(error);
     }
+  }
+
+  /// `POST /auth/login/mfa`: segundo paso del login, sin captcha. Se manda exactamente uno entre
+  /// [code] (TOTP) y [recoveryCode]. No se envía `rememberMe`: el backend conserva el del primer
+  /// paso.
+  Future<LoginResult> loginWithMfa({
+    required String mfaToken,
+    String? code,
+    String? recoveryCode,
+  }) async {
+    assert((code == null) != (recoveryCode == null));
+    try {
+      final response = await _apiClient.raw.post<Map<String, dynamic>>(
+        '/auth/login/mfa',
+        data: {
+          'mfaToken': mfaToken,
+          if (code != null) 'code': code,
+          if (recoveryCode != null) 'recoveryCode': recoveryCode,
+        },
+        options: ClientBasicAuth.options(),
+      );
+      return _openSession(response.data);
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 401) {
+        switch (_errorCode(error)) {
+          case 'MFA_INVALID_CODE':
+            throw const MfaInvalidCodeFailure();
+          case 'MFA_CHALLENGE_EXPIRED':
+            throw const MfaChallengeExpiredFailure();
+        }
+      }
+      throw _classifyLogin(error);
+    }
+  }
+
+  /// Pide clave pública y nonce de un solo uso y cifra `{password, nonce}`: el mismo formato que
+  /// exigen el login y la reautenticación del MFA.
+  Future<String> encryptPassword(String password) async {
+    final publicKeyPem = await fetchPublicKeyPem();
+    final nonce = await fetchNonce();
+    return RsaEncryptor(
+      publicKeyPem,
+    ).encryptLoginPayload(password: password, nonce: nonce);
+  }
+
+  /// Persiste el `accessToken` de un login completado.
+  Future<LoginResult> _openSession(Map<String, dynamic>? data) async {
+    final accessToken = data?['accessToken'] as String?;
+    if (accessToken != null) {
+      await _secureStorage.write(
+        key: TokenStorageKeys.accessToken,
+        value: accessToken,
+      );
+    }
+    return LoginResult(
+      success: data?['login'] as bool? ?? false,
+      accessToken: accessToken,
+    );
   }
 
   /// `POST /onboarding` (registro público, sin sesión). El 202 es igual si el correo es nuevo o ya
@@ -267,6 +318,12 @@ class AuthRepository {
       (503, 'CAPTCHA_UNAVAILABLE') => 'CAPTCHA_UNAVAILABLE',
       _ => null,
     };
+  }
+
+  Object? _errorCode(DioException error) {
+    final body = error.response?.data;
+    final errorBody = body is Map ? body['error'] : null;
+    return errorBody is Map ? errorBody['errorCode'] : null;
   }
 
   /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` → bloqueo temporal por intentos fallidos. Un 429 sin ese

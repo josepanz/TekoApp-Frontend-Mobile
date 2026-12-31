@@ -311,4 +311,36 @@ void main() {
       expect(find.byType(ProfessionalOnboardingScreen), findsNothing);
     },
   );
+
+  // CP-MOB-AUTH-060: sin desafío no hay segundo paso que completar.
+  testWidgets('/login/mfa sin desafío vuelve a /login', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          networkSmokeCheckProvider.overrideWith((ref) async => const []),
+          localeControllerProvider.overrideWith(
+            () => _FixedLocaleController(null),
+          ),
+          biometricDeviceSupportedProvider.overrideWith((ref) async => false),
+          onForegroundMessageProvider.overrideWithValue(
+            () => const Stream.empty(),
+          ),
+          onMessageOpenedAppProvider.overrideWithValue(
+            () => const Stream.empty(),
+          ),
+          initialPushMessageReaderProvider.overrideWithValue(() async => null),
+          sessionProvider.overrideWith(
+            () => _FixedSessionNotifier(const SessionUnauthenticated()),
+          ),
+        ],
+        child: const TekoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    GoRouter.of(tester.element(find.byType(LoginScreen))).go('/login/mfa');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
 }

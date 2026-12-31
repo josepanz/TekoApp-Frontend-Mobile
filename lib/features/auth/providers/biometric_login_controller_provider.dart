@@ -12,6 +12,10 @@ import 'auth_repository_provider.dart';
 /// `.agents/rules/flutter-architecture.md`), mismo `AsyncValue<void>` que `LoginController` para
 /// que `login_screen.dart` pueda reusar el mismo patrón de `ref.listen` (loading → éxito navega).
 class BiometricLoginController extends AsyncNotifier<void> {
+  /// Desafío del segundo factor: la biometría repite el login con contraseña, así que una cuenta
+  /// con MFA también tiene que completarlo.
+  String? mfaToken;
+
   @override
   FutureOr<void> build() {}
 
@@ -47,6 +51,7 @@ class BiometricLoginController extends AsyncNotifier<void> {
   }
 
   Future<void> _login(String? captchaToken) async {
+    mfaToken = null;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final repository = ref.read(authRepositoryProvider);
@@ -62,6 +67,9 @@ class BiometricLoginController extends AsyncNotifier<void> {
         password: credentials.password,
         captchaToken: captchaToken,
       );
+      mfaToken = result.mfaToken;
+      if (mfaToken != null) return;
+
       if (!result.success) {
         throw const InvalidCredentialsFailure();
       }

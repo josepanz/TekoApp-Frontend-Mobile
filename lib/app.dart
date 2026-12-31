@@ -14,8 +14,10 @@ import 'features/contracts/widgets/contract_preview_screen.dart';
 import 'features/contracts/widgets/my_contracts_screen.dart';
 import 'features/notifications/widgets/push_notification_gateway.dart';
 import 'features/auth/widgets/login_screen.dart';
+import 'features/auth/widgets/mfa_login_screen.dart';
 import 'features/auth/widgets/register_screen.dart';
 import 'features/auth/widgets/sessions_screen.dart';
+import 'features/auth/widgets/two_step_verification_screen.dart';
 import 'features/home/widgets/home_screen.dart';
 import 'features/legal_consents/widgets/consent_gateway.dart';
 import 'features/legal_consents/widgets/legal_consent_screen.dart';
@@ -49,6 +51,7 @@ const _protectedPaths = {
   '/perfil/privacidad-y-datos',
   '/perfil/eliminar-cuenta',
   '/perfil/sesiones',
+  '/perfil/dos-pasos',
   '/legal/consentimiento',
   '/solicitar',
   '/mapa/cercanos',
@@ -135,6 +138,13 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      // El desafío viaja en `extra` (nunca en la URL); sin él no hay nada que completar.
+      GoRoute(
+        path: '/login/mfa',
+        redirect: (context, state) => state.extra is String ? null : '/login',
+        builder: (context, state) =>
+            MfaLoginScreen(mfaToken: state.extra! as String),
+      ),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
@@ -154,6 +164,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/perfil/sesiones',
         builder: (context, state) => const SessionsScreen(),
+      ),
+      GoRoute(
+        path: '/perfil/dos-pasos',
+        builder: (context, state) => const TwoStepVerificationScreen(),
       ),
       GoRoute(
         path: '/legal/consentimiento',

@@ -318,6 +318,25 @@ void main() {
     );
   });
 
+  test('no intenta refrescar cuando el 401 viene del segundo paso del login',
+      () async {
+    // Arrange
+    final error = unauthorizedError('/auth/login/mfa');
+
+    // Act
+    interceptor.onError(error, handler);
+    await pumpEventQueue();
+
+    // Assert
+    verify(() => handler.next(error)).called(1);
+    verifyNever(
+      () => dio.post<Map<String, dynamic>>(
+        any(),
+        options: any(named: 'options'),
+      ),
+    );
+  });
+
   group('rotación y expiración de la sesión (cliente HTTP real)', () {
     late _FakeBackend backend;
     late int expirations;

@@ -10,6 +10,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tekoapp_mobile/features/auth/data/mfa_repository.dart';
+import 'package:tekoapp_mobile/features/auth/models/mfa_status.dart';
+import 'package:tekoapp_mobile/features/auth/providers/mfa_repository_provider.dart';
+import 'package:tekoapp_mobile/features/auth/widgets/two_step_verification_screen.dart';
 import 'package:tekoapp_mobile/app.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
@@ -49,6 +53,8 @@ class _FixedSessionNotifier extends SessionNotifier {
 }
 
 /// Mismo motivo — `LocaleController` real llama a `SharedPreferences`.
+class _MockMfaRepository extends Mock implements MfaRepository {}
+
 class _FixedLocaleController extends LocaleController {
   _FixedLocaleController(this._fixed);
   Locale? _fixed;
@@ -153,6 +159,49 @@ void main() {
 
     // Assert
     expect(find.byType(SessionsScreen), findsOneWidget);
+  });
+
+  // CP-MOB-AUTH-059: el acceso a la verificación en dos pasos está en Mi perfil.
+  testWidgets('abre Verificación en dos pasos desde Mi perfil', (tester) async {
+    // Arrange
+    final mfa = _MockMfaRepository();
+    when(() => mfa.fetchStatus()).thenAnswer(
+      (_) async => const MfaStatus(enabled: false, recoveryCodesRemaining: 0),
+    );
+    const user = UserSummary(
+      referenceId: 'ref-1',
+      email: 'ana@test.com',
+      firstName: 'Ana',
+      lastName: 'Pérez',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          networkSmokeCheckProvider.overrideWith((ref) async => const []),
+          localeControllerProvider.overrideWith(
+            () => _FixedLocaleController(null),
+          ),
+          ..._pushMessagingTestOverrides,
+          mfaRepositoryProvider.overrideWithValue(mfa),
+          sessionProvider.overrideWith(
+            () => _FixedSessionNotifier(const SessionAuthenticated(user)),
+          ),
+        ],
+        child: const TekoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).go('/perfil');
+    await tester.pumpAndSettle();
+
+    // Act
+    final button = find.byKey(const Key('profile_two_step_button'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byType(TwoStepVerificationScreen), findsOneWidget);
   });
 
   testWidgets(
