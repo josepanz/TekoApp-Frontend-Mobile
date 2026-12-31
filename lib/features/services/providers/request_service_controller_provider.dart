@@ -23,6 +23,7 @@ class RequestServiceController extends AsyncNotifier<void> {
     required String address,
     bool aiAssisted = false,
     String? aiNote,
+    String? captchaToken,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
@@ -37,6 +38,7 @@ class RequestServiceController extends AsyncNotifier<void> {
             latitude: latitude,
             longitude: longitude,
             address: address,
+            captchaToken: captchaToken,
           );
 
       if (aiAssisted) {

@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tekoapp_mobile/core/captcha/captcha_config.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
 import 'package:tekoapp_mobile/core/location/current_location_provider.dart';
@@ -13,6 +14,8 @@ import 'package:tekoapp_mobile/features/categories/providers/categories_provider
 import 'package:tekoapp_mobile/features/categories/providers/service_types_provider.dart';
 import 'package:tekoapp_mobile/features/services/widgets/request_service_screen.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
+
+import '../../../helpers/fake_captcha.dart';
 
 class _MockDio extends Mock implements Dio {}
 
@@ -34,6 +37,8 @@ Future<void> _pumpScreen(
   WidgetTester tester, {
   required _MockDio dio,
   required CurrentPositionFetcher locationFetcher,
+  CaptchaConfig captcha = CaptchaConfig.off,
+  FakeCaptchaView? captchaView,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -42,6 +47,8 @@ Future<void> _pumpScreen(
         categoriesProvider.overrideWith((ref) async => [_category]),
         serviceTypesProvider.overrideWith((ref) async => [_serviceType]),
         currentPositionFetcherProvider.overrideWithValue(locationFetcher),
+        captchaConfigOverride(captcha),
+        if (captchaView != null) captchaView.override,
       ],
       child: MaterialApp(
         locale: const Locale('es'),
@@ -207,6 +214,106 @@ void main() {
 
     // Assert
     expect(find.byType(RequestServiceScreen), findsNothing);
+  });
+
+  testWidgets('CP-MOB-PAY-CAP-005 con captcha pide el desafío y manda el token',
+      (
+    tester,
+  ) async {
+    // Arrange
+    final captchaView = FakeCaptchaView();
+    when(
+      () => dio.post<Map<String, dynamic>>(
+        '/services',
+        data: any(named: 'data'),
+        options: any(named: 'options'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/services'),
+        data: {
+          'id': 1,
+          'referenceId': 'service-uuid-1',
+          'userId': 1,
+          'professionalId': null,
+          'categoryId': 3,
+          'serviceTypeId': 4,
+          'title': 'Reparación',
+          'description': 'Necesito una reparación',
+          'status': 'PENDING',
+          'latitude': -25.2,
+          'longitude': -57.5,
+          'address': 'Calle 1',
+          'images': <String>[],
+          'isUrgent': false,
+          'createdAt': '2026-08-08T10:00:00.000Z',
+          'users': {
+            'id': 10,
+            'referenceId': 'client-uuid-1',
+            'firstName': 'Ana',
+            'lastName': 'Gómez',
+            'email': 'ana@example.com',
+          },
+        },
+      ),
+    );
+    await _pumpScreen(
+      tester,
+      dio: dio,
+      locationFetcher: () async =>
+          const DeviceLatLng(latitude: -25.2, longitude: -57.5),
+      captcha: const CaptchaConfig(
+        mode: CaptchaMode.off,
+        siteKey: 'sk_test',
+        issuer: 'https://guardian.test',
+        actionModes: {'service_create': CaptchaMode.enforce},
+      ),
+      captchaView: captchaView,
+    );
+
+    // Act
+    await tester.tap(find.byKey(const Key('request_service_category_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plomería').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('request_service_type_field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Instalación').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Título'),
+      'Reparación',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Descripción'),
+      'Necesito una reparación',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Dirección'),
+      'Calle 1',
+    );
+    await tester.tap(find.byKey(const Key('request_service_locate_button')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('request_service_submit_button')),
+    );
+    await tester.tap(find.byKey(const Key('request_service_submit_button')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('fake_captcha_solve')));
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byType(RequestServiceScreen), findsNothing);
+    expect(captchaView.requests.last.action, 'service_create');
+    final options = verify(
+      () => dio.post<Map<String, dynamic>>(
+        '/services',
+        data: any(named: 'data'),
+        options: captureAny(named: 'options'),
+      ),
+    ).captured.single as Options;
+    expect(options.headers?['X-Captcha-Token'], 'token-1');
   });
 
   testWidgets(

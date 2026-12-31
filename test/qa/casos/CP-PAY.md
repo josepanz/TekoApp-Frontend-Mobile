@@ -43,3 +43,13 @@ Todos son automatizados (unitaria/widget, Dio mockeado). Los flujos Maestro de p
 | CP-MOB-PAY-043 | Reembolso sin `referenceId` no navega | unitaria | P2 | ruta nula | `push_notification_payload_test.dart` · un reembolso sin referenceId no navega |
 | CP-MOB-PAY-044 | El aviso de cobro no abre el detalle del cliente | unitaria | P1 | `payment_collected` sin ruta | `push_notification_payload_test.dart` · payment_collected no abre el detalle del pago del cliente |
 | CP-MOB-PAY-045 | Un `referenceId` que no es UUID no navega | unitaria | P1 | ruta nula | `push_notification_payload_test.dart` · no interpola un referenceId que no sea un UUID |
+
+## Captcha en pago y alta de solicitudes (2026-12-31)
+
+| ID | Título | Tipo | Prio | Resultado esperado | Automatizado en |
+|---|---|---|---|---|---|
+| CP-MOB-PAY-CAP-001 | Cada acción con sesión usa su modo | unitaria | P0 | desafío solo para la acción activa | `captcha_session_actions_test.dart` |
+| CP-MOB-PAY-CAP-002 | El alta de servicio viaja como `service_create` | unitaria | P0 | nombre de acción correcto | `captcha_session_actions_test.dart` |
+| CP-MOB-PAY-CAP-003 | Backend sin `actionModes` | unitaria | P1 | no pide captcha en pago ni alta | `captcha_session_actions_test.dart` |
+| CP-MOB-PAY-CAP-004 | Rechazo del captcha y 429 | unitaria | P0 | fallos tipados distintos | `captcha_session_actions_test.dart` |
+| CP-MOB-PAY-CAP-005 | Pedir un servicio con captcha activo | widget | P0 | abre el desafío y manda `X-Captcha-Token` | `request_service_screen_test.dart` |

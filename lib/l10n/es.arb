@@ -105,6 +105,7 @@
   "requestServiceLocationPermissionDenied": "Necesitamos permiso de ubicación para continuar",
   "requestServiceSubmit": "Confirmar",
   "requestServiceErrorValidation": "Revisá los datos ingresados",
+  "requestServiceErrorRateLimited": "Demasiadas solicitudes. Esperá un momento e intentá de nuevo",
   "requestServiceErrorServiceUnavailable": "No se pudo crear el servicio — intentá de nuevo en unos minutos",
   "requestServiceCatalogError": "No se pudo cargar el catálogo",
   "myServicesTitle": "Mis servicios",

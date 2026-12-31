@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/captcha/captcha_config.dart';
+import '../../../core/captcha/captcha_sheet.dart';
 import '../../../core/location/current_location_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_state_view.dart';
@@ -38,6 +40,7 @@ class _RequestServiceScreenState extends ConsumerState<RequestServiceScreen> {
   bool _isLocating = false;
   bool _locationMissing = false;
   bool _aiAssisted = false;
+  bool _preparingCaptcha = false;
 
   @override
   void dispose() {
@@ -68,13 +71,20 @@ class _RequestServiceScreenState extends ConsumerState<RequestServiceScreen> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final isFormValid = _formKey.currentState?.validate() == true;
     final location = _location;
     setState(() => _locationMissing = location == null);
-    if (!isFormValid || location == null) return;
+    if (!isFormValid || location == null || _preparingCaptcha) return;
 
-    ref.read(requestServiceControllerProvider.notifier).submit(
+    setState(() => _preparingCaptcha = true);
+    final captcha =
+        await requestCaptcha(context, ref, CaptchaAction.serviceCreate);
+    if (!mounted) return;
+    setState(() => _preparingCaptcha = false);
+    if (captcha is! CaptchaPassed) return;
+
+    await ref.read(requestServiceControllerProvider.notifier).submit(
           title: _titleController.text.trim(),
           description: _descriptionController.text.trim(),
           categoryId: _selectedCategory!.id,
@@ -84,6 +94,7 @@ class _RequestServiceScreenState extends ConsumerState<RequestServiceScreen> {
           address: _addressController.text.trim(),
           aiAssisted: _aiAssisted,
           aiNote: _aiNoteController.text.trim(),
+          captchaToken: captcha.token,
         );
   }
 
@@ -100,6 +111,9 @@ class _RequestServiceScreenState extends ConsumerState<RequestServiceScreen> {
     return switch (error) {
       ServiceValidationFailure() => l10n.requestServiceErrorValidation,
       ConsentDeclinedFailure() => l10n.userContentConsentDeclined,
+      ServiceCaptchaRequiredFailure() => l10n.captchaErrorRequired,
+      ServiceCaptchaUnavailableFailure() => l10n.captchaErrorUnavailable,
+      ServiceRateLimitedFailure() => l10n.requestServiceErrorRateLimited,
       _ => l10n.requestServiceErrorServiceUnavailable,
     };
   }

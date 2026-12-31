@@ -22,3 +22,18 @@ class ServiceConflictFailure extends ServiceFailure {
 class ServiceServiceUnavailableFailure extends ServiceFailure {
   const ServiceServiceUnavailableFailure();
 }
+
+/// 403 `CAPTCHA_REQUIRED`: falta el token o fue rechazado.
+class ServiceCaptchaRequiredFailure extends ServiceFailure {
+  const ServiceCaptchaRequiredFailure();
+}
+
+/// 503 `CAPTCHA_UNAVAILABLE`: no se pudo verificar el captcha.
+class ServiceCaptchaUnavailableFailure extends ServiceFailure {
+  const ServiceCaptchaUnavailableFailure();
+}
+
+/// 429: se superó el cupo de peticiones.
+class ServiceRateLimitedFailure extends ServiceFailure {
+  const ServiceRateLimitedFailure();
+}

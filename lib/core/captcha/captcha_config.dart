@@ -2,11 +2,26 @@
 /// pedirlo. Ver `openspec/specs/auth-and-session.md`, "Captcha".
 library;
 
-/// Acciones de los formularios públicos; guardian firma el nombre dentro del token.
+/// Acciones con captcha; guardian firma el nombre dentro del token.
 ///
-/// La app hoy solo tiene [login] y [register]; [reset] y [email] quedan para cuando tenga
-/// recuperación de contraseña o reenvío de correos.
-enum CaptchaAction { login, register, reset, email }
+/// La app usa [login], [register], [payment] y [serviceCreate]; [reset] y [email] quedan para
+/// cuando tenga recuperación de contraseña o reenvío de correos.
+enum CaptchaAction {
+  login('login'),
+  register('register'),
+  reset('reset'),
+  email('email'),
+  payment('payment', hasOwnMode: true),
+  serviceCreate('service_create', hasOwnMode: true);
+
+  const CaptchaAction(this.wireName, {this.hasOwnMode = false});
+
+  /// Clave en `actions` y `actionModes` de `captcha-config`.
+  final String wireName;
+
+  /// Acción con sesión: su modo sale de `actionModes`, no de `mode`.
+  final bool hasOwnMode;
+}
 
 /// `off`: no se pide nada. `shadow`: se pide y el backend solo observa. `enforce`: se exige.
 enum CaptchaMode { off, shadow, enforce }
@@ -17,6 +32,7 @@ class CaptchaConfig {
     this.siteKey,
     this.issuer,
     this.actions = const <String, Object?>{},
+    this.actionModes = const <String, CaptchaMode>{},
   });
 
   static const off = CaptchaConfig(mode: CaptchaMode.off);
@@ -24,11 +40,8 @@ class CaptchaConfig {
   /// Cualquier forma inesperada equivale a `off`: el backend es quien exige el token.
   factory CaptchaConfig.fromJson(Object? json) {
     if (json is! Map) return off;
-    final mode = switch (json['mode']) {
-      'shadow' => CaptchaMode.shadow,
-      'enforce' => CaptchaMode.enforce,
-      _ => CaptchaMode.off,
-    };
+    final mode = _modeOf(json['mode']);
+    final actionModes = json['actionModes'];
     final siteKey = json['siteKey'];
     final issuer = json['issuer'];
     final actions = json['actions'];
@@ -39,8 +52,17 @@ class CaptchaConfig {
       actions: actions is Map
           ? actions.map((key, value) => MapEntry('$key', value))
           : const <String, Object?>{},
+      actionModes: actionModes is Map
+          ? actionModes.map((key, value) => MapEntry('$key', _modeOf(value)))
+          : const <String, CaptchaMode>{},
     );
   }
+
+  static CaptchaMode _modeOf(Object? value) => switch (value) {
+        'shadow' => CaptchaMode.shadow,
+        'enforce' => CaptchaMode.enforce,
+        _ => CaptchaMode.off,
+      };
 
   final CaptchaMode mode;
   final String? siteKey;
@@ -51,17 +73,26 @@ class CaptchaConfig {
   /// Por flujo: el nombre de la acción en guardian, o `false` si ese flujo no pide captcha.
   final Map<String, Object?> actions;
 
+  /// Por acción con sesión; un backend que no lo publica no exige captcha en ellas.
+  final Map<String, CaptchaMode> actionModes;
+
+  CaptchaMode modeFor(CaptchaAction action) => action.hasOwnMode
+      ? actionModes[action.wireName] ?? CaptchaMode.off
+      : mode;
+
   static final _actionName = RegExp(r'^[a-z][a-z0-9_-]{0,31}$');
 
   /// Nombre de la acción a resolver, o `null` si no corresponde mostrar el desafío.
   String? challengeFor(CaptchaAction action) {
-    if (mode == CaptchaMode.off || siteKey == null || issuer == null) {
+    if (modeFor(action) == CaptchaMode.off ||
+        siteKey == null ||
+        issuer == null) {
       return null;
     }
-    final value = actions[action.name];
+    final value = actions[action.wireName];
     if (value == false) return null;
     if (value is String && _actionName.hasMatch(value)) return value;
-    return action.name;
+    return action.wireName;
   }
 
   /// Solo `https` (o `http` contra la máquina local, para desarrollo).
