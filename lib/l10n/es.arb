@@ -784,5 +784,75 @@
   "captchaErrorRequired": "Completá la verificación de seguridad e intentá de nuevo",
   "captchaErrorUnavailable": "La verificación de seguridad no está disponible; probá en unos minutos",
   "captchaRetry": "Reintentar",
-  "captchaCancel": "Cancelar"
+  "captchaCancel": "Cancelar",
+  "profileLinkTwoStep": "Verificación en dos pasos",
+  "mfaTitle": "Verificación en dos pasos",
+  "mfaLoginCodeHint": "Ingresá el código de 6 dígitos de tu app autenticadora.",
+  "mfaLoginRecoveryHint": "Ingresá uno de tus códigos de recuperación. Cada código sirve una sola vez.",
+  "mfaCodeLabel": "Código de 6 dígitos",
+  "mfaCodeRequired": "Ingresá los 6 dígitos",
+  "mfaRecoveryCodeLabel": "Código de recuperación",
+  "mfaRecoveryCodeRequired": "Ingresá un código de recuperación",
+  "mfaUseRecoveryCode": "Usar un código de recuperación",
+  "mfaUseCode": "Usar el código de la app",
+  "mfaLoginSubmit": "Verificar",
+  "mfaLoginExpired": "Venció el tiempo para verificar el código. Ingresá de nuevo.",
+  "mfaErrorInvalidCode": "Código incorrecto. Probá de nuevo.",
+  "mfaErrorInvalidPassword": "Contraseña incorrecta",
+  "mfaErrorInvalidPasswordOrCode": "Contraseña o código incorrectos",
+  "mfaErrorAlreadyEnabled": "La verificación en dos pasos ya está activa",
+  "mfaErrorNotPending": "La activación venció o se reemplazó. Empezá de nuevo.",
+  "mfaErrorNotEnabled": "La verificación en dos pasos no está activa",
+  "mfaErrorTooManyAttempts": "{minutes, plural, =1{Demasiados intentos. Probá de nuevo en 1 minuto.} other{Demasiados intentos. Probá de nuevo en {minutes} minutos.}}",
+  "@mfaErrorTooManyAttempts": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaErrorTooManyAttemptsNoTime": "Demasiados intentos. Probá de nuevo más tarde.",
+  "mfaErrorUnavailable": "La verificación en dos pasos no está disponible en este momento",
+  "mfaErrorNoConnection": "Sin conexión. Revisá tu internet e intentá de nuevo.",
+  "mfaErrorService": "No pudimos completar la acción. Intentá de nuevo en unos minutos.",
+  "mfaStatusError": "No pudimos consultar el estado de la verificación",
+  "mfaStatusDisabled": "Desactivada",
+  "mfaStatusEnabled": "Activada",
+  "mfaIntro": "Sumá un código de una app autenticadora al ingresar. Para activarla, confirmá tu contraseña.",
+  "mfaEnableButton": "Activar",
+  "mfaScanHint": "Escaneá el código QR con tu app autenticadora. Si la tenés en este teléfono, copiá la clave o abrila directamente.",
+  "mfaQrLabel": "Código QR para la app autenticadora",
+  "mfaSecretLabel": "Clave para cargar a mano",
+  "mfaCopySecret": "Copiar clave",
+  "mfaOpenAuthenticator": "Abrir en app autenticadora",
+  "mfaOpenAuthenticatorError": "No encontramos una app autenticadora en este dispositivo",
+  "mfaConfirmButton": "Confirmar",
+  "mfaCancel": "Cancelar",
+  "mfaRecoveryCodesTitle": "Tus códigos de recuperación",
+  "mfaRecoveryCodesHint": "Guardalos en un lugar seguro: sirven para ingresar si perdés el teléfono. Se muestran una sola vez.",
+  "mfaCopyCodes": "Copiar códigos",
+  "mfaCodesSaved": "Los guardé",
+  "mfaDone": "Listo",
+  "mfaCopied": "Copiado",
+  "mfaEnabledSince": "Activa desde el {date}",
+  "@mfaEnabledSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mfaRecoveryCodesRemaining": "{count, plural, =0{No te quedan códigos de recuperación.} =1{Te queda 1 código de recuperación.} other{Te quedan {count} códigos de recuperación.}}",
+  "@mfaRecoveryCodesRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaRegenerateButton": "Generar códigos nuevos",
+  "mfaRegenerateHint": "Los códigos anteriores dejan de servir. Confirmá con el código de tu app.",
+  "mfaDisableButton": "Desactivar",
+  "mfaDisableHint": "Para desactivarla confirmá tu contraseña y un código.",
+  "mfaDisabledNotice": "Verificación en dos pasos desactivada"
 }

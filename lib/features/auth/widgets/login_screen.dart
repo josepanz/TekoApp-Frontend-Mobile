@@ -15,6 +15,8 @@ import '../providers/biometric_login_available_provider.dart';
 import '../providers/biometric_login_controller_provider.dart';
 import '../providers/biometric_opt_in_controller_provider.dart';
 import '../providers/login_controller_provider.dart';
+import 'login_error_message.dart';
+import 'mfa_login_screen.dart';
 
 /// Login real (ver `openspec/specs/auth-and-session.md`): 3 estados de error visualmente
 /// distinguidos (credenciales inválidas / sin conexión / servidor no disponible) — nunca
@@ -47,8 +49,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// El desafío se reabre solo una vez por envío ante un `CAPTCHA_REQUIRED`.
   bool _captchaRetried = false;
 
+  /// `true` si el paso del segundo factor venció y hay que volver a ingresar.
+  bool _mfaExpired = false;
+
   void _submit() {
     if (_formKey.currentState?.validate() != true) return;
+    setState(() => _mfaExpired = false);
     _captchaRetried = false;
     unawaited(_send());
   }
@@ -88,23 +94,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
-  String _errorMessage(AppLocalizations l10n, Object? error) {
-    return switch (error) {
-      InvalidCredentialsFailure() => l10n.loginErrorInvalidCredentials,
-      AccountLockedFailure(:final retryAfterMinutes) =>
-        retryAfterMinutes == null
-            ? l10n.loginErrorAccountLockedNoTime
-            : l10n.loginErrorAccountLocked(retryAfterMinutes),
-      RateLimitedFailure(:final retryAfterSeconds) => retryAfterSeconds == null
-          ? l10n.loginErrorRateLimitedNoTime
-          : l10n.loginErrorRateLimited(retryAfterSeconds),
-      AccountBlockedFailure() => l10n.loginErrorAccountBlocked,
-      CaptchaRequiredFailure() => l10n.captchaErrorRequired,
-      CaptchaUnavailableFailure() => l10n.captchaErrorUnavailable,
-      NoConnectionFailure() => l10n.loginErrorNoConnection,
-      ServiceUnavailableFailure() => l10n.loginErrorServiceUnavailable,
-      _ => l10n.loginErrorServiceUnavailable,
-    };
+  /// Segundo factor: abre el paso de verificación y, si se completa, sigue con [onSuccess]. Si el
+  /// desafío venció, se vuelve a este formulario pidiendo ingresar de nuevo.
+  Future<void> _handleMfaStep(
+    String mfaToken, {
+    required Future<void> Function() onSuccess,
+  }) async {
+    final outcome = await context.push<MfaLoginOutcome>(
+      '/login/mfa',
+      extra: mfaToken,
+    );
+    if (!mounted) return;
+    switch (outcome) {
+      case MfaLoginOutcome.success:
+        await onSuccess();
+      case MfaLoginOutcome.expired:
+        _passwordController.clear();
+        setState(() => _mfaExpired = true);
+      case null:
+        break;
+    }
   }
 
   /// Tras un login normal exitoso (nunca en la restauración transparente de sesión al abrir la
@@ -178,7 +187,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.listen<AsyncValue<void>>(loginControllerProvider, (previous, next) {
       final wasLoading = previous?.isLoading ?? false;
       if (wasLoading && !next.isLoading && !next.hasError) {
-        unawaited(_handleLoginSuccess());
+        final mfaToken = ref.read(loginControllerProvider.notifier).mfaToken;
+        unawaited(
+          mfaToken == null
+              ? _handleLoginSuccess()
+              : _handleMfaStep(mfaToken, onSuccess: _handleLoginSuccess),
+        );
       }
       if (wasLoading &&
           !next.isLoading &&
@@ -195,7 +209,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ) {
       final wasLoading = previous?.isLoading ?? false;
       if (wasLoading && !next.isLoading && !next.hasError) {
-        context.go('/');
+        final mfaToken =
+            ref.read(biometricLoginControllerProvider.notifier).mfaToken;
+        if (mfaToken == null) {
+          context.go('/');
+        } else {
+          unawaited(
+            _handleMfaStep(mfaToken, onSuccess: () async => context.go('/')),
+          );
+        }
       }
     });
 
@@ -257,10 +279,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           Semantics(
                             identifier: 'auth.login.error_message',
                             child: Text(
-                              _errorMessage(l10n, loginState.error),
+                              loginErrorMessage(l10n, loginState.error),
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.error,
                               ),
+                            ),
+                          ),
+                        ],
+                        if (_mfaExpired) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.mfaLoginExpired,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
                             ),
                           ),
                         ],
@@ -303,7 +334,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         if (biometricLoginState.hasError) ...[
                           const SizedBox(height: 12),
                           Text(
-                            _errorMessage(l10n, biometricLoginState.error),
+                            loginErrorMessage(l10n, biometricLoginState.error),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),

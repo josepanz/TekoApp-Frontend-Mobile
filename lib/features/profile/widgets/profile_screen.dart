@@ -404,6 +404,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               TekoButton(
+                key: const Key('profile_two_step_button'),
+                semanticsIdentifier: 'profile.profile.two_step_button',
+                label: l10n.profileLinkTwoStep,
+                variant: TekoButtonVariant.ghost,
+                onPressed: () => context.push('/perfil/dos-pasos'),
+              ),
+              const SizedBox(height: 12),
+              TekoButton(
                 key: const Key('profile_logout_button'),
                 semanticsIdentifier: 'profile.profile.logout_button',
                 label: l10n.logout,

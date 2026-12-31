@@ -5,8 +5,12 @@ class LoginResult {
   const LoginResult({
     required this.success,
     this.accessToken,
+    this.mfaToken,
   });
 
   final bool success;
   final String? accessToken;
+
+  /// Desafío del segundo factor; si viene, todavía no hay sesión.
+  final String? mfaToken;
 }

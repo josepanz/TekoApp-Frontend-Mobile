@@ -49,6 +49,26 @@
   (dart-define, default `teko-app-frontend-web.vercel.app`): ese host tiene que estar permitido en
   el sitio de guardian.
 
+### Verificación en dos pasos (TOTP, opcional)
+
+- Con MFA, `POST /auth/login` responde `{mfaRequired: true, mfaToken}` sin tokens. La app abre el
+  paso `/login/mfa` (el desafío viaja en memoria, nunca en la URL) y completa con `POST
+  /auth/login/mfa` `{mfaToken, code | recoveryCode}`, con Basic Auth de cliente y sin captcha. No
+  manda `rememberMe`: el backend conserva el del primer paso.
+- 401 `MFA_INVALID_CODE`: reintentar en el mismo paso. 401 `MFA_CHALLENGE_EXPIRED`: volver al
+  formulario, pedir la contraseña de nuevo. 429: mismos mensajes que el login. Un 401 de este
+  endpoint no dispara el refresh automático.
+- El ingreso biométrico repite el login con contraseña, así que una cuenta con MFA **también**
+  pasa por el paso del código.
+- Mi perfil → "Verificación en dos pasos" (`/perfil/dos-pasos`): estado (`GET /auth/mfa`); alta
+  (contraseña cifrada como en el login → QR y clave → código → códigos de recuperación); baja
+  (contraseña más código o código de recuperación); códigos nuevos (código de la app).
+- Los códigos de recuperación se muestran una sola vez: no se puede salir de la pantalla hasta
+  marcar "Los guardé". No se persisten en el dispositivo.
+- Errores de administración: `MFA_INVALID_CREDENTIALS`/`MFA_INVALID_CODE` (400), `MFA_ALREADY_ENABLED`,
+  `MFA_NOT_PENDING`, `MFA_NOT_ENABLED` (409, se recarga el estado), 429 con la espera informada y
+  503 `MFA_UNAVAILABLE`.
+
 ### Sesión activa
 
 - Al abrir la app con tokens guardados: llamar `GET /auth/scope` para traer datos frescos

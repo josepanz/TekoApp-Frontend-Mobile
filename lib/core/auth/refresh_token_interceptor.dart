@@ -53,6 +53,7 @@ class RefreshTokenInterceptor extends Interceptor {
   static const _excludedPaths = {
     '/auth/captcha-config',
     '/auth/login',
+    '/auth/login/mfa',
     '/auth/nonce',
     '/auth/public-key',
     '/auth/refresh-token',

@@ -10,6 +10,9 @@ import 'auth_repository_provider.dart';
 /// `.agents/rules/flutter-architecture.md`). `AsyncValue<void>` porque la pantalla solo necesita
 /// saber loading/error/éxito; los datos de sesión en sí viven en `sessionProvider`.
 class LoginController extends AsyncNotifier<void> {
+  /// Desafío del segundo factor del último envío; `null` si la cuenta no lo pide.
+  String? mfaToken;
+
   @override
   FutureOr<void> build() {}
 
@@ -18,6 +21,7 @@ class LoginController extends AsyncNotifier<void> {
     required String password,
     String? captchaToken,
   }) async {
+    mfaToken = null;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final result = await ref.read(authRepositoryProvider).login(
@@ -25,6 +29,9 @@ class LoginController extends AsyncNotifier<void> {
             password: password,
             captchaToken: captchaToken,
           );
+
+      mfaToken = result.mfaToken;
+      if (mfaToken != null) return;
 
       if (!result.success) {
         throw const InvalidCredentialsFailure();
