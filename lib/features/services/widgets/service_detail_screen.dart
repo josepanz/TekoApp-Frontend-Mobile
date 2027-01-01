@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart' as ll;
 
 import '../../../core/realtime/locations_socket_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/teko_toast.dart';
 import '../../../shared/widgets/ai_disclosure_badge.dart';
 import '../../../shared/widgets/async_state_view.dart';
 import '../../../shared/widgets/teko_badge.dart';
@@ -14,6 +15,7 @@ import '../../../shared/widgets/teko_card.dart';
 import '../../legal_consents/models/ai_disclosure_entity_type.dart';
 import '../../locations/providers/assigned_professional_location_provider.dart';
 import '../../locations/providers/locations_socket_provider.dart';
+import '../../legal_consents/models/consent_declined_failure.dart';
 import '../../ratings/models/rating_failure.dart';
 import '../../ratings/models/rating_type.dart';
 import '../../ratings/providers/rate_controller_provider.dart';
@@ -101,7 +103,7 @@ class _ServiceDetailBody extends StatelessWidget {
               service.professional != null) ...[
             const SizedBox(height: 24),
             _AssignedProfessionalTrackingSection(
-              professionalId: service.professional!.id,
+              professionalReferenceId: service.professional!.referenceId,
             ),
           ],
           if (service.professional != null) ...[
@@ -128,6 +130,7 @@ class _ServiceDetailBody extends StatelessWidget {
             const SizedBox(height: 24),
             TekoButton(
               key: Key('pay_service_button_${service.referenceId}'),
+              semanticsIdentifier: 'services.detail.pay_button',
               label: l10n.payServiceButton,
               onPressed: () =>
                   context.push('/pagos/pagar/${service.referenceId}'),
@@ -152,15 +155,18 @@ class _ServiceDetailBody extends StatelessWidget {
 /// de dejar el mapa congelado en silencio. Vuelve a la normalidad sola (el badge desaparece) en
 /// cuanto el socket reconecta.
 class _AssignedProfessionalTrackingSection extends ConsumerWidget {
-  const _AssignedProfessionalTrackingSection({required this.professionalId});
+  const _AssignedProfessionalTrackingSection({
+    required this.professionalReferenceId,
+  });
 
-  final int professionalId;
+  /// `referenceId` (UUID) del profesional asignado.
+  final String professionalReferenceId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final location = ref.watch(
-      assignedProfessionalLocationProvider(professionalId),
+      assignedProfessionalLocationProvider(professionalReferenceId),
     );
     final position = location.valueOrNull;
     if (position == null) return const SizedBox.shrink();
@@ -199,38 +205,50 @@ class _AssignedProfessionalTrackingSection extends ConsumerWidget {
             ],
           ],
         ),
+        if (position.isApproximate) ...[
+          const SizedBox(height: 4),
+          Text(
+            l10n.serviceDetailTrackingApproximateNotice,
+            key: const Key('assigned_professional_tracking_approximate_notice'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         const SizedBox(height: 8),
         SizedBox(
           height: 220,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: FlutterMap(
-              key: const Key('assigned_professional_tracking_map'),
-              options: MapOptions(
-                initialCenter: ll.LatLng(
-                  position.latitude,
-                  position.longitude,
+            child: Semantics(
+              identifier: 'services.detail.tracking_map',
+              child: FlutterMap(
+                key: const Key('assigned_professional_tracking_map'),
+                options: MapOptions(
+                  initialCenter: ll.LatLng(
+                    position.latitude,
+                    position.longitude,
+                  ),
+                  initialZoom: 14,
                 ),
-                initialZoom: 14,
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.tekoapp.mobile',
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: ll.LatLng(position.latitude, position.longitude),
-                      child: const Icon(
-                        Icons.location_pin,
-                        color: Colors.red,
-                        size: 36,
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.tekoapp.mobile',
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: ll.LatLng(position.latitude, position.longitude),
+                        child: const Icon(
+                          Icons.location_pin,
+                          color: Colors.red,
+                          size: 36,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -266,6 +284,7 @@ class _ServiceRequestsSection extends ConsumerWidget {
       isEmpty: requests != null && requests.isEmpty,
       errorMessage: l10n.serviceRequestsError,
       emptyMessage: l10n.serviceRequestsEmpty,
+      emptyCompact: true,
       builder: (context, requests) => Column(
         children: [
           for (final request in requests)
@@ -289,6 +308,8 @@ class _ServiceRequestsSection extends ConsumerWidget {
                     ),
                     TekoButton(
                       key: Key('view_budgets_${request.referenceId}'),
+                      semanticsIdentifier:
+                          'services.detail.view_budgets_button',
                       label: l10n.serviceRequestViewBudgets,
                       onPressed: () => context.push(
                         '/mis-servicios/$serviceId/solicitudes/${request.referenceId}/presupuestos',
@@ -331,11 +352,16 @@ class _RateProfessionalButton extends ConsumerWidget {
       null => l10n.ratingSuccessMessage,
       RatingValidationFailure(:final backendMessage) =>
         backendMessage ?? l10n.ratingError,
+      ConsentDeclinedFailure() => l10n.userContentConsentDeclined,
       _ => l10n.ratingError,
     };
-    ScaffoldMessenger.of(
+    TekoToast.show(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+      message,
+      variant: state.error == null
+          ? TekoToastVariant.success
+          : TekoToastVariant.error,
+    );
   }
 
   @override
@@ -356,6 +382,7 @@ class _RateProfessionalButton extends ConsumerWidget {
     final rateState = ref.watch(rateControllerProvider);
     return TekoButton(
       key: Key('rate_professional_button_${service.referenceId}'),
+      semanticsIdentifier: 'services.detail.rate_button',
       label: l10n.rateProfessionalButton,
       variant: TekoButtonVariant.outline,
       loading: rateState.isLoading,

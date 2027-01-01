@@ -76,6 +76,8 @@ class _AccountDeletionScreenState extends ConsumerState<AccountDeletionScreen> {
               const SizedBox(height: 24),
               TekoButton(
                 key: const Key('account_deletion_success_back_button'),
+                semanticsIdentifier:
+                    'account_deletion.screen.success_back_button',
                 label: l10n.accountDeletionBackToProfileButton,
                 onPressed: () => context.pop(),
               ),
@@ -134,19 +136,24 @@ class _AccountDeletionScreenState extends ConsumerState<AccountDeletionScreen> {
               ),
             ],
             const SizedBox(height: 24),
-            CheckboxListTile(
-              key: const Key('account_deletion_understood_checkbox'),
-              value: _understood,
-              onChanged: state.isLoading
-                  ? null
-                  : (checked) => setState(() => _understood = checked ?? false),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.accountDeletionConfirmCheckboxLabel),
+            Semantics(
+              identifier: 'account_deletion.screen.understood_checkbox',
+              child: CheckboxListTile(
+                key: const Key('account_deletion_understood_checkbox'),
+                value: _understood,
+                onChanged: state.isLoading
+                    ? null
+                    : (checked) =>
+                        setState(() => _understood = checked ?? false),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.accountDeletionConfirmCheckboxLabel),
+              ),
             ),
             const SizedBox(height: 12),
             TekoButton(
               key: const Key('account_deletion_confirm_button'),
+              semanticsIdentifier: 'account_deletion.screen.confirm_button',
               label: l10n.accountDeletionConfirmButton,
               variant: TekoButtonVariant.destructive,
               loading: state.isLoading,

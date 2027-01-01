@@ -95,8 +95,8 @@ que se toque el modelo de datos del backend.
 1. `POST /auth/nonce` — pide un nonce anti-replay de un solo uso.
 2. Cifrar `{ password, nonce }` con **RSA-OAEP** usando la clave pública del backend
    (`BACKEND_JWT_PUBLIC_KEY`).
-3. `POST /auth/login` con Basic Auth de **cliente** (`clientId:clientSecret` de la app, no del
-   usuario) + `{ email, encryptedPassword }`.
+3. `POST /auth/login` con `X-Client-Id` (cliente público, sin secreto ni `Authorization`) +
+   `{ email, encryptedPassword }`. Lo mismo en todas las rutas previas a la sesión.
 4. Resultado: `accessToken` (~15 min) + `refreshToken` (~12h). Mobile no tiene servidor intermedio
    (a diferencia de TekoApp-Web, que los guarda en cookies httpOnly) — dónde guardarlos de forma
    segura en el dispositivo está pendiente de decidir (ver "Sin decidir todavía").
@@ -135,9 +135,9 @@ actual (bug real ya encontrado y corregido en TekoApp-Web).
 ### Qué NO replicar de TekoApp-Web
 
 TekoApp-Web resuelve varias cosas con un servidor Next.js intermedio (BFF) que mobile no tiene:
-cifrado RSA del lado servidor, Basic Auth sin exponerlo al cliente, cookies httpOnly. Mobile
-necesita el equivalente nativo (el secreto de cliente vive en el binario/config de la app —
-extraíble con suficiente esfuerzo de reversing, es una limitación conocida, no un descuido).
+cifrado RSA del lado servidor, autenticación de cliente confidencial, cookies httpOnly. Mobile es
+un cliente público: no puede guardar un secreto en el binario, así que solo se identifica con
+`X-Client-Id` y el backend protege esas rutas con captcha, límites de uso y bloqueo.
 
 ## Notificaciones push (Firebase Cloud Messaging)
 
@@ -176,15 +176,27 @@ Tres workflows, cada uno con un propósito distinto:
   ver más abajo por qué no en `develop`). Si además existen los secrets de las stores, sube el
   build a Google Play / App Store Connect automáticamente.
 
+- **`security.yml`** (Fase S1) — push a `develop`/`qa`/`master`, PR y cron semanal (lunes). Jobs:
+  **CodeQL** (`actions` y `java-kotlin`; Dart no está soportado por CodeQL), **Semgrep** (reglas
+  del registro `p/secrets`, `p/kotlin`, `p/swift`, `p/github-actions` + reglas propias de
+  `.semgrep/`, falla en ERROR, SARIF a code scanning), **Trivy** `fs` (`pubspec.lock`, Gradle,
+  config y secretos; falla en HIGH/CRITICAL con fix disponible), **osv-scanner** sobre
+  `pubspec.lock` y **gitleaks** sobre toda la historia (`fetch-depth: 0`, config en
+  `.gitleaks.toml`). El release (`release.yml`, job `sbom`) adjunta un **SBOM CycloneDX**
+  (`tekoapp-mobile-<version>.cdx.json`) al GitHub Release.
+- **Dependabot** (`.github/dependabot.yml`): `pub`, `gradle` (`android/`), `github-actions` y
+  `npm` (tooling de release), semanal, minors/patches agrupados, prefijo `chore(deps)`.
+- Todas las acciones de terceros van **fijadas por SHA** (el tag queda en el comentario) y cada
+  workflow declara `permissions:` mínimos. `pubspec.lock` se versiona (es una app) para que los
+  escáneres y Dependabot lo lean.
+
 ### Cómo queda el release sin ningún secret cargado (estado de hoy)
 
-`release.yml` funciona igual — crea el GitHub Release y adjunta APK/AAB firmados con la **key de
-debug** (el mismo fallback que deja `flutter create` por default: sirve para instalar el APK a
-mano/sideload y para `flutter run --release`, pero **Google Play rechaza un AAB sin firma de
-release real**). El job de iOS directamente no corre (necesita los secrets de certificado, ver
-abajo), así que no hay IPA hasta que se carguen. Los jobs de publicación a las stores tampoco
-corren sin sus secrets — todo el pipeline es aditivo: cargás un grupo de secrets y esa parte se
-activa sola, sin tocar el workflow.
+`release.yml` necesita los 4 secrets de firma de Android: sin ellos el build de release falla (no se
+publica un APK firmado con la key de debug). El job de iOS directamente no corre sin sus secrets de
+certificado, así que no hay IPA hasta que se carguen. Los jobs de publicación a las stores tampoco
+corren sin sus secrets. Junto al APK se publica su `.sha256`, que la app verifica antes de instalar
+una actualización (ver `openspec/specs/app-version-update.md`).
 
 ### Secrets a cargar — Android (firma de release)
 
@@ -195,7 +207,7 @@ activa sola, sin tocar el workflow.
 | `ANDROID_KEY_ALIAS` | Alias de la key dentro del keystore | `tekoapp` en el ejemplo de arriba (`-alias`) |
 | `ANDROID_KEY_PASSWORD` | Password de la key (puede ser igual al del keystore) | El que elegiste al correr `keytool` |
 
-Cargar cada uno con `gh secret set <NOMBRE> --repo josepanz/TekoApp-Frontend-Mobile` (pega el valor
+Cargar cada uno con `gh secret set <NOMBRE> --repo tekoapp/TekoApp-Frontend-Mobile` (pega el valor
 oculto) o desde GitHub → Settings → Secrets and variables → Actions → New repository secret.
 
 **Una vez cargados los 4**, `android/app/build.gradle.kts` los usa automáticamente (lee

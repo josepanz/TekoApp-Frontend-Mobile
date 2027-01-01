@@ -19,23 +19,20 @@
    debería mostrar ese mismo mensaje, no inventar uno propio).
 2. **Pagar un servicio completado**: elegir método de pago guardado (o uno nuevo), confirmar monto
    (ya calculado server-side desde `finalAmount` del `Service`), procesar.
-3. **Ver historial de pagos propios** (como cliente: pagos que hice; como profesional: pagos que
-   recibí) con su estado y detalle de transacciones.
-4. **Reembolso**: solo iniciable en pagos `COMPLETED` (regla server-side:
-   `payments.ONLY_COMPLETED_CAN_BE_REFUNDED`), el monto de reembolso no puede exceder el disponible
-   (`payments.REFUND_EXCEEDS_AVAILABLE` — el backend ya soporta reembolsos parciales acumulativos,
-   la UI debe mostrar cuánto queda disponible para reembolsar, no asumir que siempre es el monto
-   total).
+3. **Ver historial de pagos propios** (`GET /payments/me`): los pagos que hice. Los pagos recibidos
+   como profesional no tienen endpoint todavía; la pantalla lo explica.
+4. **Solicitar reembolso** (solo staff reembolsa): sobre un pago propio `COMPLETED` o
+   `PARTIAL_REFUNDED` con saldo, sin otra solicitud pendiente. Motivo obligatorio (10..1000), monto
+   opcional hasta lo reembolsable. Se muestra el estado (pendiente, aprobada, rechazada) con el
+   motivo de staff; una pendiente se puede cancelar.
 
 ## Reglas de negocio a respetar en la UI
 
 - Un pago solo se puede cancelar mientras está PENDING (ver `payments.ONLY_PENDING_CAN_BE_UPDATED`
   / `payments.CANNOT_BE_CANCELLED` en el catálogo i18n del backend) — no ofrecer "cancelar" en un
   pago ya COMPLETED/FAILED.
-- El backend protege reembolsos concurrentes con un lock a nivel de fila (ver `project.md` sobre
-  condiciones de carrera) — un doble tap en "reembolsar" no debería duplicar el reembolso; además
-  de deshabilitar el botón mientras la request está en curso (UX básica), confiar en que el
-  backend rechaza el duplicado si igual llega dos veces.
+- El backend admite una sola solicitud de reembolso pendiente por pago (409); la app deshabilita
+  los botones mientras la request está en curso.
 - **Nunca mostrar ni loguear el número completo de una tarjeta ni datos sensibles de pago** —
   el backend ya devuelve solo datos enmascarados (`details` con últimos 4 dígitos), la app nunca
   debería recibir ni loguear el dato completo en ningún punto.

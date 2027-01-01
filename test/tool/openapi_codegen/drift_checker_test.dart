@@ -142,24 +142,21 @@ class Rating {
               'login': {'type': 'boolean'},
               'accessToken': {'type': 'string', 'nullable': true},
               'refreshToken': {'type': 'string', 'nullable': true},
-              'requiredNewPassword': {'type': 'boolean', 'nullable': true},
             },
             'required': ['login'],
           },
         };
 
-        // Mismo shape que lib/features/auth/models/login_result.dart: sin fromJson, `success`/
-        // `requiresNewPassword` son los nombres Dart de `login`/`requiredNewPassword`.
+        // Mismo shape que lib/features/auth/models/login_result.dart: sin fromJson, `success` es el
+        // nombre Dart de `login`.
         const source = '''
 class LoginResult {
   const LoginResult({
     required this.success,
-    required this.requiresNewPassword,
     this.accessToken,
   });
 
   final bool success;
-  final bool requiresNewPassword;
   final String? accessToken;
 }
 ''';

@@ -9,12 +9,16 @@ class AppRelease {
     required this.version,
     required this.apkDownloadUrl,
     required this.notes,
+    this.sha256Url = '',
   });
 
   final String tagName;
   final Version version;
   final String apkDownloadUrl;
   final String notes;
+
+  /// Asset `<apk>.sha256` del mismo release; vacío si no se publicó (la instalación se rechaza).
+  final String sha256Url;
 
   bool get hasDownloadableApk => apkDownloadUrl.isNotEmpty;
 
@@ -26,16 +30,20 @@ class AppRelease {
         tagName.startsWith('v') ? tagName.substring(1) : tagName;
     final assets = (json['assets'] as List<dynamic>?) ?? [];
     final expectedAssetName = 'tekoapp-mobile-$tagName.apk';
-    final apkAsset = assets.cast<Map<String, dynamic>>().where(
-          (asset) => asset['name'] == expectedAssetName,
-        );
+    String assetUrl(String name) {
+      final matches = assets
+          .cast<Map<String, dynamic>>()
+          .where((asset) => asset['name'] == name);
+      return matches.isEmpty
+          ? ''
+          : matches.first['browser_download_url'] as String;
+    }
 
     return AppRelease(
       tagName: tagName,
       version: Version.parse(versionString),
-      apkDownloadUrl: apkAsset.isEmpty
-          ? ''
-          : apkAsset.first['browser_download_url'] as String,
+      apkDownloadUrl: assetUrl(expectedAssetName),
+      sha256Url: assetUrl('$expectedAssetName.sha256'),
       notes: json['body'] as String? ?? '',
     );
   }
@@ -45,6 +53,7 @@ class AppRelease {
         'version': version.toString(),
         'apkDownloadUrl': apkDownloadUrl,
         'notes': notes,
+        'sha256Url': sha256Url,
       };
 
   factory AppRelease.fromJson(Map<String, dynamic> json) => AppRelease(
@@ -52,5 +61,7 @@ class AppRelease {
         version: Version.parse(json['version'] as String),
         apkDownloadUrl: json['apkDownloadUrl'] as String,
         notes: json['notes'] as String,
+        // Un caché escrito por una versión anterior no trae la clave.
+        sha256Url: json['sha256Url'] as String? ?? '',
       );
 }

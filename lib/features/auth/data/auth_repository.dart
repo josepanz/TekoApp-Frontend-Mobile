@@ -1,42 +1,70 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../../core/api_client/api_client.dart';
-import '../../../core/auth/client_basic_auth.dart';
 import '../../../core/auth/rsa_encryptor.dart';
 import '../../../core/auth/token_storage_keys.dart';
 import '../../../core/auth/user_summary.dart';
 import '../models/login_failure.dart';
 import '../models/login_result.dart';
 import '../models/register_failure.dart';
-import '../models/register_result.dart';
 import '../models/scope_failure.dart';
 
-/// Llamadas a `/auth/*` — equivalente a `features/auth` en TekoApp-Web, pero sin BFF: acá el
-/// secret de Basic Auth de cliente vive en la config de la app, no server-side (ver
-/// `.claude/rules/auth.md`, sección "Qué NO replicar del BFF de TekoApp-Web").
+/// Llamadas a `/auth/*` — equivalente a `features/auth` en TekoApp-Web, pero sin BFF: la app es un
+/// cliente público sin secreto y el interceptor de credenciales la identifica en las rutas previas
+/// a la sesión (ver `core/auth/public_client_routes.dart`).
 class AuthRepository {
   AuthRepository(
     this._apiClient, {
     FlutterSecureStorage? secureStorage,
     CookieJar? cookieJar,
+    Duration logoutTimeout = const Duration(seconds: 10),
   })  : _secureStorage = secureStorage ?? const FlutterSecureStorage(),
-        _cookieJar = cookieJar;
+        _cookieJar = cookieJar,
+        _logoutTimeout = logoutTimeout;
 
   final ApiClient _apiClient;
   final FlutterSecureStorage _secureStorage;
   final CookieJar? _cookieJar;
+  final Duration _logoutTimeout;
 
   static const accessTokenStorageKey = TokenStorageKeys.accessToken;
 
   Future<String?> readAccessToken() =>
       _secureStorage.read(key: TokenStorageKeys.accessToken);
 
+  /// `POST /auth/logout`: revoca la sesión en el backend. La credencial es la cookie
+  /// `refreshToken` (la adjunta el cookie jar), así que hay que llamarlo ANTES de [clearSession].
+  ///
+  /// Mejor esfuerzo: nunca lanza, porque el logout local no puede depender de la red. Se cancela
+  /// a los `logoutTimeout` para no retener al usuario y para que una respuesta tardía no pise las
+  /// cookies de un login posterior.
+  Future<void> revokeSession() async {
+    final cancelToken = CancelToken();
+    final timer = Timer(_logoutTimeout, cancelToken.cancel);
+    try {
+      await _apiClient.raw.post<dynamic>(
+        '/auth/logout',
+        cancelToken: cancelToken,
+      );
+    } on DioException catch (error) {
+      developer.log(
+        'No se pudo cerrar la sesión en el backend '
+        '(${error.type.name}, status ${error.response?.statusCode})',
+        name: 'auth',
+      );
+    } finally {
+      timer.cancel();
+    }
+  }
+
   /// Limpia el estado local de sesión por completo: `accessToken` + la cookie `refreshToken` (si
-  /// hay un cookie jar disponible — en tests no siempre se inyecta uno). Se usa tanto en logout
-  /// explícito como cuando un refresh automático falla (ver `RefreshTokenInterceptor`) — en ambos
-  /// casos el refresh token dejó de ser válido, no tiene sentido conservar la cookie.
+  /// hay un cookie jar disponible — en tests no siempre se inyecta uno). Se usa en el logout
+  /// explícito (después de [revokeSession]) y cuando el backend rechaza el refresh.
   Future<void> clearSession() async {
     await _secureStorage.delete(key: TokenStorageKeys.accessToken);
     await _cookieJar?.deleteAll();
@@ -95,7 +123,6 @@ class AuthRepository {
   Future<String> fetchPublicKeyPem() async {
     final response = await _apiClient.raw.get<Map<String, dynamic>>(
       '/auth/public-key',
-      options: ClientBasicAuth.options(),
     );
     return response.data!['publicKeyPem'] as String;
   }
@@ -104,7 +131,6 @@ class AuthRepository {
   Future<String> fetchNonce() async {
     final response = await _apiClient.raw.post<Map<String, dynamic>>(
       '/auth/nonce',
-      options: ClientBasicAuth.options(),
     );
     return response.data!['nonce'] as String;
   }
@@ -116,43 +142,93 @@ class AuthRepository {
   Future<LoginResult> login({
     required String email,
     required String password,
+    String? captchaToken,
   }) async {
     try {
-      final publicKeyPem = await fetchPublicKeyPem();
-      final nonce = await fetchNonce();
-      final encryptedPassword = RsaEncryptor(
-        publicKeyPem,
-      ).encryptLoginPayload(password: password, nonce: nonce);
+      final encryptedPassword = await encryptPassword(password);
 
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
         '/auth/login',
         data: {'email': email, 'encryptedPassword': encryptedPassword},
-        options: ClientBasicAuth.options(),
+        options: _captchaOptions(captchaToken),
       );
 
-      final accessToken = response.data?['accessToken'] as String?;
-      if (accessToken != null) {
-        await _secureStorage.write(
-          key: TokenStorageKeys.accessToken,
-          value: accessToken,
+      // Con MFA todavía no hay sesión: solo el desafío para `loginWithMfa`.
+      if (response.data?['mfaRequired'] == true) {
+        return LoginResult(
+          success: false,
+          mfaToken: response.data!['mfaToken'] as String,
         );
       }
 
-      return LoginResult(
-        success: response.data?['login'] as bool? ?? false,
-        requiresNewPassword:
-            response.data?['requiredNewPassword'] as bool? ?? false,
-        accessToken: accessToken,
-      );
+      return _openSession(response.data);
     } on DioException catch (error) {
       throw _classifyLogin(error);
     }
   }
 
-  /// `POST /onboarding` (registro público, sin sesión) — cifra `password`/`confirmPassword` cada
+  /// `POST /auth/login/mfa`: segundo paso del login, sin captcha. Se manda exactamente uno entre
+  /// [code] (TOTP) y [recoveryCode]. No se envía `rememberMe`: el backend conserva el del primer
+  /// paso.
+  Future<LoginResult> loginWithMfa({
+    required String mfaToken,
+    String? code,
+    String? recoveryCode,
+  }) async {
+    assert((code == null) != (recoveryCode == null));
+    try {
+      final response = await _apiClient.raw.post<Map<String, dynamic>>(
+        '/auth/login/mfa',
+        data: {
+          'mfaToken': mfaToken,
+          if (code != null) 'code': code,
+          if (recoveryCode != null) 'recoveryCode': recoveryCode,
+        },
+      );
+      return _openSession(response.data);
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 401) {
+        switch (_errorCode(error)) {
+          case 'MFA_INVALID_CODE':
+            throw const MfaInvalidCodeFailure();
+          case 'MFA_CHALLENGE_EXPIRED':
+            throw const MfaChallengeExpiredFailure();
+        }
+      }
+      throw _classifyLogin(error);
+    }
+  }
+
+  /// Pide clave pública y nonce de un solo uso y cifra `{password, nonce}`: el mismo formato que
+  /// exigen el login y la reautenticación del MFA.
+  Future<String> encryptPassword(String password) async {
+    final publicKeyPem = await fetchPublicKeyPem();
+    final nonce = await fetchNonce();
+    return RsaEncryptor(
+      publicKeyPem,
+    ).encryptLoginPayload(password: password, nonce: nonce);
+  }
+
+  /// Persiste el `accessToken` de un login completado.
+  Future<LoginResult> _openSession(Map<String, dynamic>? data) async {
+    final accessToken = data?['accessToken'] as String?;
+    if (accessToken != null) {
+      await _secureStorage.write(
+        key: TokenStorageKeys.accessToken,
+        value: accessToken,
+      );
+    }
+    return LoginResult(
+      success: data?['login'] as bool? ?? false,
+      accessToken: accessToken,
+    );
+  }
+
+  /// `POST /onboarding` (registro público, sin sesión). El 202 es igual si el correo es nuevo o ya
+  /// tiene cuenta, así que no devuelve nada del usuario. Cifra `password`/`confirmPassword` cada
   /// uno por separado con RSA-OAEP (sin el envelope `{password, nonce}` del login, ver
   /// `OnboardingApiService.onboarding` del backend: desencripta cada campo suelto).
-  Future<RegisterResult> register({
+  Future<void> register({
     required String firstName,
     required String lastName,
     required String email,
@@ -160,12 +236,13 @@ class AuthRepository {
     required String password,
     required String confirmPassword,
     required bool acceptTerms,
+    String? captchaToken,
   }) async {
     try {
       final publicKeyPem = await fetchPublicKeyPem();
       final encryptor = RsaEncryptor(publicKeyPem);
 
-      final response = await _apiClient.raw.post<Map<String, dynamic>>(
+      await _apiClient.raw.post<dynamic>(
         '/onboarding',
         data: {
           'firstName': firstName,
@@ -176,25 +253,20 @@ class AuthRepository {
           'confirmPassword': encryptor.encryptValue(confirmPassword),
           'acceptTerms': acceptTerms,
         },
-        options: ClientBasicAuth.options(),
-      );
-
-      final data = response.data!;
-      return RegisterResult(
-        referenceId: data['referenceId'] as String,
-        email: data['email'] as String,
-        status: data['status'] as String,
+        options: _captchaOptions(captchaToken),
       );
     } on DioException catch (error) {
       throw _classifyRegister(error);
     }
   }
 
-  /// 409 → email ya registrado. Cualquier otra respuesta del servidor → servicio no disponible.
-  /// Sin respuesta (timeout/sin red) → sin conexión.
+  /// Cualquier respuesta de error del servidor → servicio no disponible. Sin respuesta (timeout/sin red) → sin conexión.
   RegisterFailure _classifyRegister(DioException error) {
-    if (error.response?.statusCode == 409) {
-      return const EmailAlreadyRegisteredFailure();
+    switch (_captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const RegisterCaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const RegisterCaptchaUnavailableFailure();
     }
     if (error.response != null) {
       return const RegisterServiceUnavailableFailure();
@@ -203,7 +275,7 @@ class AuthRepository {
   }
 
   /// `GET /auth/scope` — datos frescos del usuario (nunca decodificar el JWT localmente, ver
-  /// `.claude/rules/auth.md`). Un 401 ya intentó refrescar transparentemente vía
+  /// `.agents/rules/auth.md`). Un 401 ya intentó refrescar transparentemente vía
   /// `RefreshTokenInterceptor`; si llega acá es porque el refresh también falló (sesión vencida de
   /// verdad). 5xx/sin conexión son un estado distinto — nunca implican cerrar sesión.
   Future<UserSummary> fetchScope() async {
@@ -222,16 +294,104 @@ class AuthRepository {
     }
   }
 
-  /// 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa). Cualquier otra
-  /// respuesta del servidor → servicio no disponible. Sin respuesta (timeout/sin red) → sin
-  /// conexión. Nunca colapsar estos 3 casos (ver `specs/auth-and-session.md`).
+  /// El token de captcha de un solo uso, si hubo desafío.
+  Options? _captchaOptions(String? captchaToken) => captchaToken == null
+      ? null
+      : Options(headers: {'X-Captcha-Token': captchaToken});
+
+  /// `CAPTCHA_REQUIRED` solo vale con 403 y `CAPTCHA_UNAVAILABLE` solo con 503.
+  String? _captchaErrorCode(DioException error) {
+    final body = error.response?.data;
+    final errorBody = body is Map ? body['error'] : null;
+    final code = errorBody is Map ? errorBody['errorCode'] : null;
+    return switch ((error.response?.statusCode, code)) {
+      (403, 'CAPTCHA_REQUIRED') => 'CAPTCHA_REQUIRED',
+      (503, 'CAPTCHA_UNAVAILABLE') => 'CAPTCHA_UNAVAILABLE',
+      _ => null,
+    };
+  }
+
+  Object? _errorCode(DioException error) {
+    final body = error.response?.data;
+    final errorBody = body is Map ? body['error'] : null;
+    return errorBody is Map ? errorBody['errorCode'] : null;
+  }
+
+  /// 429 con `ACCOUNT_TEMPORARILY_LOCKED` → bloqueo temporal por intentos fallidos. Un 429 sin ese
+  /// código es el límite general de pedidos del servidor → [RateLimitedFailure] (con el header
+  /// `Retry-After` si viene), nunca el aviso de "revisá tu correo". 401 `USER_BLOCKED` → bloqueo administrativo.
+  /// Cualquier otro 401 → credenciales inválidas (mensaje genérico, nunca distinguir causa; el
+  /// backend responde lo mismo para correo inexistente, contraseña incorrecta, cuenta sin
+  /// contraseña y correo sin verificar).
+  /// Cualquier otra respuesta del servidor → servicio no disponible. Sin respuesta (timeout/sin
+  /// red) → sin conexión. Nunca colapsar estos casos (ver `specs/auth-and-session.md`).
   LoginFailure _classifyLogin(DioException error) {
-    if (error.response?.statusCode == 401) {
+    final response = error.response;
+    final status = response?.statusCode;
+    final body = response?.data;
+    final errorBody = body is Map ? body['error'] : null;
+    final errorMap = errorBody is Map ? errorBody : const <Object?, Object?>{};
+    final errorCode = errorMap['errorCode'];
+
+    switch (_captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const CaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const CaptchaUnavailableFailure();
+    }
+    if (errorCode == 'ACCOUNT_TEMPORARILY_LOCKED') {
+      return _lockedFailure(response!, errorMap);
+    }
+    if (status == 429) {
+      final seconds = _retryAfterSeconds(response!, errorMap);
+      return RateLimitedFailure(
+        retryAfter:
+            seconds == null || seconds < 0 ? null : Duration(seconds: seconds),
+      );
+    }
+    if (status == 401) {
+      if (errorCode == 'USER_BLOCKED') return const AccountBlockedFailure();
       return const InvalidCredentialsFailure();
     }
-    if (error.response != null) {
+    if (response != null) {
       return const ServiceUnavailableFailure();
     }
     return const NoConnectionFailure();
+  }
+
+  AccountLockedFailure _lockedFailure(
+    Response<dynamic> response,
+    Map<Object?, Object?> errorMap,
+  ) {
+    final details = errorMap['details'];
+    final detailsMap = details is Map ? details : const <Object?, Object?>{};
+    final lockedUntil = DateTime.tryParse('${detailsMap['lockedUntil'] ?? ''}');
+
+    int? seconds = _retryAfterSeconds(response, errorMap);
+    if (seconds == null && lockedUntil != null) {
+      seconds = lockedUntil.difference(DateTime.now()).inSeconds;
+    }
+    return AccountLockedFailure(
+      retryAfter:
+          seconds == null || seconds < 0 ? null : Duration(seconds: seconds),
+      lockedUntil: lockedUntil,
+    );
+  }
+
+  int? _retryAfterSeconds(
+    Response<dynamic> response,
+    Map<Object?, Object?> errorMap,
+  ) {
+    final details = errorMap['details'];
+    final detailsMap = details is Map ? details : const <Object?, Object?>{};
+    return _asSeconds(detailsMap['retryAfter']) ??
+        _asSeconds(errorMap['retryAfter']) ??
+        _asSeconds(response.headers.value('retry-after'));
+  }
+
+  int? _asSeconds(Object? value) {
+    if (value is num) return value.ceil();
+    if (value is String) return int.tryParse(value);
+    return null;
   }
 }

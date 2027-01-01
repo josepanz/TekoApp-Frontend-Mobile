@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/api_client/backend_error_message.dart';
 import '../models/service_progress_entry.dart';
 import '../models/service_progress_failure.dart';
 
@@ -63,7 +64,7 @@ class ServiceProgressRepository {
 
   /// `images` guarda keys de S3, no URLs — resuelve una URL presignada fresca para mostrarla,
   /// nunca persistir el resultado más allá de la pantalla actual (mismo criterio que
-  /// `avatarKey`/`avatarUrl`, ver `.claude/rules/auth.md`).
+  /// `avatarKey`/`avatarUrl`, ver `.agents/rules/auth.md`).
   Future<String> resolvePhotoUrl(String key) async {
     try {
       final response = await _apiClient.raw.get<Map<String, dynamic>>(
@@ -105,7 +106,7 @@ class ServiceProgressRepository {
 
   ServiceProgressFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
-    final backendMessage = _extractBackendMessage(error);
+    final backendMessage = extractBackendMessage(error);
 
     if (statusCode == 404) {
       return const ServiceProgressNotFoundFailure();
@@ -120,15 +121,5 @@ class ServiceProgressRepository {
       return ServiceProgressValidationFailure(backendMessage);
     }
     return const ServiceProgressServiceUnavailableFailure();
-  }
-
-  /// El envelope de error del backend es `{success:false, error:{code,message,...}}` —
-  /// `EnvelopeInterceptor` solo desenvuelve respuestas exitosas, así que esto llega crudo.
-  String? _extractBackendMessage(DioException error) {
-    final data = error.response?.data;
-    if (data is Map<String, dynamic> && data['error'] is Map<String, dynamic>) {
-      return (data['error'] as Map<String, dynamic>)['message'] as String?;
-    }
-    return null;
   }
 }

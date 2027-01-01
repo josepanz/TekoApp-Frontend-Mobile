@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/captcha/captcha_http.dart';
+import '../../../core/api_client/backend_error_message.dart';
 import '../models/payment.dart';
 import '../models/payment_failure.dart';
 import '../models/payment_method.dart';
@@ -28,6 +30,22 @@ class PaymentsRepository {
     }
   }
 
+  /// DEF-BE-057: lista cerrada de claves que acepta `PaymentMethodDetailsDto` del backend
+  /// (`forbidNonWhitelisted`); cualquier otra (PAN completo, CVV, etc.) responde 400.
+  static const allowedMethodDetailKeys = {
+    'cardLast4',
+    'cardBrand',
+    'cardExpMonth',
+    'cardExpYear',
+    'cardholderName',
+    'bankName',
+    'accountType',
+    'accountLast4',
+    'walletType',
+    'walletEmail',
+    'cryptoNetwork',
+  };
+
   Future<PaymentMethod> createPaymentMethod({
     required String name,
     required PaymentMethodType type,
@@ -44,7 +62,12 @@ class PaymentsRepository {
           'type': type.toJson(),
           'provider': provider.toJson(),
           if (isDefault != null) 'isDefault': isDefault,
-          if (details != null) 'details': details,
+          if (details != null)
+            'details': {
+              for (final entry in details.entries)
+                if (allowedMethodDetailKeys.contains(entry.key))
+                  entry.key: entry.value,
+            },
           if (externalId != null) 'externalId': externalId,
         },
       );
@@ -80,12 +103,13 @@ class PaymentsRepository {
   Future<Payment> createPayment({
     required String professionalReferenceId,
     required String serviceId,
-    required double amount,
     required String currencyCode,
     required PaymentMethodType paymentMethod,
     required PaymentProviderType paymentProvider,
     String? paymentMethodId,
     String? description,
+    String? promotionCode,
+    String? captchaToken,
   }) async {
     try {
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
@@ -93,13 +117,16 @@ class PaymentsRepository {
         data: {
           'professionalId': professionalReferenceId,
           'serviceId': serviceId,
-          'amount': amount,
+          // DEF-BE-058: sin `amount` — el servidor calcula el monto (deprecado en el contrato).
           'currencyCode': currencyCode,
           'paymentMethod': paymentMethod.toJson(),
           'paymentProvider': paymentProvider.toJson(),
           if (paymentMethodId != null) 'paymentMethodId': paymentMethodId,
           if (description != null) 'description': description,
+          if (promotionCode != null && promotionCode.isNotEmpty)
+            'promotionCode': promotionCode,
         },
+        options: captchaOptions(captchaToken),
       );
       return Payment.fromJson(response.data!);
     } on DioException catch (error) {
@@ -107,20 +134,10 @@ class PaymentsRepository {
     }
   }
 
-  /// `userId`/`professionalId`: el Int interno, no el UUID — ver `openspec/decisions.md` para
-  /// cómo se resuelve el propio en cada modo (cliente/profesional).
-  Future<List<Payment>> fetchPayments({
-    int? userId,
-    int? professionalId,
-  }) async {
+  /// Solo los pagos hechos por el usuario autenticado; sin filtros ni paginación.
+  Future<List<Payment>> fetchMyPayments() async {
     try {
-      final response = await _apiClient.raw.get<List<dynamic>>(
-        '/payments',
-        queryParameters: {
-          if (userId != null) 'userId': userId,
-          if (professionalId != null) 'professionalId': professionalId,
-        },
-      );
+      final response = await _apiClient.raw.get<List<dynamic>>('/payments/me');
       return (response.data ?? [])
           .map((json) => Payment.fromJson(json as Map<String, dynamic>))
           .toList();
@@ -133,25 +150,6 @@ class PaymentsRepository {
     try {
       final response = await _apiClient.raw.get<Map<String, dynamic>>(
         '/payments/$id',
-      );
-      return Payment.fromJson(response.data!);
-    } on DioException catch (error) {
-      throw _classify(error);
-    }
-  }
-
-  /// El backend rechaza esto con mensajes textuales propios
-  /// (`payments.ONLY_COMPLETED_CAN_BE_REFUNDED`/`payments.REFUND_EXCEEDS_AVAILABLE`) — mismo
-  /// criterio que `deletePaymentMethod`.
-  Future<Payment> refundPayment(
-    String id, {
-    required double amount,
-    required String reason,
-  }) async {
-    try {
-      final response = await _apiClient.raw.post<Map<String, dynamic>>(
-        '/payments/$id/refund',
-        data: {'amount': amount, 'reason': reason},
       );
       return Payment.fromJson(response.data!);
     } on DioException catch (error) {
@@ -172,7 +170,7 @@ class PaymentsRepository {
 
   /// El backend rechaza esto con mensajes textuales propios
   /// (`tips.PAYMENT_NOT_ELIGIBLE`/`tips.ALREADY_TIPPED`/`tips.TIPS_DISABLED`) — mismo criterio
-  /// que `deletePaymentMethod`/`refundPayment`.
+  /// que `deletePaymentMethod`.
   Future<Tip> createTip(
     String paymentReferenceId, {
     required TipMode mode,
@@ -197,11 +195,30 @@ class PaymentsRepository {
   PaymentFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
     final errorCode = _extractErrorCode(error);
-    final backendMessage = _extractBackendMessage(error);
+    final backendMessage = extractBackendMessage(error);
+    switch (captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const PaymentCaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const PaymentCaptchaUnavailableFailure();
+    }
     if (errorCode == 'PAYMENT_METHOD_EXPIRED') {
       return PaymentMethodExpiredFailure(backendMessage);
     }
     if (statusCode == 409) {
+      switch (errorCode) {
+        case 'PAYMENT_AMOUNT_MISMATCH':
+          return PaymentAmountMismatchFailure(
+            expectedAmount: _extractExpectedAmount(error),
+            backendMessage: backendMessage,
+          );
+        case 'PAYMENT_PROMOTION_NOT_APPLICABLE':
+          return PaymentPromotionNotApplicableFailure(backendMessage);
+        case 'SERVICE_AMOUNT_UNKNOWN':
+          return PaymentServiceAmountUnknownFailure(backendMessage);
+        case 'PAYMENT_AMOUNT_NOT_PAYABLE':
+          return PaymentAmountNotPayableFailure(backendMessage);
+      }
       return PaymentConflictFailure(backendMessage);
     }
     if (statusCode != null && statusCode >= 400 && statusCode < 500) {
@@ -210,20 +227,22 @@ class PaymentsRepository {
     return const PaymentServiceUnavailableFailure();
   }
 
-  /// El envelope de error del backend es `{success:false, error:{code,message,errorCode?,...}}` —
-  /// `EnvelopeInterceptor` solo desenvuelve respuestas exitosas, así que esto llega crudo (ver
-  /// `openspec/decisions.md`).
-  String? _extractBackendMessage(DioException error) {
-    final errorField = _errorField(error);
-    return errorField == null ? null : errorField['message'] as String?;
-  }
-
   /// `errorCode` — identificador estable para distinguir errores puntuales
   /// (`PAYMENT_METHOD_EXPIRED`) de cualquier otro 400 genérico. Mismo patrón que
   /// `LegalConsentsRepository._extractErrorCode`.
   String? _extractErrorCode(DioException error) {
     final errorField = _errorField(error);
     return errorField == null ? null : errorField['errorCode'] as String?;
+  }
+
+  /// `error.details.expectedAmount` (num) de los 409 de monto.
+  double? _extractExpectedAmount(DioException error) {
+    final details = _errorField(error)?['details'];
+    if (details is Map<String, dynamic>) {
+      final value = details['expectedAmount'];
+      if (value is num) return value.toDouble();
+    }
+    return null;
   }
 
   Map<String, dynamic>? _errorField(DioException error) {

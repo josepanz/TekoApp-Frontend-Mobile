@@ -5,10 +5,6 @@ Consolidado 2026-08-29. Objetivo: un solo lugar para ver qué queda sin resolver
 
 ## 1. Deuda técnica / limitaciones conocidas, no resueltas a propósito
 
-- **Secret de Basic Auth de cliente embebido en el binario de la app** — a diferencia de
-  `TekoApp-Frontend-Web` (secreto server-side, nunca llega al browser), Mobile no tiene servidor
-  intermedio: el secreto vive en el binario/config de la app. Documentado como limitación conocida
-  — falta decidir mitigación (ofuscación, verificación de integridad de la app), no implementado.
 - **`TipMode.FIXED` sin UI**: el dominio soporta 3 modos de propina (`PERCENTAGE`/`FIXED`/`FREE`),
   la app solo ofrece `PERCENTAGE` (chips) y `FREE` (monto libre) — falta una config de montos
   preestablecidos (`TaxConfig`/`TipConfig` no tiene un campo para eso) antes de construir esa UI.
@@ -51,7 +47,7 @@ Consolidado 2026-08-29. Objetivo: un solo lugar para ver qué queda sin resolver
 - **La app sigue sin conectarse al backend**, pese al fix de CI de esta sesión (PR #72,
   `BASIC_AUTH_CLIENT_ID`/`SECRET` cableados en `build.yml`/`release.yml`). El fix SÍ generó un
   release nuevo real —
-  [`v1.0.0-develop.4`](https://github.com/josepanz/TekoApp-Frontend-Mobile/releases/tag/v1.0.0-develop.4)
+  [`v1.0.0-develop.4`](https://github.com/tekoapp/TekoApp-Frontend-Mobile/releases/tag/v1.0.0-develop.4)
   con APK/AAB adjuntos, workflow en verde — no era un fallo del fix en sí.
   **Causa raíz probable encontrada 2026-09-01 (PR #74)**: medí el cold start real del backend en
   Render (free tier) — **63.5s** para la primera respuesta tras estar dormido, contra 0.77s ya

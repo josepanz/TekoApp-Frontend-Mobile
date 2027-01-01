@@ -6,7 +6,7 @@ import '../../../core/auth/session_provider.dart';
 import 'profile_repository_provider.dart';
 
 /// Mutación de "Mi perfil" (nombre/apellido/teléfono) — un provider por operación de servidor,
-/// separado de `UploadAvatarController` (ver `.claude/rules/flutter-architecture.md`).
+/// separado de `UploadAvatarController` (ver `.agents/rules/flutter-architecture.md`).
 class UpdateProfileController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}

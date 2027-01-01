@@ -11,7 +11,8 @@ instanciar un `Dio()` suelto por feature.
 1. **Base URL**: configurable por ambiente (dev/qa/prod) — nunca hardcodeada en el código de
    features, vive en un archivo de configuración/env único.
 2. **Adjuntar `Authorization: Bearer <accessToken>`** a toda request autenticada, leyendo el token
-   del almacenamiento seguro (ver `specs/auth-and-session.md`).
+   del almacenamiento seguro (ver `specs/auth-and-session.md`). En las rutas previas a la sesión
+   no va `Authorization`: va `X-Client-Id` (ver `lib/core/auth/public_client_routes.dart`).
 3. **Desenvolver el envelope del backend**: toda respuesta exitosa viene como
    `{ success, data, message, timestamp, path }` — el cliente centralizado desenvuelve `data`
    antes de devolver el resultado a quien llamó, igual que `isBackendEnvelope()` en

@@ -14,9 +14,16 @@
   "networkSmokeCheckError": "Could not connect to the backend",
   "loginEmailRequired": "Enter your email",
   "loginPasswordRequired": "Enter your password",
-  "loginErrorInvalidCredentials": "Incorrect email or password",
+  "loginErrorInvalidCredentials": "Invalid credentials. If you just signed up, confirm your email: we sent you the link again. If your account doesn't have a password yet, we sent you one to create it.",
   "loginErrorNoConnection": "No connection — check your internet and try again",
   "loginErrorServiceUnavailable": "The service is unavailable — try again in a few minutes",
+  "loginErrorAccountLocked": "Access temporarily blocked due to failed attempts. Wait {minutes, plural, one{{minutes} minute} other{{minutes} minutes}} and try again. If the email belongs to an account, we sent you a notice.",
+  "@loginErrorAccountLocked": { "placeholders": { "minutes": { "type": "int" } } },
+  "loginErrorAccountLockedNoTime": "Access temporarily blocked due to failed attempts. Wait a few minutes and try again. If the email belongs to an account, we sent you a notice.",
+  "loginErrorRateLimited": "Too many attempts. Wait {seconds, plural, one{{seconds} second} other{{seconds} seconds}} and try again.",
+  "@loginErrorRateLimited": { "placeholders": { "seconds": { "type": "int" } } },
+  "loginErrorRateLimitedNoTime": "Too many attempts, wait a moment and try again.",
+  "loginErrorAccountBlocked": "Your account is blocked. Contact support.",
   "loginNoAccount": "Don't have an account?",
   "loginSignUp": "Sign up",
   "loginBiometricButton": "Sign in with fingerprint/face",
@@ -42,8 +49,7 @@
   "registerPasswordTooShort": "Password must be at least 8 characters",
   "registerPasswordsDoNotMatch": "Passwords don't match",
   "registerAcceptTermsRequired": "You must accept the terms and conditions",
-  "registerSuccess": "Account created — check your email to verify it, then sign in",
-  "registerErrorEmailAlreadyRegistered": "That email is already registered",
+  "registerCheckEmail": "Check your email: you need to confirm it before signing in.",
   "registerErrorNoConnection": "No connection — check your internet and try again",
   "registerErrorServiceUnavailable": "The service is unavailable — try again in a few minutes",
   "registerHasAccount": "Already have an account?",
@@ -80,6 +86,7 @@
   "requestServiceLocationPermissionDenied": "We need location permission to continue",
   "requestServiceSubmit": "Confirm",
   "requestServiceErrorValidation": "Check the entered data",
+  "requestServiceErrorRateLimited": "Too many requests. Wait a moment and try again",
   "requestServiceErrorServiceUnavailable": "Could not create the service — try again in a few minutes",
   "requestServiceCatalogError": "Could not load the catalog",
   "myServicesTitle": "My services",
@@ -100,11 +107,13 @@
   "professionalOnlineToggleTitle": "You're online",
   "professionalOnlineToggleSubtitle": "Sharing your live location while the app is open",
   "professionalOnlineToggleError": "Couldn't change your status — check location permissions and your connection",
+  "professionalLocationNotSharing": "You're not sharing your location",
   "nearbyProfessionalsMapTitle": "Nearby professionals",
   "nearbyProfessionalsMapError": "Couldn't load the map — check location permissions and your connection",
   "nearbyProfessionalsMapEmpty": "No professionals online nearby right now",
   "nearbyProfessionalsMapUnavailable": "not taking new requests",
   "serviceDetailTrackingTitle": "Professional's live location",
+  "serviceDetailTrackingApproximateNotice": "Approximate location: exact tracking is not available right now",
   "serviceDetailTrackingReconnecting": "Connection lost, reconnecting…",
   "serviceDetailTrackingConnectionError": "Couldn't restore the connection",
   "serviceDetailClientContactTitle": "Client contact",
@@ -127,6 +136,7 @@
   "updateCancelButton": "Cancel",
   "updateNowButton": "Update",
   "updateDownloadError": "Could not download the update — try again",
+  "updateIntegrityError": "Could not verify the update — nothing was installed",
   "updateInstallError": "Could not open the installer — check the \"install unknown apps\" permission and try again",
   "professionalOnboardingTitle": "Activate professional profile",
   "professionalOnboardingCategoryLabel": "Category",
@@ -224,12 +234,28 @@
   "paymentMethodTypeRequired": "Choose a type",
   "paymentMethodProviderLabel": "Provider",
   "paymentMethodProviderRequired": "Choose a provider",
-  "paymentMethodDetailLabel": "Detail (optional, e.g. last 4 digits)",
+  "paymentMethodDetailLabel": "Last 4 digits (optional)",
+  "payServiceAmountMismatchError": "The service amount changed. The amount to pay is now Gs. {amount}. Review it and confirm again.",
+  "@payServiceAmountMismatchError": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "payServiceAmountMismatchUnknownError": "The service amount changed. Review it and confirm again.",
+  "payServicePromotionNotApplicableError": "The promotion is not applied to this service or the price changed since it was applied. Validate it again.",
+  "payServiceAmountUnknownError": "This service has no agreed amount to charge yet.",
+  "payServiceAmountNotPayableError": "The amount to pay is zero or negative; it cannot be charged.",
+  "paymentRetryButton": "Retry payment",
+  "paymentMethodDetailLast4Invalid": "Enter exactly 4 digits",
   "paymentMethodFormSubmit": "Save",
   "paymentMethodExpiresAt": "Expires {date}",
   "@paymentMethodExpiresAt": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "paymentMethodGenericError": "Could not save — check the entered data",
@@ -282,15 +308,9 @@
   "paymentStatusCancelled": "Cancelled",
   "paymentAmountLabel": "Amount: Gs. {amount}",
   "paymentAvailableForRefundLabel": "Available to refund: Gs. {amount}",
-  "paymentRefundButton": "Refund",
-  "paymentRefundDialogTitle": "Refund payment",
-  "paymentRefundAmountLabel": "Amount to refund",
-  "paymentRefundAmountRequired": "Enter a valid amount",
-  "paymentRefundSubmit": "Confirm refund",
-  "paymentRefundCancel": "Cancel",
-  "paymentRefundError": "Could not process the refund — try again",
-  "paymentRefundSuccess": "Refund processed",
   "paymentTipLabel": "Tip: Gs. {amount}",
+  "paymentTipMandatoryNote": "A tip is required for this payment: choose a percentage or an amount.",
+  "paymentTipDisabled": "Tips are currently disabled.",
   "paymentTipButton": "Leave a tip",
   "paymentTipDialogTitle": "Leave a tip",
   "paymentTipCustomAmountLabel": "Custom amount",
@@ -336,6 +356,7 @@
   "legalConsentCancelButton": "Not now",
   "legalConsentAcceptError": "We couldn't record your acceptance — try again",
   "legalConsentNoPendingDocuments": "You have no pending documents",
+  "userContentConsentDeclined": "You need to accept the user content liability disclaimer to continue",
   "privacyAndDataScreenTitle": "Privacy and data",
   "privacyDataConsentsHistoryTitle": "Accepted documents",
   "privacyDataConsentsHistoryEmpty": "You haven't accepted any document yet",
@@ -359,25 +380,33 @@
   "accountDeletionBlockerActiveService": "{count, plural, one{You have {count} service in progress} other{You have {count} services in progress}}",
   "@accountDeletionBlockerActiveService": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerPendingPayment": "{count, plural, one{You have {count} pending payment} other{You have {count} pending payments}}",
   "@accountDeletionBlockerPendingPayment": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerUnsignedContract": "{count, plural, one{You have {count} unsigned contract} other{You have {count} unsigned contracts}}",
   "@accountDeletionBlockerUnsignedContract": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerUnknown": "{count, plural, one{You have {count} unresolved item} other{You have {count} unresolved items}}",
   "@accountDeletionBlockerUnknown": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerViewButton": "View",
@@ -389,7 +418,9 @@
   "accountDeletionBannerTitle": "Your account will be deleted on {date} — you can cancel at any time before then.",
   "@accountDeletionBannerTitle": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "accountDeletionBannerCancelButton": "Cancel deletion",
@@ -431,7 +462,9 @@
   "uploadDocumentIssuedAtSelected": "Issued: {date}",
   "@uploadDocumentIssuedAtSelected": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "uploadDocumentCancelButton": "Cancel",
@@ -464,5 +497,257 @@
   "publicPortfolioSectionError": "We couldn't load the portfolio",
   "asyncStateGenericError": "An unexpected error occurred.",
   "asyncStateEmpty": "No data to display.",
-  "asyncStateRetryButton": "Retry"
+  "asyncStateRetryButton": "Retry",
+  "avatarSemanticLabel": "Avatar of {name}",
+  "@avatarSemanticLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRemoveOptionTooltip": "Remove option",
+  "budgetRemoveLineItemTooltip": "Remove item",
+  "portfolioPhotoSemanticLabel": "Portfolio photo",
+  "serviceProgressPhotoSemanticLabel": "Service progress photo",
+  "passwordShowTooltip": "Show password",
+  "passwordHideTooltip": "Hide password",
+  "skeletonLoadingLabel": "Loading",
+  "nearbyProfessionalsMapApproximateNotice": "Approximate location · online professionals only",
+  "disputesTitle": "Disputes",
+  "disputesEmptyTitle": "There are no disputes on this payment",
+  "disputesEmptyDescription": "If there was a problem with the service or the charge, you can open a dispute.",
+  "disputesEmptyNotDisputable": "Only a payment that was already charged can be disputed.",
+  "disputesLoadError": "The disputes for this payment could not be loaded.",
+  "disputeOpenButton": "Open dispute",
+  "disputeOpenedAt": "Opened on {date}",
+  "@disputeOpenedAt": { "placeholders": { "date": { "type": "String" } } },
+  "disputeUnderReviewBy": "Under review by {name}",
+  "@disputeUnderReviewBy": { "placeholders": { "name": { "type": "String" } } },
+  "disputeRefundAmount": "Agreed refund: Gs. {amount}",
+  "@disputeRefundAmount": { "placeholders": { "amount": { "type": "int" } } },
+  "disputeWithdrawButton": "Withdraw dispute",
+  "disputeWithdrawConfirmTitle": "Withdraw the dispute?",
+  "disputeWithdrawConfirmDescription": "You stop claiming on this payment. You can open another dispute later if you need to.",
+  "disputeWithdrawConfirmCancel": "Back",
+  "disputeWithdrawConfirmAccept": "Yes, withdraw",
+  "disputeStatusOpen": "Open",
+  "disputeStatusUnderReview": "Under review",
+  "disputeStatusResolved": "Resolved",
+  "disputeStatusRejected": "Rejected",
+  "disputeStatusWithdrawn": "Withdrawn",
+  "disputeReasonServiceNotProvided": "Service not provided",
+  "disputeReasonPoorServiceQuality": "Poor service quality",
+  "disputeReasonOvercharge": "Overcharge",
+  "disputeReasonDuplicatePayment": "Duplicate payment",
+  "disputeReasonFraud": "Fraud",
+  "disputeReasonOther": "Other reason",
+  "disputeResolutionTitle": "Resolution",
+  "disputeResolutionFullRefund": "Full refund",
+  "disputeResolutionPartialRefund": "Partial refund",
+  "disputeResolutionNoRefund": "No refund",
+  "disputeResolutionOtherRemedy": "Other remedy",
+  "disputeFormTitle": "Open a dispute",
+  "disputeFormDescription": "Tell us what happened. The TekoApp team reviews it and lets you know the resolution.",
+  "disputeFormReason": "Reason",
+  "disputeFormDescriptionLabel": "What happened?",
+  "disputeFormSubmit": "Open dispute",
+  "disputeFormCancel": "Cancel",
+  "disputeErrorDescriptionShort": "Tell us in at least 10 characters",
+  "disputeErrorDescriptionLong": "Maximum 2000 characters",
+  "disputeOpenedToast": "Dispute opened.",
+  "disputeWithdrawnToast": "Dispute withdrawn.",
+  "disputeActionError": "The action could not be completed. Please try again.",
+  "paymentHistoryProfessionalUnavailable": "Received payments history is not available yet",
+  "refundRequestSectionTitle": "Refund",
+  "refundRequestButton": "Request refund",
+  "refundRequestReasonLabel": "Reason",
+  "refundRequestReasonShort": "Tell us the reason (at least 10 characters)",
+  "refundRequestReasonLong": "The reason can be up to 1000 characters",
+  "refundRequestAmountLabel": "Amount (optional: empty requests all)",
+  "refundRequestAmountInvalid": "Enter an amount between 1 and {amount}",
+  "@refundRequestAmountInvalid": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "refundRequestSubmit": "Send request",
+  "refundRequestFormClose": "Close",
+  "refundRequestSent": "Refund request sent",
+  "refundRequestCancelled": "Request cancelled",
+  "refundRequestCancelButton": "Cancel request",
+  "refundRequestAlreadyPending": "There is already a pending request for this payment",
+  "refundRequestNotPending": "The request is no longer pending",
+  "refundRequestInvalid": "Could not send: check the amount and the payment status",
+  "refundRequestError": "Could not complete the action — try again",
+  "refundRequestLoadError": "Could not load the refund status",
+  "refundRequestStatusPending": "Pending",
+  "refundRequestStatusApproved": "Approved",
+  "refundRequestStatusRejected": "Rejected",
+  "refundRequestStatusCancelled": "Cancelled",
+  "refundRequestFullAmount": "Full refundable amount",
+  "refundRequestDecisionReason": "Decision reason: {reason}",
+  "@refundRequestDecisionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLinkSessions": "Active sessions and devices",
+  "sessionsTitle": "Active sessions",
+  "sessionsEmpty": "There are no active sessions",
+  "sessionsCurrentBadge": "This device",
+  "sessionsDeviceUnknown": "Unknown device",
+  "sessionsDeviceApp": "Mobile app",
+  "sessionsDeviceOnSystem": "{name} on {system}",
+  "@sessionsDeviceOnSystem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsIp": "IP: {ip}",
+  "@sessionsIp": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsActivityNow": "Last active: just now",
+  "sessionsActivityMinutes": "{count, plural, =1{Last active: 1 minute ago} other{Last active: {count} minutes ago}}",
+  "@sessionsActivityMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityHours": "{count, plural, =1{Last active: 1 hour ago} other{Last active: {count} hours ago}}",
+  "@sessionsActivityHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDays": "{count, plural, =1{Last active: 1 day ago} other{Last active: {count} days ago}}",
+  "@sessionsActivityDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDate": "Last active: {date}",
+  "@sessionsActivityDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCloseButton": "Sign out",
+  "sessionsCloseTitle": "Close this session?",
+  "sessionsCloseMessage": "The other device will be signed out in a few minutes.",
+  "sessionsCloseCurrentMessage": "You will be signed out of the app on this device.",
+  "sessionsCloseOthersButton": "Sign out other sessions",
+  "sessionsCloseOthersTitle": "Sign out other sessions?",
+  "sessionsCloseOthersMessage": "The other devices will be signed out in a few minutes. This one stays signed in.",
+  "sessionsDialogCancel": "Cancel",
+  "sessionsClosedNotice": "Session closed. The other device will be signed out in a few minutes.",
+  "sessionsClosedOthersNotice": "{count, plural, =0{There were no other open sessions.} =1{1 session closed. The other device will be signed out in a few minutes.} other{{count} sessions closed. The other devices will be signed out in a few minutes.}}",
+  "@sessionsClosedOthersNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsErrorNotFound": "That session is no longer active",
+  "sessionsErrorCurrentUnknown": "We couldn't identify this device's session. Sign out, sign in again and retry.",
+  "sessionsErrorNoConnection": "No connection. Check your internet and try again.",
+  "sessionsErrorService": "We couldn't complete the action. Try again in a few minutes.",
+  "captchaTitle": "Security check",
+  "captchaErrorRequired": "Complete the security check and try again",
+  "captchaErrorUnavailable": "The security check is unavailable; try again in a few minutes",
+  "captchaRetry": "Retry",
+  "captchaCancel": "Cancel",
+  "profileLinkTwoStep": "Two-step verification",
+  "mfaTitle": "Two-step verification",
+  "mfaLoginCodeHint": "Enter the 6-digit code from your authenticator app.",
+  "mfaLoginRecoveryHint": "Enter one of your recovery codes. Each code works only once.",
+  "mfaCodeLabel": "6-digit code",
+  "mfaCodeRequired": "Enter all 6 digits",
+  "mfaRecoveryCodeLabel": "Recovery code",
+  "mfaRecoveryCodeRequired": "Enter a recovery code",
+  "mfaUseRecoveryCode": "Use a recovery code",
+  "mfaUseCode": "Use the app code",
+  "mfaLoginSubmit": "Verify",
+  "mfaLoginExpired": "The verification step expired. Please sign in again.",
+  "mfaErrorInvalidCode": "Incorrect code. Try again.",
+  "mfaErrorInvalidPassword": "Incorrect password",
+  "mfaErrorInvalidPasswordOrCode": "Incorrect password or code",
+  "mfaErrorAlreadyEnabled": "Two-step verification is already on",
+  "mfaErrorNotPending": "The setup expired or was replaced. Start again.",
+  "mfaErrorNotEnabled": "Two-step verification is not on",
+  "mfaErrorTooManyAttempts": "{minutes, plural, =1{Too many attempts. Try again in 1 minute.} other{Too many attempts. Try again in {minutes} minutes.}}",
+  "@mfaErrorTooManyAttempts": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaErrorTooManyAttemptsNoTime": "Too many attempts. Try again later.",
+  "mfaErrorUnavailable": "Two-step verification is not available right now",
+  "mfaErrorNoConnection": "No connection. Check your internet and try again.",
+  "mfaErrorService": "We could not complete the action. Try again in a few minutes.",
+  "mfaStatusError": "We could not load the verification status",
+  "mfaStatusDisabled": "Off",
+  "mfaStatusEnabled": "On",
+  "mfaIntro": "Add a code from an authenticator app when you sign in. Confirm your password to turn it on.",
+  "mfaEnableButton": "Turn on",
+  "mfaScanHint": "Scan the QR code with your authenticator app. If it is on this phone, copy the key or open it directly.",
+  "mfaQrLabel": "QR code for the authenticator app",
+  "mfaSecretLabel": "Key for manual entry",
+  "mfaCopySecret": "Copy key",
+  "mfaOpenAuthenticator": "Open in authenticator app",
+  "mfaOpenAuthenticatorError": "No authenticator app was found on this device",
+  "mfaConfirmButton": "Confirm",
+  "mfaCancel": "Cancel",
+  "mfaRecoveryCodesTitle": "Your recovery codes",
+  "mfaRecoveryCodesHint": "Keep them somewhere safe: they let you sign in if you lose your phone. They are shown only once.",
+  "mfaCopyCodes": "Copy codes",
+  "mfaCodesSaved": "I saved them",
+  "mfaDone": "Done",
+  "mfaCopied": "Copied",
+  "mfaEnabledSince": "On since {date}",
+  "@mfaEnabledSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mfaRecoveryCodesRemaining": "{count, plural, =0{You have no recovery codes left.} =1{You have 1 recovery code left.} other{You have {count} recovery codes left.}}",
+  "@mfaRecoveryCodesRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaRegenerateButton": "Generate new codes",
+  "mfaRegenerateHint": "Previous codes stop working. Confirm with the code from your app.",
+  "mfaDisableButton": "Turn off",
+  "mfaDisableHint": "To turn it off, confirm your password and a code.",
+  "mfaDisabledNotice": "Two-step verification turned off"
 }

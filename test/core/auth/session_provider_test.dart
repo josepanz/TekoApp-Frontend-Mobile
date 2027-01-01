@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tekoapp_mobile/core/auth/session_expired_bridge.dart';
 import 'package:tekoapp_mobile/core/auth/session_provider.dart';
 import 'package:tekoapp_mobile/core/auth/session_state.dart';
 import 'package:tekoapp_mobile/core/auth/user_summary.dart';
@@ -9,6 +10,13 @@ import 'package:tekoapp_mobile/features/auth/models/scope_failure.dart';
 import 'package:tekoapp_mobile/features/auth/providers/auth_repository_provider.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+const _user = UserSummary(
+  referenceId: 'ref-1',
+  email: 'a@b.com',
+  firstName: 'Ana',
+  lastName: 'Pérez',
+);
 
 void main() {
   late _MockAuthRepository repository;
@@ -85,6 +93,7 @@ void main() {
       // Assert
       expect(resolved, isA<SessionUnauthenticated>());
       verify(() => repository.clearSession()).called(1);
+      verifyNever(() => repository.revokeSession());
     },
   );
 
@@ -113,6 +122,7 @@ void main() {
   test('logout limpia la sesión local y pasa a Unauthenticated', () async {
     // Arrange
     when(() => repository.readAccessToken()).thenAnswer((_) async => null);
+    when(() => repository.revokeSession()).thenAnswer((_) async {});
     when(() => repository.clearSession()).thenAnswer((_) async {});
     container.read(sessionProvider);
     await pumpEventQueue();
@@ -120,8 +130,34 @@ void main() {
     // Act
     await container.read(sessionProvider.notifier).logout();
 
-    // Assert
+    // Assert — primero se revoca en el backend (necesita la cookie), después se limpia.
     expect(container.read(sessionProvider), isA<SessionUnauthenticated>());
-    verify(() => repository.clearSession()).called(1);
+    verifyInOrder([
+      () => repository.revokeSession(),
+      () => repository.clearSession(),
+    ]);
   });
+
+  test(
+    'si el refresh informa sesión vencida limpia y pasa a Unauthenticated, '
+    'sin llamar al logout del backend (CP-MOB-AUTH-011)',
+    () async {
+      // Arrange
+      when(() => repository.readAccessToken())
+          .thenAnswer((_) async => 'token-123');
+      when(() => repository.fetchScope()).thenAnswer((_) async => _user);
+      when(() => repository.clearSession()).thenAnswer((_) async {});
+      container.read(sessionProvider);
+      await pumpEventQueue();
+
+      // Act
+      container.read(sessionExpiredBridgeProvider).notify();
+      await pumpEventQueue();
+
+      // Assert
+      expect(container.read(sessionProvider), isA<SessionUnauthenticated>());
+      verify(() => repository.clearSession()).called(1);
+      verifyNever(() => repository.revokeSession());
+    },
+  );
 }

@@ -7,7 +7,7 @@ import 'payment_methods_provider.dart';
 import 'payments_repository_provider.dart';
 
 /// Alta/marcar-default/baja de un método de pago propio — un `AsyncNotifier` por grupo de
-/// mutaciones sobre el mismo recurso (ver `.claude/rules/flutter-architecture.md`), todas
+/// mutaciones sobre el mismo recurso (ver `.agents/rules/flutter-architecture.md`), todas
 /// invalidan [paymentMethodsProvider] al terminar con éxito.
 class PaymentMethodController extends AsyncNotifier<void> {
   @override

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import 'apk_actions_providers.dart';
 import 'app_release.dart';
+import 'update_integrity_exception.dart';
 
 /// Modal no descartable (`barrierDismissible: false` + `PopScope(canPop: false)`) — el usuario
 /// decide explícitamente Actualizar/Cancelar, ver `openspec/specs/app-version-update.md`, "Flujo
@@ -50,18 +51,17 @@ class _UpdateAvailableDialogContentState
     try {
       apkPath = await ref.read(apkDownloaderProvider).download(
         widget.release.apkDownloadUrl,
+        widget.release.sha256Url,
         onProgress: (received, total) {
           if (!mounted || total <= 0) return;
           setState(() => _progress = received / total);
         },
       );
+    } on UpdateIntegrityException {
+      _showError(l10n.updateIntegrityError);
+      return;
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _downloading = false;
-          _errorMessage = l10n.updateDownloadError;
-        });
-      }
+      _showError(l10n.updateDownloadError);
       return;
     }
 
@@ -75,6 +75,14 @@ class _UpdateAvailableDialogContentState
         _errorMessage = l10n.updateInstallError;
       });
     }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() {
+      _downloading = false;
+      _errorMessage = message;
+    });
   }
 
   @override

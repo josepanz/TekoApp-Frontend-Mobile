@@ -1,0 +1,52 @@
+# Reglas propias de TekoApp Mobile (Dart/Flutter). Se corren junto a los rulesets del registro
+# desde .github/workflows/security.yml. Cada regla explica el porqué en `message`.
+rules:
+  - id: tekoapp-log-datos-sensibles
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      No loguees tokens, contraseñas, secrets ni cabeceras Authorization: print/debugPrint/log
+      terminan en logcat/Console.app y en reportes de crash. Si necesitás depurar, logueá solo
+      un indicador ("token presente: true"), nunca el valor.
+    pattern-either:
+      - pattern-regex: >-
+          (?i)\b(print|debugPrint|log|developer\.log)\s*\([^;]*\b(access_?token|refresh_?token|id_?token|bearer|password|contrase[nñ]a|secret|client_?secret|authorization|private_?key|fcm_?token)\b
+    paths:
+      include: [lib/]
+
+  - id: tekoapp-http-sin-tls-en-url
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      URL http:// en código de producción. Todo tráfico debe ir por https://. La única excepción
+      son los alias de emulador/loopback del entorno de desarrollo (10.0.2.2, localhost,
+      127.0.0.1), que se excluyen explícitamente.
+    pattern-regex: |-
+      ["']http://(?!(10\.0\.2\.2|localhost|127\.0\.0\.1|0\.0\.0\.0)[:/'"])[^'"\s]+["']
+    paths:
+      include: [lib/]
+
+  - id: tekoapp-certificado-sin-validar
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      badCertificateCallback que devuelve true desactiva la validación TLS (permite MITM).
+      Quitá el callback o implementá certificate pinning real contra un hash conocido.
+    pattern-either:
+      - pattern-regex: badCertificateCallback\s*=\s*\([^)]*\)\s*(=>\s*true|\{\s*return\s+true\s*;?\s*\})
+      - pattern-regex: badCertificateCallback\s*:\s*\([^)]*\)\s*(=>\s*true|\{\s*return\s+true\s*;?\s*\})
+      - pattern-regex: allowBadCertificates\s*[:=]\s*true
+    paths:
+      include: [lib/, test/, integration_test/]
+
+  - id: tekoapp-token-fuera-de-secure-storage
+    languages: [dart]
+    severity: ERROR
+    message: >-
+      Los tokens y secrets de sesión solo se guardan en flutter_secure_storage (Keychain /
+      Keystore). SharedPreferences es texto plano en disco. Usá TokenStorage / las claves de
+      lib/core/auth/token_storage_keys.dart.
+    pattern-regex: >-
+      (?i)\.(setString|setStringList)\s*\(\s*['"][^'"]*(token|secret|password|contrase[nñ]a|private_?key|jwt)[^'"]*['"]
+    paths:
+      include: [lib/]

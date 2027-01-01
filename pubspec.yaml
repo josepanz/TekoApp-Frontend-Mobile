@@ -3,7 +3,7 @@ description: >-
   TekoApp — marketplace de servicios profesionales. App Flutter (iOS + Android) para clientes y
   profesionales, mismo backend que TekoApp-Web.
 publish_to: "none"
-version: 1.0.0-qa.5+66
+version: 2.0.0-develop.2+93
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -23,7 +23,7 @@ dependencies:
   # Cliente HTTP (interceptors Bearer/refresh, multipart nativo) — ver openspec/decisions.md
   dio: ^5.5.0+1
 
-  # i18n es/en — ver .claude/rules/i18n.md
+  # i18n es/en — ver .agents/rules/i18n.md
   intl: any
 
   cupertino_icons: ^1.0.8
@@ -96,13 +96,23 @@ dependencies:
   # segundo factor contra el backend.
   local_auth: ^3.0.2
 
+  # SHA-256 del APK descargado antes de instalarlo — ver openspec/specs/app-version-update.md.
+  crypto: ^3.0.8
+
+  # WebView que aloja el widget de captcha de guardian en el login y el registro — ver
+  # openspec/decisions.md ("Captcha de guardian en un WebView"). Paquete oficial de flutter.dev.
+  webview_flutter: ^4.14.1
+
+  # QR del alta de la verificación en dos pasos (otpauth://) — Dart puro, sin código nativo.
+  qr_flutter: ^4.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
 
-  # flutter_lints es el punto de partida estándar del SDK — ver .claude/rules/test.md
+  # flutter_lints es el punto de partida estándar del SDK — ver .agents/rules/test.md
   flutter_lints: ^4.0.0
 
   # Mocks para tests de providers/widgets — candidato único evaluado hoy, no hay alternativa

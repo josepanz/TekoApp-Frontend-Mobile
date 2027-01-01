@@ -8,7 +8,7 @@ import 'api_client_provider.dart';
 ///
 /// No es una feature de dominio: cuando una fase futura necesite países de verdad (ej.
 /// onboarding), reemplazar esto por `features/countries/` siguiendo
-/// `.claude/rules/flutter-architecture.md` en vez de extender este archivo.
+/// `.agents/rules/flutter-architecture.md` en vez de extender este archivo.
 final networkSmokeCheckProvider = FutureProvider<List<String>>((ref) async {
   final apiClient = ref.watch(apiClientProvider);
   final response = await apiClient.raw.get<Map<String, dynamic>>('/countries');

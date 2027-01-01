@@ -45,7 +45,7 @@ aprobación/rechazo la hace staff desde `TekoApp-Frontend-Web`.
 - `widgets/my_documents_screen.dart` — lista de tipos de documento requeridos/opcionales para el
   profesional (agrupados por `DocumentCategory`: antecedentes / habilitación / portafolio), cada
   fila con badge de estado (`TekoBadge`, texto + color, nunca solo color — ver
-  `.claude/rules/design-system.md`) y botón "Subir"/"Volver a subir" (rechazado o vencido).
+  `.agents/rules/design-system.md`) y botón "Subir"/"Volver a subir" (rechazado o vencido).
 - Antes de habilitar el picker de imagen/archivo, chequear el flujo de consentimiento de
   `0012-data-and-image-consent.md` (`RequiresActiveConsentGuard` del lado backend devuelve 403
   `CONSENT_REQUIRED` — la UI debe interceptar ese código y navegar al flujo de aceptación de

@@ -129,7 +129,7 @@ tipo que ese hueco deja pasar.
 
 ### 1.1 Convenciones NO negociables
 
-1. **Los commits NUNCA llevan `Co-Authored-By`, ni referencia a Claude, a un modelo o a IA.**
+1. **Los commits NUNCA llevan `Co-Authored-By`, ni referencia a un asistente, a un modelo o a IA.**
    Autoría exclusiva de `josepanz`.
 2. **Conventional Commits en español** (`fix:` / `feat:` / `refactor:` / `test:` / `docs:` /
    `chore:` / `ci:` / `build:`), porque semantic-release lee los prefijos.
@@ -138,7 +138,7 @@ tipo que ese hueco deja pasar.
 5. **`avatarKey` se persiste, `avatarUrl` no** — es una URL presignada de S3 que expira en
    900s. Mismo criterio para cualquier `fileKey` de portafolio/documentos.
 6. **Cero strings hardcodeados en widgets** — todo texto visible sale de `l10n`
-   (`lib/l10n/{es,en}.arb` + `flutter gen-l10n`). Ver `.claude/rules/i18n.md`.
+   (`lib/l10n/{es,en}.arb` + `flutter gen-l10n`). Ver `.agents/rules/i18n.md`.
 7. **Un provider por operación de servidor**, nunca uno que mezcle 3 mutaciones.
 8. **Transiciones de estado esperan 409**: el backend usa `updateMany` condicional; la UI
    maneja el conflicto con mensaje claro, nunca un error genérico.
@@ -404,7 +404,7 @@ errorMessage ?? 'Ocurrió un error inesperado.'
 emptyMessage ?? 'No hay datos para mostrar.'
 ```
 
-Viola la regla del repo *"cero strings hardcodeados en widgets"* (`.claude/rules/i18n.md`), y
+Viola la regla del repo *"cero strings hardcodeados en widgets"* (`.agents/rules/i18n.md`), y
 al ser un widget compartido es la mayor fuente de copy sin traducir de la app. Las pantallas
 que sí pasan `errorMessage` quedan traducidas por casualidad; las dos de legal_consents no lo
 pasan y muestran el texto fijo.
@@ -767,7 +767,7 @@ tiene un servicio activo o un pago pendiente). Implementación cuando el endpoin
 `lib/core/config/env.dart` (~17-27).
 
 El secreto Basic Auth de cliente entra por `--dart-define` y queda como string plano en el
-binario, extraíble con `strings` sobre el APK. `.claude/rules/auth.md` pidió decidir esto y
+binario, extraíble con `strings` sobre el APK. `.agents/rules/auth.md` pidió decidir esto y
 quedó documentado como limitación conocida, pero no se agregó ningún paso de ofuscación.
 
 **Cambio**: agregar `--obfuscate --split-debug-info=<dir>` a los builds de release y archivar

@@ -1,0 +1,44 @@
+# CP-MOB-CUM-042 - M9: solicitar la eliminacion de la cuenta, ver el aviso en Home y cancelarla.
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+# Prerrequisito: usuario descartable SIN bloqueantes (sin servicios activos, pagos pendientes ni
+# contratos abiertos); NO usar cliente_a: la anonimizacion (job) es irreversible pasada la gracia.
+# Con bloqueantes la pantalla lista cada bloqueante con su accion (409 DELETION_BLOCKED).
+appId: py.com.tekoapp.mobile
+tags:
+  - m9
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cliente_b@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.profile_button
+- scrollUntilVisible:
+    element:
+      id: profile.profile.delete_account_button
+    timeout: 20000
+- tapOn:
+    id: profile.profile.delete_account_button
+- assertVisible:
+    id: account_deletion.screen.confirm_button
+- tapOn:
+    id: account_deletion.screen.understood_checkbox
+- tapOn:
+    id: account_deletion.screen.confirm_button
+- assertVisible: "Registramos tu solicitud de eliminación.*"
+- takeScreenshot: build/qa/maestro/m9-eliminacion-solicitada
+- tapOn:
+    id: account_deletion.screen.success_back_button
+- back
+- assertVisible:
+    id: account_deletion.banner.cancel_button
+- tapOn:
+    id: account_deletion.banner.cancel_button
+- extendedWaitUntil:
+    notVisible:
+      id: account_deletion.banner.cancel_button
+    timeout: 15000
+- takeScreenshot: build/qa/maestro/m9-eliminacion-cancelada

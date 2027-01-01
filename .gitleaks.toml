@@ -1,0 +1,7 @@
+# Config de gitleaks: reglas por defecto + allowlist puntual (cada entrada explica el porqué).
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Falso positivo (28 coincidencias en el historial): indice de cache de graphify. Sus claves son rutas de archivos locales (api_client.dart) y los valores tamanos/mtimes; gitleaks lo lee como generic-api-key por la entropia. No contiene ningun secreto."
+paths = ['''graphify-out/cache/stat-index\.json''']

@@ -20,8 +20,8 @@ promociones, roles/permisos, ubicación en tiempo real (Socket.io + Mongo/2dsphe
 
 El backend usa JWT propio (access + refresh) con esta forma:
 
-- **Login**: `POST /auth/login` con Basic Auth de **cliente** (no de usuario — un
-  `clientId:clientSecret` compartido por toda la app, análogo a un API key de aplicación) +
+- **Login**: `POST /auth/login` con `X-Client-Id: tekoapp-mobile` (cliente público: identificación,
+  no autenticación; sin secreto ni `Authorization`) +
   `{ email, encryptedPassword }` donde `encryptedPassword` es el password real cifrado con
   **RSA-OAEP** usando la clave pública del backend (`BACKEND_JWT_PUBLIC_KEY`), más un **nonce**
   anti-replay de un solo uso (`POST /auth/nonce` primero, el nonce viaja *dentro* del payload
@@ -104,11 +104,9 @@ son hipotéticos, ya costaron tiempo de debugging una vez:
 ## Qué NO replicar de `TekoApp-Web` (patrones específicos de tener-un-servidor-intermedio)
 
 `TekoApp-Web` resuelve varias cosas con un servidor Next.js de por medio (BFF) que **mobile no
-tiene**: cifrado RSA del lado servidor, inyección de Basic Auth sin exponerlo al cliente, cookies
-httpOnly. Mobile va a necesitar resolver el equivalente de forma nativa (guardar el secreto de
-cliente en el binario/config de la app — no es lo mismo que un secreto server-side, hay que asumir
-que es extraíble con suficiente esfuerzo de reversing; documentar esto como limitación conocida en
-`decisions.md` cuando se decida cómo manejarlo, no ignorarlo).
+tiene**: cifrado RSA del lado servidor, autenticación de cliente confidencial, cookies httpOnly.
+Mobile es un cliente público: **nunca embebe un secreto**. En las rutas previas a la sesión manda
+`X-Client-Id` y ningún `Authorization` (ver `lib/core/auth/public_client_routes.dart`).
 
 ## Diseño — una sola fuente de verdad, no una reinterpretación
 

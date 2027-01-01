@@ -4,11 +4,13 @@
 class LoginResult {
   const LoginResult({
     required this.success,
-    required this.requiresNewPassword,
     this.accessToken,
+    this.mfaToken,
   });
 
   final bool success;
-  final bool requiresNewPassword;
   final String? accessToken;
+
+  /// Desafío del segundo factor; si viene, todavía no hay sesión.
+  final String? mfaToken;
 }

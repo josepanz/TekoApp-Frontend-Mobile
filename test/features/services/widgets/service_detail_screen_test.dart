@@ -1,3 +1,8 @@
+// Suite: detalle de servicio (profesional asignado, contacto, calificación)
+// Casos: sin CP- dedicado; cubierto por el inventario del informe
+// Tipo: widget   Prioridad: P1
+// Precondiciones: providers y repositorios mockeados
+// Trazabilidad: M4 Marketplace; M8 ubicación del asignado
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -12,6 +17,8 @@ import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
 import 'package:tekoapp_mobile/core/auth/access_token_reader_provider.dart';
 import 'package:tekoapp_mobile/core/realtime/locations_socket_service.dart';
 import 'package:tekoapp_mobile/features/budgets/widgets/budget_comparison_screen.dart';
+import 'package:tekoapp_mobile/features/locations/models/professional_last_location.dart';
+import 'package:tekoapp_mobile/features/locations/providers/assigned_professional_location_provider.dart';
 import 'package:tekoapp_mobile/features/locations/providers/locations_socket_provider.dart';
 import 'package:tekoapp_mobile/features/services/widgets/service_detail_screen.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
@@ -21,6 +28,8 @@ class _MockDio extends Mock implements Dio {}
 /// Doble de `LocationsSocketService` cuyo `connectionState` el test controla a mano — permite
 /// ejercitar el aviso de M-03 (`_AssignedProfessionalTrackingSection`) sin tocar un socket real.
 class _FakeLocationsSocketService implements LocationsSocketService {
+  final locationController =
+      StreamController<ProfessionalLocationUpdate>.broadcast();
   final connectionStateController =
       StreamController<LocationsSocketConnectionState>.broadcast();
 
@@ -41,7 +50,22 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   }) {}
 
   @override
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {}
+  Stream<ProfessionalLocationUpdate> get locationUpdates =>
+      locationController.stream;
+
+  @override
+  void subscribeToProfessional(String professionalId) {}
+
+  @override
+  void unsubscribeFromProfessional(String professionalId) {}
+
+  @override
+  Stream<ProfessionalLocationUpdate> get exactLocationUpdates =>
+      const Stream.empty();
+
+  @override
+  Stream<LocationsSubscriptionError> get subscriptionErrors =>
+      const Stream.empty();
 }
 
 /// Sin token: el tracking en vivo del profesional asignado (`assignedProfessionalLocationProvider`)
@@ -179,12 +203,15 @@ void main() {
       ),
     );
     when(
-      () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+      () =>
+          dio.get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
     ).thenThrow(
       DioException(
-        requestOptions: RequestOptions(path: '/locations/professional/2'),
+        requestOptions:
+            RequestOptions(path: '/locations/professional/prof-uuid-1'),
         response: Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           statusCode: 404,
         ),
       ),
@@ -244,10 +271,12 @@ void main() {
         ),
       );
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
@@ -310,10 +339,12 @@ void main() {
         ),
       );
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
@@ -357,6 +388,55 @@ void main() {
     },
   );
 
+  // CP-MOB-TRK-001..002 (W4, M8): aviso de ubicación aproximada (DEF-MOB-005).
+  for (final approximate in [true, false]) {
+    testWidgets(
+      approximate
+          ? 'avisa que la ubicación es aproximada cuando cae al canal global'
+          : 'no muestra el aviso de aproximada con la posición exacta',
+      (tester) async {
+        when(
+          () => dio.get<Map<String, dynamic>>('/services/service-uuid-1'),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: '/services/service-uuid-1'),
+            data: inProgressServiceJson(),
+          ),
+        );
+
+        await _pumpScreen(
+          tester,
+          dio,
+          extraOverrides: [
+            assignedProfessionalLocationProvider(
+              'prof-uuid-1',
+            ).overrideWith(
+              (ref) => Stream.value(
+                ProfessionalLastLocation(
+                  latitude: -25.29,
+                  longitude: -57.62,
+                  isApproximate: approximate,
+                ),
+              ),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('assigned_professional_tracking_map')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(
+            const Key('assigned_professional_tracking_approximate_notice'),
+          ),
+          approximate ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
+
   testWidgets(
     'muestra un aviso persistente cuando el socket agota los reintentos (M-03)',
     (tester) async {
@@ -370,10 +450,12 @@ void main() {
         ),
       );
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenAnswer(
         (_) async => Response(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           data: {'latitude': -25.29, 'longitude': -57.62},
         ),
       );
@@ -421,12 +503,15 @@ void main() {
 
     void stubLocationNotFound() {
       when(
-        () => dio.get<Map<String, dynamic>>('/locations/professional/2'),
+        () => dio
+            .get<Map<String, dynamic>>('/locations/professional/prof-uuid-1'),
       ).thenThrow(
         DioException(
-          requestOptions: RequestOptions(path: '/locations/professional/2'),
+          requestOptions:
+              RequestOptions(path: '/locations/professional/prof-uuid-1'),
           response: Response(
-            requestOptions: RequestOptions(path: '/locations/professional/2'),
+            requestOptions:
+                RequestOptions(path: '/locations/professional/prof-uuid-1'),
             statusCode: 404,
           ),
         ),

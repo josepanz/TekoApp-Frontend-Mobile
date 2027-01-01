@@ -1,3 +1,10 @@
+// Suite: profesionales cercanos (carga y eventos de ubicación)
+// Casos: sin CP- dedicado; cubierto por el inventario del informe
+// Tipo: unitaria (provider)   Prioridad: P2
+// Precondiciones: socket y repositorio falsos
+// Trazabilidad: M8 tracking en vivo
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -13,7 +20,8 @@ import 'package:tekoapp_mobile/features/locations/providers/nearby_professionals
 class _MockLocationsRepository extends Mock implements LocationsRepository {}
 
 class _FakeLocationsSocketService implements LocationsSocketService {
-  void Function(ProfessionalLocationUpdate)? _listener;
+  final locationController =
+      StreamController<ProfessionalLocationUpdate>.broadcast();
   bool connected = false;
 
   @override
@@ -33,11 +41,25 @@ class _FakeLocationsSocketService implements LocationsSocketService {
   }) {}
 
   @override
-  void onLocationUpdated(void Function(ProfessionalLocationUpdate) listener) {
-    _listener = listener;
-  }
+  Stream<ProfessionalLocationUpdate> get locationUpdates =>
+      locationController.stream;
 
-  void emit(ProfessionalLocationUpdate update) => _listener?.call(update);
+  void emit(ProfessionalLocationUpdate update) =>
+      locationController.add(update);
+
+  @override
+  void subscribeToProfessional(String professionalId) {}
+
+  @override
+  void unsubscribeFromProfessional(String professionalId) {}
+
+  @override
+  Stream<ProfessionalLocationUpdate> get exactLocationUpdates =>
+      const Stream.empty();
+
+  @override
+  Stream<LocationsSubscriptionError> get subscriptionErrors =>
+      const Stream.empty();
 }
 
 const _professional = NearbyProfessional(
@@ -111,11 +133,12 @@ void main() {
       // Act
       socket.emit(
         const ProfessionalLocationUpdate(
-          professionalId: 1,
+          professionalReferenceId: 'prof-ref-1',
           latitude: -25.1,
           longitude: -57.1,
         ),
       );
+      await pumpEventQueue();
       final updated =
           container.read(nearbyProfessionalsControllerProvider).value!;
 
@@ -132,14 +155,28 @@ void main() {
     // Act
     socket.emit(
       const ProfessionalLocationUpdate(
-        professionalId: 999,
+        professionalReferenceId: 'otro-uuid',
         latitude: -1,
         longitude: -1,
       ),
     );
+    await pumpEventQueue();
     final state = container.read(nearbyProfessionalsControllerProvider).value!;
 
     // Assert
     expect(state, [_professional]);
+  });
+
+  test('deja de escuchar al descartarse y no duplica al recargar', () async {
+    // Arrange
+    await container.read(nearbyProfessionalsControllerProvider.future);
+
+    // Act
+    container.invalidate(nearbyProfessionalsControllerProvider);
+    await container.read(nearbyProfessionalsControllerProvider.future);
+    container.dispose();
+
+    // Assert
+    expect(socket.locationController.hasListener, isFalse);
   });
 }

@@ -36,7 +36,52 @@ class PaymentMethodExpiredFailure extends PaymentFailure {
   final String? backendMessage;
 }
 
+/// 409 `PAYMENT_AMOUNT_MISMATCH` — el monto que calcula el servidor difiere del que el cliente
+/// tenía en pantalla (el precio cambió, p. ej. presupuesto o horas reales). `expectedAmount` es el
+/// monto autoritativo (`error.details.expectedAmount`); puede faltar si el envelope no lo trae.
+class PaymentAmountMismatchFailure extends PaymentFailure {
+  const PaymentAmountMismatchFailure({
+    this.expectedAmount,
+    this.backendMessage,
+  });
+
+  final double? expectedAmount;
+  final String? backendMessage;
+}
+
+/// 409 `PAYMENT_PROMOTION_NOT_APPLICABLE` — la promoción no quedó aplicada a este servicio o el
+/// precio cambió desde que se aplicó.
+class PaymentPromotionNotApplicableFailure extends PaymentFailure {
+  const PaymentPromotionNotApplicableFailure(this.backendMessage);
+
+  final String? backendMessage;
+}
+
+/// 409 `SERVICE_AMOUNT_UNKNOWN` — el servicio todavía no tiene un monto acordado para cobrar.
+class PaymentServiceAmountUnknownFailure extends PaymentFailure {
+  const PaymentServiceAmountUnknownFailure(this.backendMessage);
+
+  final String? backendMessage;
+}
+
+/// 409 `PAYMENT_AMOUNT_NOT_PAYABLE` — el monto resultante (tras el descuento) es cero o negativo.
+class PaymentAmountNotPayableFailure extends PaymentFailure {
+  const PaymentAmountNotPayableFailure(this.backendMessage);
+
+  final String? backendMessage;
+}
+
 /// 5xx o sin conexión.
 class PaymentServiceUnavailableFailure extends PaymentFailure {
   const PaymentServiceUnavailableFailure();
+}
+
+/// 403 `CAPTCHA_REQUIRED`: falta el token o fue rechazado.
+class PaymentCaptchaRequiredFailure extends PaymentFailure {
+  const PaymentCaptchaRequiredFailure();
+}
+
+/// 503 `CAPTCHA_UNAVAILABLE`: no se pudo verificar el captcha.
+class PaymentCaptchaUnavailableFailure extends PaymentFailure {
+  const PaymentCaptchaUnavailableFailure();
 }

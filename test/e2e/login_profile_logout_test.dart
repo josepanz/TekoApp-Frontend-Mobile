@@ -44,7 +44,7 @@ final _pushMessagingTestOverrides = <Override>[
   ),
 ];
 
-/// Único flujo e2e de esta fase (login + un flujo representativo, ver `.claude/rules/test.md`):
+/// Único flujo e2e de esta fase (login + un flujo representativo, ver `.agents/rules/test.md`):
 /// login real → home → Mi perfil (ruta protegida) → logout → el guard de `go_router` redirige
 /// solo. Solo se mockea el límite de red (`Dio`, vía `apiClientProvider`) — todo lo demás
 /// (`AuthRepository`, `SessionNotifier`, `LoginController`, el cifrado RSA real, el guard con
@@ -124,6 +124,17 @@ void main() {
     final dio = _MockDio();
     when(() => dio.interceptors).thenReturn(Interceptors());
     when(
+      () => dio.get<dynamic>(
+        '/auth/captcha-config',
+        options: any(named: 'options'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/auth/captcha-config'),
+        data: {'mode': 'off', 'siteKey': null, 'issuer': null},
+      ),
+    );
+    when(
       () => dio.get<Map<String, dynamic>>(
         '/auth/public-key',
         options: any(named: 'options'),
@@ -164,7 +175,6 @@ void main() {
         requestOptions: RequestOptions(path: '/auth/login'),
         data: {
           'login': true,
-          'requiredNewPassword': false,
           'accessToken': 'fake-access-token',
         },
       );
@@ -182,6 +192,19 @@ void main() {
           'roles': <Map<String, dynamic>>[],
           'permissions': <Map<String, dynamic>>[],
         },
+      ),
+    );
+
+    when(
+      () => dio.post<dynamic>(
+        '/auth/logout',
+        options: any(named: 'options'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/auth/logout'),
+        statusCode: 204,
       ),
     );
 
@@ -233,6 +256,15 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('profile_logout_button')));
     await tester.tap(find.byKey(const Key('profile_logout_button')));
     await tester.pumpAndSettle();
+
+    // Assert — la sesión se revocó en el backend.
+    verify(
+      () => dio.post<dynamic>(
+        '/auth/logout',
+        options: any(named: 'options'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).called(1);
 
     // Assert — el guard de go_router (refreshListenable) redirige solo, sin navegación manual.
     expect(find.byType(LoginScreen), findsOneWidget);

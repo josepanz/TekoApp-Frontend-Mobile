@@ -16,7 +16,7 @@ real de:
 - Repetir decisiones ya tomadas y descartadas (ej.: exponer el `id` interno en vez de
   `referenceId`, ya identificado como anti-patrón en el backend).
 - Reinventar el contrato de auth sin conocer las 3 fricciones que ya resolvió el BFF de
-  `TekoApp-Web` (cifrado RSA del password, Basic Auth de cliente, traducción Bearer↔Cookie) — acá
+  `TekoApp-Web` (cifrado RSA del password, identificación de cliente, traducción Bearer↔Cookie) — acá
   se resuelven distinto (mobile no tiene un servidor propio), pero hay que conocer el motivo para
   no romper el contrato del lado del backend.
 - Construir UI para una arquitectura de notificaciones (push) que todavía no está decidida en el
@@ -74,3 +74,7 @@ todo el código en cada tarea):
   spec, no es exploración abierta.
 - Nunca lanzar un agente a "implementar mobile" sin acotar a una fase — es exactamente el tipo de
   tarea que dispara research/código redundante y gasta presupuesto sin necesidad.
+
+## Ecosistema
+
+[`ecosystem/`](ecosystem/README.md) reúne la visión, el estado actual, el plan maestro E2E, el estándar QA, la especificación del checkout Dinelco y el resumen ejecutivo en PDF. Es la misma carpeta en los tres repos; se edita en uno y se sincroniza con `ecosystem/tools/sync.mjs`.

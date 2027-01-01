@@ -99,7 +99,7 @@ backend local para confirmar el flujo end-to-end con la clave pública real (ví
 ## Notificaciones push: Firebase Cloud Messaging
 
 **Motivo**: ver el razonamiento completo en
-`TekoApp-Backend/.claude/documentation/notifications-push-architecture.md` — decisión tomada para
+`TekoApp-Backend/.agents/documentation/notifications-push-architecture.md` — decisión tomada para
 los 3 repos: Web Push (VAPID) en `TekoApp-Web`, FCM acá.
 
 **Estado (actualizado 2026-08-02): backend YA implementado, deja de estar bloqueado por
@@ -364,7 +364,7 @@ Mobile.
 
 Decisión revertida explícitamente por José: no usar `google_maps_flutter` — Google exige tarjeta
 de crédito cargada para emitir cualquier API key de mapa (ver
-`TekoApp-Backend/.claude/documentation/entorno-dev-demo.md`), aunque el backend ya use Google Maps
+`TekoApp-Backend/.agents/documentation/entorno-dev-demo.md`), aunque el backend ya use Google Maps
 para geocoding server-side. Mobile usa **`flutter_map`** (paquete open-source, MIT, sin key ni
 cuenta) con tiles de **OpenStreetMap** — cero fricción para levantar el mapa en un dispositivo real
 hoy mismo. Contras aceptados: sin geocoding/autocompletado de direcciones propio (no lo necesita
@@ -424,7 +424,7 @@ usuarios reales, sin apps ya instaladas desde una tienda) y caro después (forza
 API y actualizar clientes instalados). Alcance: backend agrega `id` a las respuestas de los 6
 dominios que hoy solo devuelven `referenceId` bajo la clave `id`; Mobile/Web se actualizan en el
 mismo ciclo de release para usar `id` únicamente en columnas de orden/sort de listados, nunca para
-navegar o pedir detalle. Ver `TekoApp-Backend/.claude/rules/database-conventions.md` para el
+navegar o pedir detalle. Ver `TekoApp-Backend/.agents/rules/database-conventions.md` para el
 estado de schema (ya migrado, solo falta el contrato de respuesta).
 
 ### 2. Propinas (tips) al pagar un servicio
@@ -530,7 +530,7 @@ reales.
 
 **Auditoría de strings sin traducir**: limpia — grep de `Text('...')`/`label:`/`hintText:`/
 `tooltip:`/`message:` con literales hardcodeados en `lib/` no encontró nada. Confirma que la
-disciplina "traducir sobre la marcha" (`.claude/rules/i18n.md`) se sostuvo en las Fases 0002-0005.
+disciplina "traducir sobre la marcha" (`.agents/rules/i18n.md`) se sostuvo en las Fases 0002-0005.
 
 **Selector de idioma explícito**: agregado en "Mi perfil" (`_LanguageSelector`, junto al botón de
 logout) — `Sistema` (sigue el idioma del dispositivo, default) / `Español` / `English`. Persistido
@@ -553,7 +553,7 @@ tenían label accesible (`IconButton` sin `tooltip`, un lector de pantalla las a
 solo-ícono ya tenían `Semantics(button:true, label:...)` (editar avatar) o no eran solo-ícono
 (cards con texto). Contraste y targets táctiles: no se re-verificó a mano — se apoya en los mismos
 tokens de `TekoApp-Web` ya auditados matemáticamente en su rebrand 2026-08-02 (`AppTheme.light/dark`
-los consume sin reinterpretación, ver `.claude/rules/design-system.md`). Estados (`ServiceStatusBadge`
+los consume sin reinterpretación, ver `.agents/rules/design-system.md`). Estados (`ServiceStatusBadge`
 y otros `TekoBadge`) ya combinan texto+color, nunca solo color.
 
 **Offline-first vs. online-only**: ya estaba decidido y confirmado con José (2026-08-08, ver
@@ -808,7 +808,7 @@ descartaba) y, si `aiAssisted` es true, disparan `AiDisclosuresRepository.declar
 `try/catch` que traga cualquier error — el disclosure es "siempre opcional y post-hoc" (spec), así
 que nunca debe hacer fallar la creación del servicio/perfil ya exitosa. Nota de mapeo: `Service.id`
 YA ES el UUID (`referenceId`) por la convención especial de esa tabla (ver
-`.claude/rules/database-conventions.md` del backend); `ProfessionalProfile` sí usa `referenceId`
+`.agents/rules/database-conventions.md` del backend); `ProfessionalProfile` sí usa `referenceId`
 separado — cada controller usa el campo correcto según su modelo.
 
 **Badge solo en `service_detail_screen.dart`.** Es la única pantalla real que renderiza el
@@ -930,7 +930,7 @@ crea la entrada — se suben antes vía `POST /uploads/image` (mismo endpoint/pa
 una URL mostrable (ni siquiera `Service.images`, que nunca se renderiza hoy) — se agregó
 `ServiceProgressRepository.resolvePhotoUrl(key)` (`GET /uploads/presigned-url`) +
 `serviceProgressPhotoUrlProvider`, resuelto fresco por widget (`autoDispose`), nunca persistido —
-mismo criterio que `avatarKey`/`avatarUrl` (`.claude/rules/auth.md`).
+mismo criterio que `avatarKey`/`avatarUrl` (`.agents/rules/auth.md`).
 
 **`editWindowExpired` calculado por el backend, no reimplementado en el cliente** — el
 `ServiceProgressEntryResponseDTO` ya trae ese booleano calculado contra la hora del servidor; el
@@ -1115,9 +1115,17 @@ URL real de Render. `release.yml` — agregado `env.API_BASE_URL` a nivel de wor
 con su propia resolución de `APP_ENVIRONMENT` vía `github.ref_name` ya que corre en un job
 separado sin acceso al `steps` de `build-android`).
 
-**Pendiente futuro, no bloqueante**: cuando `qa`/`prod` tengan su propio backend/DB desplegado
-(separado del compartido de hoy), actualizar `API_BASE_URL_QA`/`API_BASE_URL_PROD` — la estructura
-de 3 variables separadas ya está lista para eso, solo hay que cambiar el valor.
+**Actualización 2026-12-29 — un backend por ambiente.** Ya no comparten instancia: cada rama
+tiene su servicio de demo en Render y su propia base.
+
+| Rama      | Ambiente | Backend                                       |
+| --------- | -------- | --------------------------------------------- |
+| `develop` | dev      | `https://tekoapp-backend.onrender.com`        |
+| `qa`      | qa       | `https://tekoapp-backend-qa.onrender.com`     |
+| `master`  | prod     | `https://tekoapp-backend-prod.onrender.com`   |
+
+`build.yml` usa las tres variables y `release.yml` elige la URL según `github.ref_name`. Es un
+despliegue de demo en planes gratuitos: el definitivo va a correr en el clúster propio.
 
 ## id/referenceId estandarizado — implementado 2026-08-28 (backlog post-Fase 0004, ítem 1)
 
@@ -1267,7 +1275,7 @@ controller de subida, widget de `MyPortfolioScreen`).
 
 ## Ofuscación del binario de release — decidido e implementado 2026-09-06 (I-02)
 
-Cierra la limitación documentada en `.claude/rules/auth.md`, sección "Qué NO replicar del BFF de
+Cierra la limitación documentada en `.agents/rules/auth.md`, sección "Qué NO replicar del BFF de
 `TekoApp-Web`": sin servidor intermedio, el secreto de Basic Auth de cliente (`BASIC_AUTH_CLIENT_ID`/
 `BASIC_AUTH_CLIENT_SECRET`, ver `Env` en `lib/core/config/env.dart`) entra por `--dart-define` y
 queda embebido en el binario.
@@ -1283,7 +1291,7 @@ contenido de un string constante. El valor literal del secreto (embebido vía
 antes. Lo que cambia es que ese string ya no aparece rodeado de nombres de clase/método legibles
 que ayuden a un atacante a ubicarlo rápido — sube el costo de encontrarlo de trivial a molesto,
 nunca lo vuelve imposible. La única forma real de eliminar el riesgo es un BFF (ver `TekoApp-Web`),
-explícitamente descartado para Mobile por alcance (`.claude/rules/auth.md`).
+explícitamente descartado para Mobile por alcance (`.agents/rules/auth.md`).
 
 **Por qué no `build.yml`** (a diferencia de lo que asumía el WORKPLAN original): ese workflow solo
 compila `--debug` (Android) y `--no-codesign` para simulador (iOS) — validación de compilación, sin
@@ -1319,3 +1327,122 @@ Timeouts explícitos: 5s para `getAvailableBiometrics()` (chequeo de capacidad d
 **Lección central**: el "cuelgue infinito del platform channel de local_auth" que se encontró al implementar era precisamente el síntoma de esta falta de configuración nativa. Los timeouts se mantienen como defensa (mismo criterio que el fix de M-06), pero la causa raíz era `FlutterActivity`. Regla general: al agregar un plugin de Flutter que declare requisitos de configuración nativa, los tests unitarios NO la ejercitan — hay que leer el setup del plugin y verificar en un device real.
 
 **Verificación pendiente**: no se probó en dispositivo Android real (no había conectado via `adb devices`) ni en iOS (requiere Mac). Mismo criterio que se aplicó con B-02 en la memoria. `flutter analyze` 0 issues, `dart format` limpio, `flutter test` 476/476 (28 nuevos: `BiometricLoginService`, flows opt-in/logout/biometric-restore), pero esto NO cubre el flujo real: login → opt-in → logout → reingreso con biometría en un device. Las 5 commits asociadas son: `9cdd203` (centralización `/v1`), `fd15146` (I-05 login biométrico), `2a01885` (configuración nativa Android+iOS), `a4c758a` y `2e4cae9` (actualizaciones de seguimiento en WORKPLAN).
+
+## Backlog de decisiones de W4 — implementado 2026-12-21 (`fix/w4-backlog-decisiones`)
+
+- **DEF-MOB-006 · Disputas de pago (paridad con el portal web)**: nueva feature `lib/features/payment_disputes/` (`data/` repositorio, `models/`, `providers/`, `widgets/`). Se muestra como sección dentro del detalle del pago (`PaymentDetailScreen`), igual que en web (`/mis-pagos/[id]`), para cliente **y** profesional del pago (el backend deja abrir y listar a ambos). Endpoints: `GET/POST /payments/:id/disputes` y `POST /payments/:id/disputes/:referenceId/withdraw` (`:id` = `referenceId` del pago). Reglas replicadas de la UI web (el backend las impone igual): solo se ofrece abrir si el pago está COMPLETED/PARTIAL_REFUNDED y no hay otra OPEN/UNDER_REVIEW; retirar solo la disputa propia (`openedBy.referenceId` == usuario de la sesión) y solo en OPEN; descripción 10..2000 validada en el cliente. 409 y 4xx muestran el mensaje del backend. **Fuera de alcance a propósito**: cola y adjudicación de staff (`/admin/disputes`, permiso `disputes.adjudication:manage`) y la subida de evidencia (`evidenceKeys`, la web tampoco la manda todavía): el modelo ya la lee.
+- **DEF-MOB-007 · Propinas según la config del servidor**: `PaymentDetailScreen` lee `tipConfigProvider`; con `isEnabled=false` no se ofrece la propina; con `isMandatory=true` se muestra el aviso y el diálogo no se puede descartar (sin "Cancelar", `barrierDismissible: false`, `PopScope`). Mientras la config carga o si falla se mantiene el botón (el diálogo reintenta y avisa el error). El backend sigue sin bloquear un pago sin propina; la obligatoriedad es de la UI.
+- **429 genérico en el login**: solo `errorCode == 'ACCOUNT_TEMPORARILY_LOCKED'` produce `AccountLockedFailure` ("revisá tu correo"); un 429 sin ese código es el límite general de pedidos y produce `RateLimitedFailure` ("demasiados intentos, esperá un momento", con los segundos de `Retry-After` si vienen).
+- **Cupón con el precio del servidor**: verificado, ya estaba alineado. `resolvePayableBaseAmount` replica `PaymentsService.resolvePaymentAmount` (`finalAmount` → oferta ACEPTADA más reciente → `fixedPrice` → `totalAmount`) y es la base tanto de `POST /promotions/validate` como de `POST /promotions/apply`; el servidor además compara `usage.originalAmount` con esa base (409 `PAYMENT_PROMOTION_NOT_APPLICABLE`). Sin cambios de código; hay test de la pantalla y del resolvedor.
+
+## Deslinde de contenido y `professionalId` por `referenceId` en el WS — implementado 2026-12-21 (`fix/w4-backlog-decisiones`)
+
+Alineado con los contratos de `TekoApp-Backend` PR #64.
+
+- **`USER_CONTENT_LIABILITY_DISCLAIMER`**: `POST /services`, `POST /ratings` y `POST /ratings/professional-to-client` responden `403 CONSENT_REQUIRED` si falta el consentimiento (el guard corre antes de validar el body). Dos capas, reusando el flujo que ya existía (`ConsentRequiredInterceptor` → `ConsentRequiredBridge` → `ConsentGateway` → `LegalConsentScreen`):
+  - **Preflight** (`userContentConsentPreflightProvider`, llamado por `RequestServiceController.submit` y `RateController._run`): consulta `GET /legal/consents/pending`; si aparece el deslinde abre el flujo de aceptación (la pantalla muestra todos los pendientes, con `contentUrl` y check) y espera. Si el usuario lo rechaza lanza `ConsentDeclinedFailure` y no se hace el POST (mensaje `userContentConsentDeclined`). Si no hay pendiente o la consulta falla, sigue como antes y decide el backend.
+  - **Reactiva**: el interceptor ya reaccionaba al 403 `CONSENT_REQUIRED` y reintentaba. Se agregó una marca en `requestOptions.extra` para que el reintento sea **una sola vez** (antes, si el reintento volvía a dar `CONSENT_REQUIRED` —p.ej. falta otro documento— el interceptor podía abrir el flujo de nuevo en cadena).
+- **409 al aceptar = éxito**: `POST /legal/consents/:id/accept` con 409 significa "ya aceptada" (el 409 de retención legal viaja con `errorCode` y es otra clase). `LegalConsentsController.accept` lo trata como éxito. Reemplaza el criterio anterior (toast "409 explicado").
+- **WS `/locations` — `referenceId` en la suscripción**: `subscribeToProfessional`/`unsubscribeFromProfessional` mandan `{ professionalId: "<referenceId UUID>" }` (un número da `subscriptionError`). `LocationsSocketService` recibe `String`. `subscriptionConfirmed`/`subscriptionError` devuelven el UUID tal como se mandó: `LocationsSubscriptionError.professionalId` pasó de `int?` a `String?`. **Los eventos emitidos** (`locationUpdated`, `exactLocationUpdated`, `subscriptionRevoked`) **siguen con el `professionalId` numérico**, así que el matching de eventos y el `GET /locations/professional/:id` siguen usando el `id` numérico. Por eso `assignedProfessionalLocationProvider` ahora se indexa con un record `({int id, String referenceId})` (`AssignedProfessionalKey`) tomado de `Service.professional` (`id` + `referenceId`); el `subscriptionError` propio se reconoce comparando contra el UUID.
+- **`connect_error: unauthorized`**: el middleware del gateway rechaza el handshake con `connect_error` y mensaje `unauthorized` (antes conectaba y desconectaba después). `SocketIoLocationsSocketService` lo detecta (mensaje `String` o `{message}`), relee el token con el `tokenReader`: si cambió respecto del usado en el último intento (el refresh vive en el interceptor HTTP y deja el token nuevo en el storage) reconecta una vez; si es el mismo, estado `error` y corte inmediato, sin gastar los `maxConsecutiveFailures` reintentos con un token que no sirve. El socket no hace su propio refresh (no hay un refresher inyectable fuera del interceptor HTTP): la sesión inválida la limpia el `RefreshTokenInterceptor` en la próxima llamada HTTP.
+
+## Distribución por GitHub Releases: firma obligatoria, hash verificado y versiones fijadas
+
+**Decisión (2026-12-27)**: la app se distribuye por GitHub Releases y se auto-actualiza desde ahí
+hasta que existan las cuentas de Play Store / App Store.
+
+- Un build de release de Android exige `android/key.properties`. La firma con la key de debug solo
+  se admite con un flag explícito (`allowDebugSigning`) para pruebas locales.
+- El auto-update instala solo si el SHA-256 del APK coincide con el `.sha256` del mismo release y
+  las URLs son del repo y de los hosts de assets de GitHub.
+- Segunda capa: Android rechaza instalar sobre la app actual un APK firmado con otro certificado.
+  El hash no la reemplaza (se publica en el mismo release que el APK); por eso la keystore de
+  release tiene que ser siempre la misma y estar resguardada fuera del repo.
+- Las dependencias de `:app` se fijan con dependency locking (`android/app/gradle.lockfile`), solo
+  en `releaseCompileClasspath` y `releaseRuntimeClasspath`: es lo que termina en la app. Los
+  classpaths de herramientas, debug y tests no se fijan (los determina la versión de AGP y de los
+  plugins). Se excluye `io.flutter:*`: su versión la fija el SDK de Flutter.
+- El dependency locking fija versiones, no verifica el contenido de los artefactos.
+
+**Estado**: implementado.
+
+## Socket de ubicación: `professionalReferenceId` y renovación de sesión — 2026-12-28
+
+Reemplaza lo dicho el 2026-12-21 sobre ids numéricos en los eventos. Contrato en
+`specs/realtime-location.md`.
+
+- **Refresh compartido**: el socket renueva con `ApiClient.refreshAccessToken()`, el mismo
+  `RefreshTokenInterceptor` que atiende los 401, para que dos refrescos no corran a la vez.
+- **Tope anti-loop**: hasta `maxConsecutiveFailures` renovaciones por minuto; después, `error` y
+  `disconnected`. Un refresh fallido corta en el acto (el interceptor ya borra el access token).
+- **THROTTLED**: no se envía dentro de la ventana; la última posición (incluida la rechazada) sale
+  una vez al vencer, con un temporizador que `disconnect` cancela. Sin conexión solo se encola la
+  última posición.
+- **Eventos como streams**: `locationUpdated` es un stream del servicio, igual que los demás, así
+  sobrevive a la recreación del socket; cada provider cancela su suscripción al descartarse.
+
+## Reembolsos: solo staff; el pagador solicita — 2026-12-28
+
+**Decisión**: solo staff reembolsa. El pagador solicita un reembolso y staff lo aprueba o rechaza,
+siempre con motivo. Reemplaza lo dicho antes sobre el reembolso directo desde la app.
+
+- La app no llama a `/payments/:id/refund` (acción de staff, bajo `/admin`).
+- En el detalle del pago: "Solicitar reembolso" (motivo 10..1000, monto opcional hasta lo
+  reembolsable; vacío pide todo) con `POST /payments/:paymentReferenceId/refund-requests`, estado de
+  cada solicitud con el motivo de staff (`GET /refund-requests/me`, paginado; la app filtra por pago)
+  y cancelación de la pendiente (`POST /refund-requests/:referenceId/cancel`).
+- **Historial**: `GET /payments/me`, sin filtros por id interno. Solo devuelve pagos hechos por el
+  usuario: en modo profesional la pantalla avisa que el historial de cobros no está disponible.
+  Pendiente: endpoint de pagos recibidos en el backend. Reemplaza lo dicho sobre derivar `userId`
+  desde los servicios propios.
+
+**Estado**: implementado en la app; el contrato de solicitudes se implementa en paralelo en el backend.
+
+## Push de pagos: destino al tocar — 2026-12-29
+
+- `payment_refunded`, `refund_request_approved` y `refund_request_rejected` abren
+  `/pagos/historial/:referenceId`; `data.referenceId` es el del pago.
+- `payment_collected` no navega: la app no tiene pantalla de cobros ni bandeja de notificaciones.
+  Se revisa cuando exista alguna de las dos.
+
+## Captcha de guardian en un WebView — 2026-12-30
+
+**Decisión**: el login y el registro resuelven el captcha con el widget web de guardian
+(`{issuer}/captcha/v1/api.js`) dentro de un WebView, y el token GCT-1 vuelve a Dart por un canal
+JavaScript. Dependencia nueva: `webview_flutter` `^4.14.1`.
+
+- **Por qué el widget**: guardian no publica SDK nativo; su guía indica que la app obtiene el token
+  con el widget o el API de captcha. El widget ya resuelve proveedor externo, failover, escalada y
+  señales de interacción; reimplementar `issue`/`solve`/`redeem` en Dart duplicaría todo eso. La
+  prohibición de WebView de guardian es para el login OAuth, que acá no se usa.
+- **Por qué `webview_flutter`**: paquete oficial de flutter.dev, mantenido, con canal JavaScript y
+  `loadHtmlString` con `baseUrl`. El repo no tenía ningún WebView. `flutter_inappwebview` es mucho
+  más pesado para lo que se necesita. No cambia la decisión de abrir los textos legales con
+  `url_launcher`.
+- **Origen**: la página es HTML local con `baseUrl` en `CAPTCHA_HOST`; guardian valida ese
+  hostname contra el sitio y lo usa en `frame-ancestors`. No se pide nada a ese servidor.
+- **Prueba**: el WebView está detrás de `captchaViewBuilderProvider`; los tests usan una vista
+  falsa y nunca hablan con guardian.
+
+**Estado**: implementado; falta probarlo en un dispositivo real.
+
+## QR de la verificación en dos pasos — 2026-12-30
+
+**Decisión**: el QR del alta de MFA se dibuja con `qr_flutter` `^4.1.0` a partir del `otpauthUri`
+que entrega el backend.
+
+- **Por qué**: Dart puro (sin código nativo, no toca `gradle.lockfile` ni permisos), licencia
+  BSD-3 y una sola transitiva (`qr`). La última versión es de 2023; el uso es un widget estático.
+- **Sin "compartir" los códigos de recuperación**: solo copiar. Compartir pediría `share_plus`
+  (dependencia nativa) y mandaría los códigos a otra app.
+- **Autenticadora en el mismo teléfono**: botón que abre `otpauth://` con `url_launcher`, más la
+  clave copiable si ninguna app lo atiende.
+
+## Cliente público sin secreto — 2026-12-31
+
+El backend deja de aceptar credenciales Basic estáticas. Mobile pasa a ser un cliente público: en
+las rutas previas a la sesión manda `X-Client-Id` (`CLIENT_ID`, default `tekoapp-mobile`) y ningún
+`Authorization`. `refresh-token` y `logout` se autentican además con la cookie `refreshToken`, como
+antes. Reemplaza al secreto embebido y a los dart-defines `BASIC_AUTH_*`; la ofuscación de release
+(I-02) se mantiene. `X-Client-Id` identifica, no autentica: la defensa es del backend (captcha,
+límites de uso, bloqueo).

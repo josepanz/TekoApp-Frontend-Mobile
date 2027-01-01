@@ -4,7 +4,7 @@ import 'package:tekoapp_mobile/design_system/tokens.generated.dart';
 
 /// No valida la conversión OKLCH->sRGB en sí (eso se hizo una vez con un script Node, ver el
 /// comentario de cabecera de `tokens.generated.dart`) — valida que los anclajes de marca ya
-/// documentados en `.claude/rules/design-system.md` siguen siendo exactos en este archivo, para
+/// documentados en `.agents/rules/design-system.md` siguen siendo exactos en este archivo, para
 /// detectar un copy-paste roto si alguien lo regenera a mano en el futuro.
 void main() {
   test('primary.500 reproduce el verde de marca exacto (#28A745)', () {

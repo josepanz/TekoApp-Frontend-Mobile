@@ -1,3 +1,8 @@
+// Suite: pantalla Home (saludo, accesos rápidos, modo profesional, accesibilidad)
+// Casos: CP-MOB-A11Y-003 (ver test/qa/casos/CP-A11Y.md)
+// Tipo: widget / a11y   Prioridad: P1
+// Precondiciones: usuario autenticado fixture, providers mockeados
+// Trazabilidad: U3 accesibilidad; docs/e2e-selectors.md
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +18,8 @@ import 'package:tekoapp_mobile/features/professional_profile/models/professional
 import 'package:tekoapp_mobile/features/professional_profile/models/professional_status.dart';
 import 'package:tekoapp_mobile/features/professional_profile/providers/my_professional_profile_provider.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
+
+import '../../../helpers/semantics_finders.dart';
 
 final _profile = ProfessionalProfile(
   id: 2,
@@ -96,6 +103,11 @@ Future<void> _pumpScreen(
         path: '/pagos/historial',
         builder: (context, state) =>
             const Scaffold(body: Text('pantalla-historial-pagos')),
+      ),
+      GoRoute(
+        path: '/perfil',
+        builder: (context, state) =>
+            const Scaffold(body: Text('pantalla-perfil')),
       ),
       GoRoute(
         path: '/profesional',
@@ -185,6 +197,24 @@ void main() {
     },
   );
 
+  testWidgets(
+    'el ícono de perfil navega a /perfil y expone el id E2E (CP-MOB-AUTH-002)',
+    (tester) async {
+      // Arrange
+      final handle = tester.ensureSemantics();
+      await _pumpScreen(tester);
+      expect(bySemanticsId('home.home.profile_button'), findsOneWidget);
+
+      // Act
+      await tester.tap(find.byKey(const Key('home_profile_button')));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('pantalla-perfil'), findsOneWidget);
+      handle.dispose();
+    },
+  );
+
   testWidgets('el ícono de modo profesional cambia el modo y navega', (
     tester,
   ) async {
@@ -246,4 +276,23 @@ void main() {
       expect(find.text('¿Querés trabajar con nosotros?'), findsNothing);
     },
   );
+
+  testWidgets('accesibilidad: guidelines de tap target y labels + ids E2E', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pumpScreen(tester);
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(
+      bySemanticsId('home.home.request_service_cta'),
+      findsOneWidget,
+    );
+    expect(
+      bySemanticsId('home.home.professional_mode_button'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
 }
