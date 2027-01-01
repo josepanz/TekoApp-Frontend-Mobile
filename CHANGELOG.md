@@ -1,3 +1,9 @@
+## [2.0.0-develop.4](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.3...v2.0.0-develop.4) (2027-01-01)
+
+### CI/CD
+
+* correr el release con Node 22 ([#129](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/129)) ([99e9060](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/99e906017fdb0bf55dbbf45ef2a9715a7ff8ff27))
+
 ## [2.0.0-develop.3](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.2...v2.0.0-develop.3) (2027-01-01)
 
 ### Bug Fixes
