@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ai_disclosures/providers/ai_disclosures_repository_provider.dart';
 import '../../legal_consents/models/ai_disclosure_entity_type.dart';
+import '../../legal_consents/providers/user_content_consent_preflight_provider.dart';
 import 'services_repository_provider.dart';
 
 /// Mutación de "pedir servicio" — un provider por operación de servidor (ver
-/// `.claude/rules/flutter-architecture.md`), separado del repositorio.
+/// `.agents/rules/flutter-architecture.md`), separado del repositorio.
 class RequestServiceController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
@@ -22,9 +23,13 @@ class RequestServiceController extends AsyncNotifier<void> {
     required String address,
     bool aiAssisted = false,
     String? aiNote,
+    String? captchaToken,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
+      // Deslinde de contenido de usuario pendiente: se pide antes del POST; si el usuario lo
+      // rechaza lanza `ConsentDeclinedFailure` y no se crea nada.
+      await ref.read(userContentConsentPreflightProvider)();
       final created = await ref.read(servicesRepositoryProvider).createService(
             title: title,
             description: description,
@@ -33,6 +38,7 @@ class RequestServiceController extends AsyncNotifier<void> {
             latitude: latitude,
             longitude: longitude,
             address: address,
+            captchaToken: captchaToken,
           );
 
       if (aiAssisted) {

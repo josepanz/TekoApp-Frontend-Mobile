@@ -33,9 +33,16 @@
   "networkSmokeCheckError": "No se pudo conectar con el backend",
   "loginEmailRequired": "Ingresá tu email",
   "loginPasswordRequired": "Ingresá tu contraseña",
-  "loginErrorInvalidCredentials": "Email o contraseña incorrectos",
+  "loginErrorInvalidCredentials": "Credenciales inválidas. Si recién te registraste, confirmá tu correo: te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te enviamos uno para crearla.",
   "loginErrorNoConnection": "Sin conexión — revisá tu internet e intentá de nuevo",
   "loginErrorServiceUnavailable": "El servicio no está disponible — intentá de nuevo en unos minutos",
+  "loginErrorAccountLocked": "Acceso bloqueado temporalmente por intentos fallidos. Esperá {minutes, plural, one{{minutes} minuto} other{{minutes} minutos}} e intentá de nuevo. Si el correo corresponde a una cuenta, te enviamos un aviso.",
+  "@loginErrorAccountLocked": { "placeholders": { "minutes": { "type": "int" } } },
+  "loginErrorAccountLockedNoTime": "Acceso bloqueado temporalmente por intentos fallidos. Esperá unos minutos e intentá de nuevo. Si el correo corresponde a una cuenta, te enviamos un aviso.",
+  "loginErrorRateLimited": "Demasiados intentos. Esperá {seconds, plural, one{{seconds} segundo} other{{seconds} segundos}} e intentá de nuevo.",
+  "@loginErrorRateLimited": { "placeholders": { "seconds": { "type": "int" } } },
+  "loginErrorRateLimitedNoTime": "Demasiados intentos, esperá un momento e intentá de nuevo.",
+  "loginErrorAccountBlocked": "Tu cuenta está bloqueada. Contactá a soporte.",
   "loginNoAccount": "¿No tenés cuenta?",
   "loginSignUp": "Registrate",
   "loginBiometricButton": "Ingresar con huella/rostro",
@@ -61,8 +68,7 @@
   "registerPasswordTooShort": "La contraseña debe tener al menos 8 caracteres",
   "registerPasswordsDoNotMatch": "Las contraseñas no coinciden",
   "registerAcceptTermsRequired": "Debés aceptar los términos y condiciones",
-  "registerSuccess": "Cuenta creada — revisá tu email para verificarla, después iniciá sesión",
-  "registerErrorEmailAlreadyRegistered": "Ese email ya está registrado",
+  "registerCheckEmail": "Revisá tu correo: tenés que confirmarlo antes de iniciar sesión.",
   "registerErrorNoConnection": "Sin conexión — revisá tu internet e intentá de nuevo",
   "registerErrorServiceUnavailable": "El servicio no está disponible — intentá de nuevo en unos minutos",
   "registerHasAccount": "¿Ya tenés cuenta?",
@@ -99,6 +105,7 @@
   "requestServiceLocationPermissionDenied": "Necesitamos permiso de ubicación para continuar",
   "requestServiceSubmit": "Confirmar",
   "requestServiceErrorValidation": "Revisá los datos ingresados",
+  "requestServiceErrorRateLimited": "Demasiadas solicitudes. Esperá un momento e intentá de nuevo",
   "requestServiceErrorServiceUnavailable": "No se pudo crear el servicio — intentá de nuevo en unos minutos",
   "requestServiceCatalogError": "No se pudo cargar el catálogo",
   "myServicesTitle": "Mis servicios",
@@ -126,11 +133,13 @@
   "professionalOnlineToggleTitle": "Estás en línea",
   "professionalOnlineToggleSubtitle": "Compartís tu ubicación en vivo mientras la app esté abierta",
   "professionalOnlineToggleError": "No pudimos cambiar tu estado — revisá permisos de ubicación y tu conexión",
+  "professionalLocationNotSharing": "No estás compartiendo tu ubicación",
   "nearbyProfessionalsMapTitle": "Profesionales cercanos",
   "nearbyProfessionalsMapError": "No pudimos cargar el mapa — revisá permisos de ubicación y tu conexión",
   "nearbyProfessionalsMapEmpty": "No hay profesionales conectados cerca tuyo por ahora",
   "nearbyProfessionalsMapUnavailable": "no está tomando pedidos nuevos",
   "serviceDetailTrackingTitle": "Ubicación del profesional en vivo",
+  "serviceDetailTrackingApproximateNotice": "Ubicación aproximada: el seguimiento exacto no está disponible en este momento",
   "serviceDetailTrackingReconnecting": "Se perdió la conexión, reintentando…",
   "serviceDetailTrackingConnectionError": "No se pudo restablecer la conexión",
   "serviceDetailClientContactTitle": "Contacto del cliente",
@@ -160,6 +169,7 @@
   "updateCancelButton": "Cancelar",
   "updateNowButton": "Actualizar",
   "updateDownloadError": "No se pudo descargar la actualización — intentá de nuevo",
+  "updateIntegrityError": "No se pudo verificar la actualización — no se instaló nada",
   "updateInstallError": "No se pudo abrir el instalador — verificá el permiso de instalar apps desconocidas e intentá de nuevo",
   "professionalOnboardingTitle": "Activar perfil profesional",
   "professionalOnboardingCategoryLabel": "Categoría",
@@ -288,12 +298,28 @@
   "paymentMethodTypeRequired": "Elegí un tipo",
   "paymentMethodProviderLabel": "Proveedor",
   "paymentMethodProviderRequired": "Elegí un proveedor",
-  "paymentMethodDetailLabel": "Detalle (opcional, ej. últimos 4 dígitos)",
+  "paymentMethodDetailLabel": "Últimos 4 dígitos (opcional)",
+  "payServiceAmountMismatchError": "El monto del servicio cambió. Ahora corresponde pagar Gs. {amount}. Revisalo y confirmá de nuevo.",
+  "@payServiceAmountMismatchError": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "payServiceAmountMismatchUnknownError": "El monto del servicio cambió. Revisalo y confirmá de nuevo.",
+  "payServicePromotionNotApplicableError": "La promoción no está aplicada a este servicio o el precio cambió desde que se aplicó. Validala de nuevo.",
+  "payServiceAmountUnknownError": "Este servicio todavía no tiene un monto acordado para cobrar.",
+  "payServiceAmountNotPayableError": "El monto a pagar resulta cero o negativo; no se puede cobrar.",
+  "paymentRetryButton": "Reintentar pago",
+  "paymentMethodDetailLast4Invalid": "Ingresá exactamente 4 dígitos",
   "paymentMethodFormSubmit": "Guardar",
   "paymentMethodExpiresAt": "Vence {date}",
   "@paymentMethodExpiresAt": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "paymentMethodGenericError": "No se pudo guardar — revisá los datos ingresados",
@@ -367,14 +393,6 @@
       }
     }
   },
-  "paymentRefundButton": "Reembolsar",
-  "paymentRefundDialogTitle": "Reembolsar pago",
-  "paymentRefundAmountLabel": "Monto a reembolsar",
-  "paymentRefundAmountRequired": "Ingresá un monto válido",
-  "paymentRefundSubmit": "Confirmar reembolso",
-  "paymentRefundCancel": "Cancelar",
-  "paymentRefundError": "No se pudo procesar el reembolso — intentá de nuevo",
-  "paymentRefundSuccess": "Reembolso procesado",
   "paymentTipLabel": "Propina: Gs. {amount}",
   "@paymentTipLabel": {
     "placeholders": {
@@ -383,6 +401,8 @@
       }
     }
   },
+  "paymentTipMandatoryNote": "La propina es obligatoria para este pago: elegí un porcentaje o un monto.",
+  "paymentTipDisabled": "Las propinas están deshabilitadas por ahora.",
   "paymentTipButton": "Dejar propina",
   "paymentTipDialogTitle": "Dejar propina",
   "paymentTipCustomAmountLabel": "Otro monto",
@@ -403,7 +423,9 @@
   "ratingStarLabel": "{count, plural, one{{count} estrella} other{{count} estrellas}}",
   "@ratingStarLabel": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "myRatingStatsTitle": "Mis calificaciones",
@@ -417,7 +439,9 @@
   "professionalRatingStatsTotalLabel": "{count, plural, one{{count} calificación} other{{count} calificaciones}}",
   "@professionalRatingStatsTotalLabel": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "professionalRatingStatsDistributionLabel": "Distribución",
@@ -438,6 +462,7 @@
   "legalConsentCancelButton": "Ahora no",
   "legalConsentAcceptError": "No pudimos registrar tu aceptación — intentá de nuevo",
   "legalConsentNoPendingDocuments": "No tenés documentos pendientes",
+  "userContentConsentDeclined": "Necesitás aceptar el deslinde de responsabilidad por contenido para continuar",
   "privacyAndDataScreenTitle": "Privacidad y datos",
   "privacyDataConsentsHistoryTitle": "Documentos aceptados",
   "privacyDataConsentsHistoryEmpty": "Todavía no aceptaste ningún documento",
@@ -461,25 +486,33 @@
   "accountDeletionBlockerActiveService": "{count, plural, one{Tenés {count} servicio en curso} other{Tenés {count} servicios en curso}}",
   "@accountDeletionBlockerActiveService": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerPendingPayment": "{count, plural, one{Tenés {count} pago pendiente} other{Tenés {count} pagos pendientes}}",
   "@accountDeletionBlockerPendingPayment": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerUnsignedContract": "{count, plural, one{Tenés {count} contrato sin firmar} other{Tenés {count} contratos sin firmar}}",
   "@accountDeletionBlockerUnsignedContract": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerUnknown": "{count, plural, one{Tenés {count} pendiente sin resolver} other{Tenés {count} pendientes sin resolver}}",
   "@accountDeletionBlockerUnknown": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountDeletionBlockerViewButton": "Ver",
@@ -491,7 +524,9 @@
   "accountDeletionBannerTitle": "Tu cuenta se eliminará el {date} — podés cancelar en cualquier momento antes de esa fecha.",
   "@accountDeletionBannerTitle": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "accountDeletionBannerCancelButton": "Cancelar eliminación",
@@ -533,7 +568,9 @@
   "uploadDocumentIssuedAtSelected": "Emitido: {date}",
   "@uploadDocumentIssuedAtSelected": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "uploadDocumentCancelButton": "Cancelar",
@@ -566,5 +603,257 @@
   "publicPortfolioSectionError": "No pudimos cargar el portafolio",
   "asyncStateGenericError": "Ocurrió un error inesperado.",
   "asyncStateEmpty": "No hay datos para mostrar.",
-  "asyncStateRetryButton": "Reintentar"
+  "asyncStateRetryButton": "Reintentar",
+  "avatarSemanticLabel": "Avatar de {name}",
+  "@avatarSemanticLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetRemoveOptionTooltip": "Quitar opción",
+  "budgetRemoveLineItemTooltip": "Quitar ítem",
+  "portfolioPhotoSemanticLabel": "Foto del portafolio",
+  "serviceProgressPhotoSemanticLabel": "Foto del avance del servicio",
+  "passwordShowTooltip": "Mostrar contraseña",
+  "passwordHideTooltip": "Ocultar contraseña",
+  "skeletonLoadingLabel": "Cargando",
+  "nearbyProfessionalsMapApproximateNotice": "Ubicación aproximada · solo profesionales en línea",
+  "disputesTitle": "Disputas",
+  "disputesEmptyTitle": "No hay disputas sobre este pago",
+  "disputesEmptyDescription": "Si hubo un problema con el servicio o el cobro, podés abrir una disputa.",
+  "disputesEmptyNotDisputable": "Solo se puede disputar un pago ya cobrado.",
+  "disputesLoadError": "No se pudieron cargar las disputas de este pago.",
+  "disputeOpenButton": "Abrir disputa",
+  "disputeOpenedAt": "Abierta el {date}",
+  "@disputeOpenedAt": { "placeholders": { "date": { "type": "String" } } },
+  "disputeUnderReviewBy": "En revisión por {name}",
+  "@disputeUnderReviewBy": { "placeholders": { "name": { "type": "String" } } },
+  "disputeRefundAmount": "Reembolso acordado: Gs. {amount}",
+  "@disputeRefundAmount": { "placeholders": { "amount": { "type": "int" } } },
+  "disputeWithdrawButton": "Retirar disputa",
+  "disputeWithdrawConfirmTitle": "¿Retirar la disputa?",
+  "disputeWithdrawConfirmDescription": "Dejás de reclamar sobre este pago. Podés abrir otra disputa más adelante si lo necesitás.",
+  "disputeWithdrawConfirmCancel": "Volver",
+  "disputeWithdrawConfirmAccept": "Sí, retirar",
+  "disputeStatusOpen": "Abierta",
+  "disputeStatusUnderReview": "En revisión",
+  "disputeStatusResolved": "Resuelta",
+  "disputeStatusRejected": "Rechazada",
+  "disputeStatusWithdrawn": "Retirada",
+  "disputeReasonServiceNotProvided": "Servicio no prestado",
+  "disputeReasonPoorServiceQuality": "Mala calidad del servicio",
+  "disputeReasonOvercharge": "Cobro de más",
+  "disputeReasonDuplicatePayment": "Pago duplicado",
+  "disputeReasonFraud": "Fraude",
+  "disputeReasonOther": "Otro motivo",
+  "disputeResolutionTitle": "Resolución",
+  "disputeResolutionFullRefund": "Reembolso total",
+  "disputeResolutionPartialRefund": "Reembolso parcial",
+  "disputeResolutionNoRefund": "Sin reembolso",
+  "disputeResolutionOtherRemedy": "Otra solución",
+  "disputeFormTitle": "Abrir una disputa",
+  "disputeFormDescription": "Contanos qué pasó. El equipo de TekoApp la revisa y te avisa la resolución.",
+  "disputeFormReason": "Motivo",
+  "disputeFormDescriptionLabel": "¿Qué pasó?",
+  "disputeFormSubmit": "Abrir disputa",
+  "disputeFormCancel": "Cancelar",
+  "disputeErrorDescriptionShort": "Contanos con al menos 10 caracteres",
+  "disputeErrorDescriptionLong": "Máximo 2000 caracteres",
+  "disputeOpenedToast": "Disputa abierta.",
+  "disputeWithdrawnToast": "Disputa retirada.",
+  "disputeActionError": "No se pudo completar la acción. Intentá de nuevo.",
+  "paymentHistoryProfessionalUnavailable": "El historial de cobros todavía no está disponible",
+  "refundRequestSectionTitle": "Reembolso",
+  "refundRequestButton": "Solicitar reembolso",
+  "refundRequestReasonLabel": "Motivo",
+  "refundRequestReasonShort": "Contanos el motivo (10 caracteres como mínimo)",
+  "refundRequestReasonLong": "El motivo admite hasta 1000 caracteres",
+  "refundRequestAmountLabel": "Monto (opcional: vacío pide todo)",
+  "refundRequestAmountInvalid": "Ingresá un monto entre 1 y {amount}",
+  "@refundRequestAmountInvalid": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "refundRequestSubmit": "Enviar solicitud",
+  "refundRequestFormClose": "Cerrar",
+  "refundRequestSent": "Solicitud de reembolso enviada",
+  "refundRequestCancelled": "Solicitud cancelada",
+  "refundRequestCancelButton": "Cancelar solicitud",
+  "refundRequestAlreadyPending": "Ya hay una solicitud pendiente para este pago",
+  "refundRequestNotPending": "La solicitud ya no está pendiente",
+  "refundRequestInvalid": "No se pudo enviar: revisá el monto y el estado del pago",
+  "refundRequestError": "No se pudo completar la acción — intentá de nuevo",
+  "refundRequestLoadError": "No se pudo cargar el estado del reembolso",
+  "refundRequestStatusPending": "Pendiente",
+  "refundRequestStatusApproved": "Aprobada",
+  "refundRequestStatusRejected": "Rechazada",
+  "refundRequestStatusCancelled": "Cancelada",
+  "refundRequestFullAmount": "Todo lo reembolsable",
+  "refundRequestDecisionReason": "Motivo de la decisión: {reason}",
+  "@refundRequestDecisionReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLinkSessions": "Sesiones activas y dispositivos",
+  "sessionsTitle": "Sesiones activas",
+  "sessionsEmpty": "No hay sesiones activas",
+  "sessionsCurrentBadge": "Este dispositivo",
+  "sessionsDeviceUnknown": "Dispositivo desconocido",
+  "sessionsDeviceApp": "App móvil",
+  "sessionsDeviceOnSystem": "{name} en {system}",
+  "@sessionsDeviceOnSystem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "system": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsIp": "IP: {ip}",
+  "@sessionsIp": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsActivityNow": "Última actividad: hace un momento",
+  "sessionsActivityMinutes": "{count, plural, =1{Última actividad: hace 1 minuto} other{Última actividad: hace {count} minutos}}",
+  "@sessionsActivityMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityHours": "{count, plural, =1{Última actividad: hace 1 hora} other{Última actividad: hace {count} horas}}",
+  "@sessionsActivityHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDays": "{count, plural, =1{Última actividad: hace 1 día} other{Última actividad: hace {count} días}}",
+  "@sessionsActivityDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsActivityDate": "Última actividad: {date}",
+  "@sessionsActivityDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsCloseButton": "Cerrar sesión",
+  "sessionsCloseTitle": "¿Cerrar esta sesión?",
+  "sessionsCloseMessage": "El otro dispositivo se va a cerrar en unos minutos.",
+  "sessionsCloseCurrentMessage": "Vas a salir de la app en este dispositivo.",
+  "sessionsCloseOthersButton": "Cerrar las demás sesiones",
+  "sessionsCloseOthersTitle": "¿Cerrar las demás sesiones?",
+  "sessionsCloseOthersMessage": "Los otros dispositivos se van a cerrar en unos minutos. Este queda abierto.",
+  "sessionsDialogCancel": "Cancelar",
+  "sessionsClosedNotice": "Sesión cerrada. El otro dispositivo se cierra en unos minutos.",
+  "sessionsClosedOthersNotice": "{count, plural, =0{No había otras sesiones abiertas.} =1{Se cerró 1 sesión. El otro dispositivo se cierra en unos minutos.} other{Se cerraron {count} sesiones. Los otros dispositivos se cierran en unos minutos.}}",
+  "@sessionsClosedOthersNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsErrorNotFound": "Esa sesión ya no está activa",
+  "sessionsErrorCurrentUnknown": "No pudimos identificar la sesión de este dispositivo. Cerrá sesión, volvé a ingresar y probá de nuevo.",
+  "sessionsErrorNoConnection": "Sin conexión. Revisá tu internet e intentá de nuevo.",
+  "sessionsErrorService": "No pudimos completar la acción. Intentá de nuevo en unos minutos.",
+  "captchaTitle": "Verificación de seguridad",
+  "captchaErrorRequired": "Completá la verificación de seguridad e intentá de nuevo",
+  "captchaErrorUnavailable": "La verificación de seguridad no está disponible; probá en unos minutos",
+  "captchaRetry": "Reintentar",
+  "captchaCancel": "Cancelar",
+  "profileLinkTwoStep": "Verificación en dos pasos",
+  "mfaTitle": "Verificación en dos pasos",
+  "mfaLoginCodeHint": "Ingresá el código de 6 dígitos de tu app autenticadora.",
+  "mfaLoginRecoveryHint": "Ingresá uno de tus códigos de recuperación. Cada código sirve una sola vez.",
+  "mfaCodeLabel": "Código de 6 dígitos",
+  "mfaCodeRequired": "Ingresá los 6 dígitos",
+  "mfaRecoveryCodeLabel": "Código de recuperación",
+  "mfaRecoveryCodeRequired": "Ingresá un código de recuperación",
+  "mfaUseRecoveryCode": "Usar un código de recuperación",
+  "mfaUseCode": "Usar el código de la app",
+  "mfaLoginSubmit": "Verificar",
+  "mfaLoginExpired": "Venció el tiempo para verificar el código. Ingresá de nuevo.",
+  "mfaErrorInvalidCode": "Código incorrecto. Probá de nuevo.",
+  "mfaErrorInvalidPassword": "Contraseña incorrecta",
+  "mfaErrorInvalidPasswordOrCode": "Contraseña o código incorrectos",
+  "mfaErrorAlreadyEnabled": "La verificación en dos pasos ya está activa",
+  "mfaErrorNotPending": "La activación venció o se reemplazó. Empezá de nuevo.",
+  "mfaErrorNotEnabled": "La verificación en dos pasos no está activa",
+  "mfaErrorTooManyAttempts": "{minutes, plural, =1{Demasiados intentos. Probá de nuevo en 1 minuto.} other{Demasiados intentos. Probá de nuevo en {minutes} minutos.}}",
+  "@mfaErrorTooManyAttempts": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaErrorTooManyAttemptsNoTime": "Demasiados intentos. Probá de nuevo más tarde.",
+  "mfaErrorUnavailable": "La verificación en dos pasos no está disponible en este momento",
+  "mfaErrorNoConnection": "Sin conexión. Revisá tu internet e intentá de nuevo.",
+  "mfaErrorService": "No pudimos completar la acción. Intentá de nuevo en unos minutos.",
+  "mfaStatusError": "No pudimos consultar el estado de la verificación",
+  "mfaStatusDisabled": "Desactivada",
+  "mfaStatusEnabled": "Activada",
+  "mfaIntro": "Sumá un código de una app autenticadora al ingresar. Para activarla, confirmá tu contraseña.",
+  "mfaEnableButton": "Activar",
+  "mfaScanHint": "Escaneá el código QR con tu app autenticadora. Si la tenés en este teléfono, copiá la clave o abrila directamente.",
+  "mfaQrLabel": "Código QR para la app autenticadora",
+  "mfaSecretLabel": "Clave para cargar a mano",
+  "mfaCopySecret": "Copiar clave",
+  "mfaOpenAuthenticator": "Abrir en app autenticadora",
+  "mfaOpenAuthenticatorError": "No encontramos una app autenticadora en este dispositivo",
+  "mfaConfirmButton": "Confirmar",
+  "mfaCancel": "Cancelar",
+  "mfaRecoveryCodesTitle": "Tus códigos de recuperación",
+  "mfaRecoveryCodesHint": "Guardalos en un lugar seguro: sirven para ingresar si perdés el teléfono. Se muestran una sola vez.",
+  "mfaCopyCodes": "Copiar códigos",
+  "mfaCodesSaved": "Los guardé",
+  "mfaDone": "Listo",
+  "mfaCopied": "Copiado",
+  "mfaEnabledSince": "Activa desde el {date}",
+  "@mfaEnabledSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mfaRecoveryCodesRemaining": "{count, plural, =0{No te quedan códigos de recuperación.} =1{Te queda 1 código de recuperación.} other{Te quedan {count} códigos de recuperación.}}",
+  "@mfaRecoveryCodesRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mfaRegenerateButton": "Generar códigos nuevos",
+  "mfaRegenerateHint": "Los códigos anteriores dejan de servir. Confirmá con el código de tu app.",
+  "mfaDisableButton": "Desactivar",
+  "mfaDisableHint": "Para desactivarla confirmá tu contraseña y un código.",
+  "mfaDisabledNotice": "Verificación en dos pasos desactivada"
 }

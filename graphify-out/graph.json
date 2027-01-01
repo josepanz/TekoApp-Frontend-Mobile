@@ -7,33 +7,33 @@
         "id": "auth_contract_flow",
         "label": "Contrato de autenticaci\u00f3n (nonce + RSA-OAEP + Basic Auth cliente + scope + refresh)",
         "nodes": [
-          "claude_rules_auth_rsa_oaep_login_flow",
-          "claude_rules_auth_no_decode_jwt",
-          "claude_rules_auth_refresh_interceptor",
+          "agents_rules_auth_rsa_oaep_login_flow",
+          "agents_rules_auth_no_decode_jwt",
+          "agents_rules_auth_refresh_interceptor",
           "architecture_auth_contract"
         ],
         "relation": "form",
         "confidence": "INFERRED",
         "confidence_score": 0.85,
-        "source_file": ".claude/rules/auth.md"
+        "source_file": ".agents/rules/auth.md"
       },
       {
-        "id": "claude_ecosystem_bootstrap",
-        "label": "Ecosistema .claude creado en conjunto (Sesi\u00f3n 2): reglas, agentes, memoria y comandos",
+        "id": "agents_ecosystem_bootstrap",
+        "label": "Ecosistema .agents creado en conjunto (Sesi\u00f3n 2): reglas, agentes, memoria y comandos",
         "nodes": [
-          "claude_claude_doc",
-          "claude_agents_code_reviewer_doc",
-          "claude_agents_testing_agent_doc",
-          "claude_agents_tdd_refactor_doc",
-          "claude_rules_test_doc",
-          "claude_rules_auth_doc",
-          "claude_memory_memory_doc",
-          "claude_commands_commit_doc"
+          "agents_agents_doc",
+          "agents_agents_code_reviewer_doc",
+          "agents_agents_testing_agent_doc",
+          "agents_agents_tdd_refactor_doc",
+          "agents_rules_test_doc",
+          "agents_rules_auth_doc",
+          "agents_memory_memory_doc",
+          "agents_commands_commit_doc"
         ],
         "relation": "participate_in",
         "confidence": "EXTRACTED",
         "confidence_score": 1.0,
-        "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md"
+        "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md"
       },
       {
         "id": "release_pipeline_gating",
@@ -17157,23 +17157,23 @@
       "community_name": "openspec/specs/services-marketplace.md"
     },
     {
-      "label": "CLAUDE.md (config ra\u00edz)",
+      "label": "AGENTS.md (config ra\u00edz)",
       "file_type": "document",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
       "author": null,
       "contributor": null,
       "community": 11,
-      "norm_label": "claude.md (config raiz)",
-      "id": "claude_claude_doc",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "norm_label": "agents.md (config raiz)",
+      "id": "agents_agents_doc",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "code-reviewer agent doc",
       "file_type": "document",
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17181,13 +17181,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "code-reviewer agent doc",
-      "id": "claude_agents_code_reviewer_doc",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_code_reviewer_doc",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "tdd-refactor agent doc",
       "file_type": "document",
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17195,13 +17195,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "tdd-refactor agent doc",
-      "id": "claude_agents_tdd_refactor_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_agents_tdd_refactor_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "testing-agent doc",
       "file_type": "document",
-      "source_file": ".claude/agents/testing-agent.md",
+      "source_file": ".agents/agents/testing-agent.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17209,13 +17209,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "testing-agent doc",
-      "id": "claude_agents_testing_agent_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_agents_testing_agent_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "/commit command doc",
       "file_type": "document",
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17223,13 +17223,13 @@
       "contributor": null,
       "community": 10,
       "norm_label": "/commit command doc",
-      "id": "claude_commands_commit_doc",
+      "id": "agents_commands_commit_doc",
       "community_name": "TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)"
     },
     {
       "label": "context.md snapshot",
       "file_type": "document",
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17237,13 +17237,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "context.md snapshot",
-      "id": "claude_documentation_context_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_documentation_context_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "memory.md protocolo de sesi\u00f3n",
       "file_type": "document",
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17251,13 +17251,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "memory.md protocolo de sesion",
-      "id": "claude_memory_memory_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_memory_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Sesi\u00f3n 1 \u2014 Documentaci\u00f3n SDD inicial",
       "file_type": "document",
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17265,27 +17265,27 @@
       "contributor": null,
       "community": 3,
       "norm_label": "sesion 1 \u2014 documentacion sdd inicial",
-      "id": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "id": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "community_name": "openspec/README.md"
     },
     {
-      "label": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM",
+      "label": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM",
       "file_type": "document",
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
       "author": null,
       "contributor": null,
       "community": 8,
-      "norm_label": "sesion 2 \u2014 ecosistema .claude + desbloqueo fcm",
-      "id": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "norm_label": "sesion 2 \u2014 ecosistema .agents + desbloqueo fcm",
+      "id": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Sesi\u00f3n 3 \u2014 Fase 0001 bootstrap Flutter",
       "file_type": "document",
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17293,13 +17293,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "sesion 3 \u2014 fase 0001 bootstrap flutter",
-      "id": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "auth.md rules doc",
       "file_type": "document",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17307,13 +17307,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "auth.md rules doc",
-      "id": "claude_rules_auth_doc",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_doc",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "datetime.md rules doc",
       "file_type": "document",
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17321,13 +17321,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "datetime.md rules doc",
-      "id": "claude_rules_datetime_doc",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_datetime_doc",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "design-system.md rules doc",
       "file_type": "document",
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17335,13 +17335,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "design-system.md rules doc",
-      "id": "claude_rules_design_system_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_design_system_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "flutter-architecture.md rules doc",
       "file_type": "document",
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17349,13 +17349,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "flutter-architecture.md rules doc",
-      "id": "claude_rules_flutter_architecture_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_flutter_architecture_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "i18n.md rules doc",
       "file_type": "document",
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17363,13 +17363,13 @@
       "contributor": null,
       "community": 25,
       "norm_label": "i18n.md rules doc",
-      "id": "claude_rules_i18n_doc",
+      "id": "agents_rules_i18n_doc",
       "community_name": "openspec/specs/i18n.md"
     },
     {
       "label": "test.md rules doc",
       "file_type": "document",
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17377,8 +17377,8 @@
       "contributor": null,
       "community": 8,
       "norm_label": "test.md rules doc",
-      "id": "claude_rules_test_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_test_doc",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "build.yml workflow",
@@ -17392,7 +17392,7 @@
       "community": 8,
       "norm_label": "build.yml workflow",
       "id": "github_workflows_build_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "ci.yml workflow",
@@ -17406,7 +17406,7 @@
       "community": 8,
       "norm_label": "ci.yml workflow",
       "id": "github_workflows_ci_doc",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "release.yml workflow",
@@ -17434,7 +17434,7 @@
       "community": 11,
       "norm_label": "architecture.md",
       "id": "architecture_doc",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "CHANGELOG.md",
@@ -17481,7 +17481,7 @@
     {
       "label": "Stack decidido: Flutter/Riverpod/go_router/dio",
       "file_type": "concept",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17489,13 +17489,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "stack decidido: flutter/riverpod/go_router/dio",
-      "id": "claude_claude_stack_decidido",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_stack_decidido",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Estructura de carpetas lib/ planeada",
       "file_type": "concept",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17503,13 +17503,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "estructura de carpetas lib/ planeada",
-      "id": "claude_claude_estructura_lib",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_estructura_lib",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Transiciones de estado esperan 409 (updateMany anti-TOCTOU)",
       "file_type": "rationale",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17517,13 +17517,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "transiciones de estado esperan 409 (updatemany anti-toctou)",
-      "id": "claude_claude_409_conflict_rule",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_409_conflict_rule",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Un listado vac\u00edo es 200 con [], nunca 404",
       "file_type": "rationale",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17531,13 +17531,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "un listado vacio es 200 con [], nunca 404",
-      "id": "claude_claude_listado_vacio_rule",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_listado_vacio_rule",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Nunca reimplementar l\u00f3gica de negocio \u2014 cliente puro del backend",
       "file_type": "rationale",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17545,13 +17545,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "nunca reimplementar logica de negocio \u2014 cliente puro del backend",
-      "id": "claude_claude_no_reimplementar_logica",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_no_reimplementar_logica",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Nunca asumir que un patr\u00f3n de TekoApp-Web aplica 1:1 (mobile no tiene BFF)",
       "file_type": "rationale",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17559,13 +17559,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "nunca asumir que un patron de tekoapp-web aplica 1:1 (mobile no tiene bff)",
-      "id": "claude_claude_bff_web_rule",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_bff_web_rule",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "graphify pendiente hasta que exista c\u00f3digo en lib/",
       "file_type": "concept",
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17573,13 +17573,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "graphify pendiente hasta que exista codigo en lib/",
-      "id": "claude_claude_graphify_pendiente",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_graphify_pendiente",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Checklist de revisi\u00f3n (CRITICAL/WARN/STYLE, 10 \u00edtems)",
       "file_type": "concept",
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17587,13 +17587,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "checklist de revision (critical/warn/style, 10 items)",
-      "id": "claude_agents_code_reviewer_checklist",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_agents_code_reviewer_checklist",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Flujo TDD de 6 fases (Orient\u2192Diagnosis\u2192Characterization Test\u2192Plan\u2192Execute\u2192Spec Update)",
       "file_type": "concept",
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17601,13 +17601,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "flujo tdd de 6 fases (orient\u2192diagnosis\u2192characterization test\u2192plan\u2192execute\u2192spec update)",
-      "id": "claude_agents_tdd_refactor_workflow",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_agents_tdd_refactor_workflow",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Generaci\u00f3n/revisi\u00f3n de tests (AAA, mock del l\u00edmite de red)",
       "file_type": "concept",
-      "source_file": ".claude/agents/testing-agent.md",
+      "source_file": ".agents/agents/testing-agent.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17615,13 +17615,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "generacion/revision de tests (aaa, mock del limite de red)",
-      "id": "claude_agents_testing_agent_workflow",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_agents_testing_agent_workflow",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Formato Conventional Commits (tipo(alcance): descripci\u00f3n, en espa\u00f1ol)",
       "file_type": "concept",
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17629,13 +17629,13 @@
       "contributor": null,
       "community": 10,
       "norm_label": "formato conventional commits (tipo(alcance): descripcion, en espanol)",
-      "id": "claude_commands_commit_conventional_commits_format",
+      "id": "agents_commands_commit_conventional_commits_format",
       "community_name": "TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)"
     },
     {
       "label": "Fase 0002 (auth) en curso \u2014 progreso detallado",
       "file_type": "concept",
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17643,13 +17643,13 @@
       "contributor": null,
       "community": 89,
       "norm_label": "fase 0002 (auth) en curso \u2014 progreso detallado",
-      "id": "claude_documentation_context_fase_0002_auth_progress",
+      "id": "agents_documentation_context_fase_0002_auth_progress",
       "community_name": "tokens.json (W3C Design Tokens) como \u00fanica fuente de verdad de marca"
     },
     {
       "label": "Fase 0003 (marketplace de servicios) completa \u2014 9 PRs #41-#49",
       "file_type": "concept",
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17657,13 +17657,13 @@
       "contributor": null,
       "community": 89,
       "norm_label": "fase 0003 (marketplace de servicios) completa \u2014 9 prs #41-#49",
-      "id": "claude_documentation_context_fase_0003_marketplace_complete",
+      "id": "agents_documentation_context_fase_0003_marketplace_complete",
       "community_name": "tokens.json (W3C Design Tokens) como \u00fanica fuente de verdad de marca"
     },
     {
       "label": "Push notifications: SSE + Web Push + FCM implementado en backend",
       "file_type": "concept",
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17671,13 +17671,13 @@
       "contributor": null,
       "community": 36,
       "norm_label": "push notifications: sse + web push + fcm implementado en backend",
-      "id": "claude_documentation_context_push_fcm_unblocked",
+      "id": "agents_documentation_context_push_fcm_unblocked",
       "community_name": "openspec/changes/0005-realtime-and-push.md"
     },
     {
       "label": "Qu\u00e9 NO hacer \u2014 no asumir patr\u00f3n BFF, no implementar FCM sin confirmar backend",
       "file_type": "rationale",
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17685,13 +17685,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "que no hacer \u2014 no asumir patron bff, no implementar fcm sin confirmar backend",
-      "id": "claude_documentation_context_que_no_hacer",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_documentation_context_que_no_hacer",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Protocolo de inicio de sesi\u00f3n",
       "file_type": "concept",
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17699,13 +17699,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "protocolo de inicio de sesion",
-      "id": "claude_memory_memory_protocolo_inicio",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_memory_protocolo_inicio",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Protocolo de cierre de sesi\u00f3n (guarda sesi\u00f3n/compact)",
       "file_type": "concept",
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17713,13 +17713,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "protocolo de cierre de sesion (guarda sesion/compact)",
-      "id": "claude_memory_memory_protocolo_cierre",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_memory_protocolo_cierre",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Desbloqueo de FCM del lado backend (SSE+WebPush+FCM real)",
       "file_type": "concept",
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17727,13 +17727,13 @@
       "contributor": null,
       "community": 36,
       "norm_label": "desbloqueo de fcm del lado backend (sse+webpush+fcm real)",
-      "id": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_detalle_fcm",
+      "id": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_detalle_fcm",
       "community_name": "openspec/changes/0005-realtime-and-push.md"
     },
     {
       "label": "Guardrail de rama nuevo \u2014 todo trabajo nuevo va en rama + PR",
       "file_type": "rationale",
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17741,13 +17741,13 @@
       "contributor": null,
       "community": 10,
       "norm_label": "guardrail de rama nuevo \u2014 todo trabajo nuevo va en rama + pr",
-      "id": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_branch_guardrail_new",
+      "id": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_branch_guardrail_new",
       "community_name": "TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)"
     },
     {
       "label": "pubspec.yaml con stack decidido (flutter_riverpod, go_router, dio, mocktail)",
       "file_type": "concept",
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17755,13 +17755,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "pubspec.yaml con stack decidido (flutter_riverpod, go_router, dio, mocktail)",
-      "id": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_pubspec_stack",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_pubspec_stack",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Bug: service.professional.user undefined por include mal anidado en backend",
       "file_type": "rationale",
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17769,13 +17769,13 @@
       "contributor": null,
       "community": 10,
       "norm_label": "bug: service.professional.user undefined por include mal anidado en backend",
-      "id": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user",
+      "id": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user",
       "community_name": "TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)"
     },
     {
       "label": "build.yml consciente de 3 ambientes (dev/qa/prod) v\u00eda workflow_dispatch",
       "file_type": "concept",
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17783,13 +17783,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "build.yml consciente de 3 ambientes (dev/qa/prod) via workflow_dispatch",
-      "id": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_ci_multi_ambiente",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_ci_multi_ambiente",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Migraci\u00f3n de brand/ a carpeta ra\u00edz (aplica a los 3 repos)",
       "file_type": "concept",
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17797,13 +17797,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "migracion de brand/ a carpeta raiz (aplica a los 3 repos)",
-      "id": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_brand_folder_migration",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_brand_folder_migration",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Login = nonce + RSA-OAEP + Basic Auth cliente \u2014 contrato del backend, no simplificar",
       "file_type": "rationale",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17811,13 +17811,13 @@
       "contributor": null,
       "community": 89,
       "norm_label": "login = nonce + rsa-oaep + basic auth cliente \u2014 contrato del backend, no simplificar",
-      "id": "claude_rules_auth_rsa_oaep_login_flow",
+      "id": "agents_rules_auth_rsa_oaep_login_flow",
       "community_name": "tokens.json (W3C Design Tokens) como \u00fanica fuente de verdad de marca"
     },
     {
       "label": "Verificar padding RSA-OAEP (pointycastle) contra backend real",
       "file_type": "rationale",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17825,13 +17825,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "verificar padding rsa-oaep (pointycastle) contra backend real",
-      "id": "claude_rules_auth_rsa_oaep_padding_verification",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_rsa_oaep_padding_verification",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Nunca decodificar JWT para permisos \u2014 siempre GET /auth/scope",
       "file_type": "rationale",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17839,13 +17839,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "nunca decodificar jwt para permisos \u2014 siempre get /auth/scope",
-      "id": "claude_rules_auth_no_decode_jwt",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_no_decode_jwt",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "avatarKey persistido vs avatarUrl resuelto (expira 900s)",
       "file_type": "rationale",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17853,13 +17853,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "avatarkey persistido vs avatarurl resuelto (expira 900s)",
-      "id": "claude_rules_auth_avatarkey_avatarurl",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_avatarkey_avatarurl",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Almacenamiento de tokens \u2014 flutter_secure_storage candidato, no decidido",
       "file_type": "concept",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17867,13 +17867,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "almacenamiento de tokens \u2014 flutter_secure_storage candidato, no decidido",
-      "id": "claude_rules_auth_token_storage_pending",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_token_storage_pending",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Refresh autom\u00e1tico \u2014 interceptor dio en 401",
       "file_type": "concept",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17881,13 +17881,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "refresh automatico \u2014 interceptor dio en 401",
-      "id": "claude_rules_auth_refresh_interceptor",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_refresh_interceptor",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Qu\u00e9 NO replicar del BFF de TekoApp-Web \u2014 secreto de cliente vive en el binario",
       "file_type": "rationale",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17895,13 +17895,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "que no replicar del bff de tekoapp-web \u2014 secreto de cliente vive en el binario",
-      "id": "claude_rules_auth_bff_not_replicated",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_auth_bff_not_replicated",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Guardrail de rama \u2014 nunca commitear directo a develop/qa/master",
       "file_type": "rationale",
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17909,13 +17909,13 @@
       "contributor": null,
       "community": 10,
       "norm_label": "guardrail de rama \u2014 nunca commitear directo a develop/qa/master",
-      "id": "claude_rules_auth_branch_guardrail",
+      "id": "agents_rules_auth_branch_guardrail",
       "community_name": "TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)"
     },
     {
       "label": "Prohibido usar America/Asuncion \u2014 Ley 7127 aboli\u00f3 DST pero tzdata puede desfasar \u00b11h",
       "file_type": "rationale",
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17923,13 +17923,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "prohibido usar america/asuncion \u2014 ley 7127 abolio dst pero tzdata puede desfasar \u00b11h",
-      "id": "claude_rules_datetime_america_asuncion_bug",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_datetime_america_asuncion_bug",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Usar offset fijo UTC-3 para hora de pared de Paraguay",
       "file_type": "concept",
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17937,13 +17937,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "usar offset fijo utc-3 para hora de pared de paraguay",
-      "id": "claude_rules_datetime_utc_offset_fixed",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_datetime_utc_offset_fixed",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "tokens.json (W3C Design Tokens) como \u00fanica fuente de verdad de marca",
       "file_type": "concept",
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17951,13 +17951,13 @@
       "contributor": null,
       "community": 89,
       "norm_label": "tokens.json (w3c design tokens) como unica fuente de verdad de marca",
-      "id": "claude_rules_design_system_tokens_json_source_of_truth",
+      "id": "agents_rules_design_system_tokens_json_source_of_truth",
       "community_name": "tokens.json (W3C Design Tokens) como \u00fanica fuente de verdad de marca"
     },
     {
       "label": "Balance de marca 80/20 (primary verde 80%, accent teal 20%)",
       "file_type": "concept",
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17965,13 +17965,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "balance de marca 80/20 (primary verde 80%, accent teal 20%)",
-      "id": "claude_rules_design_system_brand_balance_80_20",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_design_system_brand_balance_80_20",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Dark mode obligatorio desde el primer widget",
       "file_type": "concept",
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17979,13 +17979,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "dark mode obligatorio desde el primer widget",
-      "id": "claude_rules_design_system_dark_mode_mandatory",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_design_system_dark_mode_mandatory",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Accesibilidad WCAG AA \u2014 contraste, targets t\u00e1ctiles, labels accesibles",
       "file_type": "rationale",
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -17993,13 +17993,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "accesibilidad wcag aa \u2014 contraste, targets tactiles, labels accesibles",
-      "id": "claude_rules_design_system_accessibility_wcag",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_design_system_accessibility_wcag",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Componentes compartidos \u2014 revisar variantes de TekoApp-Web/components/ui/",
       "file_type": "concept",
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18007,13 +18007,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "componentes compartidos \u2014 revisar variantes de tekoapp-web/components/ui/",
-      "id": "claude_rules_design_system_shared_components_reference",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_design_system_shared_components_reference",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Estructura por dominio lib/features/<dominio>/{data,providers,models,widgets}",
       "file_type": "concept",
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18021,13 +18021,13 @@
       "contributor": null,
       "community": 10,
       "norm_label": "estructura por dominio lib/features/<dominio>/{data,providers,models,widgets}",
-      "id": "claude_rules_flutter_architecture_feature_folder_structure",
+      "id": "agents_rules_flutter_architecture_feature_folder_structure",
       "community_name": "TekoApp-Web (Next.js 16, shadcn/ui, TanStack Query)"
     },
     {
       "label": "lib/core/ \u2014 infraestructura compartida sin l\u00f3gica de negocio",
       "file_type": "concept",
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18035,13 +18035,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "lib/core/ \u2014 infraestructura compartida sin logica de negocio",
-      "id": "claude_rules_flutter_architecture_core_infra_structure",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_flutter_architecture_core_infra_structure",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "shared/widgets/ \u2014 primitivos reusables (\u2248 components/ui/)",
       "file_type": "concept",
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18049,13 +18049,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "shared/widgets/ \u2014 primitivos reusables (\u2248 components/ui/)",
-      "id": "claude_rules_flutter_architecture_shared_widgets",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_flutter_architecture_shared_widgets",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Identificadores: referenceId (UUID), nunca id interno, en rutas de go_router",
       "file_type": "rationale",
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18063,13 +18063,13 @@
       "contributor": null,
       "community": 11,
       "norm_label": "identificadores: referenceid (uuid), nunca id interno, en rutas de go_router",
-      "id": "claude_rules_flutter_architecture_referenceid_rule",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "id": "agents_rules_flutter_architecture_referenceid_rule",
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Multi-rol en una sola app \u2014 selector de modo cliente/profesional",
       "file_type": "concept",
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18077,13 +18077,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "multi-rol en una sola app \u2014 selector de modo cliente/profesional",
-      "id": "claude_rules_flutter_architecture_multi_rol_single_app",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_flutter_architecture_multi_rol_single_app",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Cat\u00e1logo es/en propio (flutter_localizations + intl)",
       "file_type": "concept",
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18091,13 +18091,13 @@
       "contributor": null,
       "community": 25,
       "norm_label": "catalogo es/en propio (flutter_localizations + intl)",
-      "id": "claude_rules_i18n_catalog_es_en",
+      "id": "agents_rules_i18n_catalog_es_en",
       "community_name": "openspec/specs/i18n.md"
     },
     {
       "label": "Traducir sobre la marcha, no acumular deuda de traducci\u00f3n",
       "file_type": "rationale",
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18105,13 +18105,13 @@
       "contributor": null,
       "community": 25,
       "norm_label": "traducir sobre la marcha, no acumular deuda de traduccion",
-      "id": "claude_rules_i18n_translate_as_you_go",
+      "id": "agents_rules_i18n_translate_as_you_go",
       "community_name": "openspec/specs/i18n.md"
     },
     {
       "label": "Patr\u00f3n AAA + nombres de test en espa\u00f1ol describiendo comportamiento",
       "file_type": "concept",
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18119,13 +18119,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "patron aaa + nombres de test en espanol describiendo comportamiento",
-      "id": "claude_rules_test_aaa_pattern_spanish_names",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_test_aaa_pattern_spanish_names",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "mocktail como framework de mocks (sin code generation, decidido Fase 0001)",
       "file_type": "concept",
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18133,13 +18133,13 @@
       "contributor": null,
       "community": 8,
       "norm_label": "mocktail como framework de mocks (sin code generation, decidido fase 0001)",
-      "id": "claude_rules_test_mocktail",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_test_mocktail",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "E2E como test de widgets (no integration_test/) por falta de emulador/dispositivo",
       "file_type": "rationale",
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "source_url": null,
       "captured_at": null,
@@ -18147,8 +18147,8 @@
       "contributor": null,
       "community": 8,
       "norm_label": "e2e como test de widgets (no integration_test/) por falta de emulador/dispositivo",
-      "id": "claude_rules_test_e2e_widget_test_decision",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "id": "agents_rules_test_e2e_widget_test_decision",
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Matriz de ambientes dev/qa/prod v\u00eda workflow_dispatch, define API_BASE_URL",
@@ -18176,7 +18176,7 @@
       "community": 8,
       "norm_label": "build de validacion sin firma \u2014 no hay cuentas de play console/apple developer todavia",
       "id": "github_workflows_build_no_signing_rationale",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Pipeline analyze+test (flutter analyze, dart format, flutter test --coverage)",
@@ -18190,7 +18190,7 @@
       "community": 8,
       "norm_label": "pipeline analyze+test (flutter analyze, dart format, flutter test --coverage)",
       "id": "github_workflows_ci_analyze_test_pipeline",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Versionado con semantic-release a partir de Conventional Commits",
@@ -18246,7 +18246,7 @@
       "community": 11,
       "norm_label": "dominio: marketplace de servicios de oficio geolocalizado",
       "id": "architecture_domain_marketplace",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Tabla de stack decidido con motivo corto",
@@ -18260,7 +18260,7 @@
       "community": 11,
       "norm_label": "tabla de stack decidido con motivo corto",
       "id": "architecture_stack_table",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "El contrato con el backend (identificadores, auth, avatares, envelope, 409, timezone)",
@@ -18274,7 +18274,7 @@
       "community": 11,
       "norm_label": "el contrato con el backend (identificadores, auth, avatares, envelope, 409, timezone)",
       "id": "architecture_backend_contract",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Excepci\u00f3n hist\u00f3rica: Services/ServiceRequests/PaymentMethodEntity/Payments/PaymentTransaction/Rating usan UUID como PK directa",
@@ -18288,7 +18288,7 @@
       "community": 11,
       "norm_label": "excepcion historica: services/servicerequests/paymentmethodentity/payments/paymenttransaction/rating usan uuid como pk directa",
       "id": "architecture_referenceid_exception_uuid_pk",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Contrato de auth de 7 pasos (nonce\u2192RSA-OAEP\u2192login\u2192tokens\u2192refresh\u2192scope\u2192PUT /auth/me)",
@@ -18302,7 +18302,7 @@
       "community": 11,
       "norm_label": "contrato de auth de 7 pasos (nonce\u2192rsa-oaep\u2192login\u2192tokens\u2192refresh\u2192scope\u2192put /auth/me)",
       "id": "architecture_auth_contract",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Avatares \u2014 nunca cachear avatarUrl (S3 presignada, expira 900s)",
@@ -18316,7 +18316,7 @@
       "community": 11,
       "norm_label": "avatares \u2014 nunca cachear avatarurl (s3 presignada, expira 900s)",
       "id": "architecture_avatar_rule",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Notificaciones push (Firebase Cloud Messaging) \u2014 endpoints fcm-tokens",
@@ -18330,7 +18330,7 @@
       "community": 11,
       "norm_label": "notificaciones push (firebase cloud messaging) \u2014 endpoints fcm-tokens",
       "id": "architecture_push_fcm",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Tres workflows CI/CD con prop\u00f3sitos distintos (ci/build/release)",
@@ -18344,7 +18344,7 @@
       "community": 8,
       "norm_label": "tres workflows ci/cd con propositos distintos (ci/build/release)",
       "id": "architecture_cicd_three_workflows",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Checklist de secrets a cargar (Android/iOS/stores) para release.yml",
@@ -18372,7 +18372,7 @@
       "community": 11,
       "norm_label": "errores ya encontrados que esta app deberia evitar (timezone, race conditions, listados vacios, avatar url, include anidado)",
       "id": "architecture_bugs_found",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "Serie de releases 1.0.0-develop.1 a .20 \u2014 historial de features/fixes por fase",
@@ -18470,7 +18470,7 @@
       "community": 8,
       "norm_label": "flujo de testing (mocktail, flutter test, dart format antes de commit)",
       "id": "contributing_testing_workflow",
-      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .claude + desbloqueo FCM"
+      "community_name": "Sesi\u00f3n 2 \u2014 Ecosistema .agents + desbloqueo FCM"
     },
     {
       "label": "Significado de 'Teko' (guaran\u00ed: vida, japon\u00e9s: palanca)",
@@ -18498,7 +18498,7 @@
       "community": 11,
       "norm_label": "tabla de stack decidido (flutter/riverpod/go_router/dio/fcm)",
       "id": "readme_stack_table",
-      "community_name": "CLAUDE.md (config ra\u00edz)"
+      "community_name": "AGENTS.md (config ra\u00edz)"
     },
     {
       "label": "C\u00f3mo correr esta app localmente (Android/iOS, dart-define, Basic Auth cliente)",
@@ -18585,7 +18585,7 @@
       "community_name": "openspec/README.md"
     },
     {
-      "label": ".claude/rules/test.md",
+      "label": ".agents/rules/test.md",
       "file_type": "document",
       "source_file": "integration_test/README.md",
       "source_location": null,
@@ -18594,7 +18594,7 @@
       "author": null,
       "contributor": null,
       "community": 3,
-      "norm_label": ".claude/rules/test.md",
+      "norm_label": ".agents/rules/test.md",
       "id": "rules_test",
       "community_name": "openspec/README.md"
     },
@@ -47855,50 +47855,50 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
+      "source": "agents_agents_doc",
       "target": "readme_tekoapp_backend"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_commands_commit_doc",
+      "source": "agents_commands_commit_doc",
       "target": "readme_tekoapp_backend"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
       "target": "readme_tekoapp_backend"
     },
     {
       "relation": "conceptually_related_to",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user",
       "target": "readme_tekoapp_backend"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_datetime_doc",
+      "source": "agents_rules_datetime_doc",
       "target": "readme_tekoapp_backend"
     },
     {
@@ -47955,100 +47955,100 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
+      "source": "agents_agents_doc",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_commands_commit_doc",
+      "source": "agents_commands_commit_doc",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "conceptually_related_to",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "conceptually_related_to",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_datetime_america_asuncion_bug",
+      "source": "agents_rules_datetime_america_asuncion_bug",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_shared_components_reference",
+      "source": "agents_rules_design_system_shared_components_reference",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_tokens_json_source_of_truth",
+      "source": "agents_rules_design_system_tokens_json_source_of_truth",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_feature_folder_structure",
+      "source": "agents_rules_flutter_architecture_feature_folder_structure",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_shared_widgets",
+      "source": "agents_rules_flutter_architecture_shared_widgets",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_i18n_catalog_es_en",
+      "source": "agents_rules_i18n_catalog_es_en",
       "target": "readme_tekoapp_web"
     },
     {
       "relation": "conceptually_related_to",
       "confidence": "INFERRED",
       "confidence_score": 0.75,
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_test_e2e_widget_test_decision",
+      "source": "agents_rules_test_e2e_widget_test_decision",
       "target": "readme_tekoapp_web"
     },
     {
@@ -48115,70 +48115,70 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
+      "source": "agents_agents_doc",
       "target": "openspec_project"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_que_no_hacer",
+      "source": "agents_documentation_context_que_no_hacer",
       "target": "openspec_project"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_protocolo_inicio",
+      "source": "agents_memory_memory_protocolo_inicio",
       "target": "openspec_project"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_project"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
+      "source": "agents_rules_auth_doc",
       "target": "openspec_project"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_multi_rol_single_app",
+      "source": "agents_rules_flutter_architecture_multi_rol_single_app",
       "target": "openspec_project"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_referenceid_rule",
+      "source": "agents_rules_flutter_architecture_referenceid_rule",
       "target": "openspec_project"
     },
     {
@@ -48305,100 +48305,100 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
+      "source": "agents_agents_doc",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_fase_0003_marketplace_complete",
+      "source": "agents_documentation_context_fase_0003_marketplace_complete",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_push_fcm_unblocked",
+      "source": "agents_documentation_context_push_fcm_unblocked",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_protocolo_inicio",
+      "source": "agents_memory_memory_protocolo_inicio",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_detalle_fcm",
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_detalle_fcm",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_token_storage_pending",
+      "source": "agents_rules_auth_token_storage_pending",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_tokens_json_source_of_truth",
+      "source": "agents_rules_design_system_tokens_json_source_of_truth",
       "target": "openspec_decisions"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_test_mocktail",
+      "source": "agents_rules_test_mocktail",
       "target": "openspec_decisions"
     },
     {
@@ -48635,20 +48635,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
+      "source": "agents_agents_doc",
       "target": "openspec_readme"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_readme"
     },
     {
@@ -48805,20 +48805,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_changes_0001_project_bootstrap"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
       "target": "openspec_changes_0001_project_bootstrap"
     },
     {
@@ -48965,10 +48965,10 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_fase_0003_marketplace_complete",
+      "source": "agents_documentation_context_fase_0003_marketplace_complete",
       "target": "openspec_changes_0003_services_marketplace_core"
     },
     {
@@ -49025,10 +49025,10 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_doc",
+      "source": "agents_documentation_context_doc",
       "target": "openspec_changes_0004_payments_and_ratings"
     },
     {
@@ -49085,20 +49085,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_push_fcm_unblocked",
+      "source": "agents_documentation_context_push_fcm_unblocked",
       "target": "openspec_changes_0005_realtime_and_push"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_detalle_fcm",
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_detalle_fcm",
       "target": "openspec_changes_0005_realtime_and_push"
     },
     {
@@ -49155,20 +49155,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_changes_0006_i18n_and_polish"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_i18n_doc",
+      "source": "agents_rules_i18n_doc",
       "target": "openspec_changes_0006_i18n_and_polish"
     },
     {
@@ -49235,20 +49235,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_fase_0002_auth_progress",
+      "source": "agents_documentation_context_fase_0002_auth_progress",
       "target": "openspec_specs_auth_and_session"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_specs_auth_and_session"
     },
     {
@@ -49325,20 +49325,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_specs_design_system"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_tokens_json_source_of_truth",
+      "source": "agents_rules_design_system_tokens_json_source_of_truth",
       "target": "openspec_specs_design_system"
     },
     {
@@ -49375,20 +49375,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_specs_i18n"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_i18n_doc",
+      "source": "agents_rules_i18n_doc",
       "target": "openspec_specs_i18n"
     },
     {
@@ -49435,20 +49435,20 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_specs_notifications_push"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_detalle_fcm",
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_detalle_fcm",
       "target": "openspec_specs_notifications_push"
     },
     {
@@ -49505,10 +49505,10 @@
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "openspec_specs_services_marketplace"
     },
     {
@@ -49565,941 +49565,941 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_agents_code_reviewer_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_code_reviewer_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_agents_tdd_refactor_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_tdd_refactor_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_agents_testing_agent_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_testing_agent_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_409_conflict_rule"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_409_conflict_rule"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_bff_web_rule"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_bff_web_rule"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_estructura_lib"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_estructura_lib"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_graphify_pendiente"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_graphify_pendiente"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_listado_vacio_rule"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_listado_vacio_rule"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_no_reimplementar_logica"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_no_reimplementar_logica"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_claude_stack_decidido"
+      "source": "agents_agents_doc",
+      "target": "agents_agents_stack_decidido"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_commands_commit_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_commands_commit_doc"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_memory_memory_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_memory_memory_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_rules_auth_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_rules_auth_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_rules_datetime_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_rules_datetime_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_rules_design_system_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_rules_design_system_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_rules_flutter_architecture_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_rules_flutter_architecture_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_rules_i18n_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_rules_i18n_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_doc",
-      "target": "claude_rules_test_doc"
+      "source": "agents_agents_doc",
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_claude_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_agents_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_claude_doc"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_agents_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_doc",
-      "target": "claude_agents_code_reviewer_checklist"
+      "source": "agents_agents_code_reviewer_doc",
+      "target": "agents_agents_code_reviewer_checklist"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_doc",
-      "target": "claude_rules_auth_doc"
+      "source": "agents_agents_code_reviewer_doc",
+      "target": "agents_rules_auth_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_doc",
-      "target": "claude_rules_flutter_architecture_doc"
+      "source": "agents_agents_code_reviewer_doc",
+      "target": "agents_rules_flutter_architecture_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_doc",
-      "target": "claude_rules_test_doc"
+      "source": "agents_agents_code_reviewer_doc",
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_agents_code_reviewer_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_agents_code_reviewer_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_tdd_refactor_doc",
-      "target": "claude_agents_tdd_refactor_workflow"
+      "source": "agents_agents_tdd_refactor_doc",
+      "target": "agents_agents_tdd_refactor_workflow"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_tdd_refactor_doc",
-      "target": "claude_rules_auth_doc"
+      "source": "agents_agents_tdd_refactor_doc",
+      "target": "agents_rules_auth_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_tdd_refactor_doc",
-      "target": "claude_rules_flutter_architecture_doc"
+      "source": "agents_agents_tdd_refactor_doc",
+      "target": "agents_rules_flutter_architecture_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_tdd_refactor_doc",
-      "target": "claude_rules_test_doc"
+      "source": "agents_agents_tdd_refactor_doc",
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_agents_tdd_refactor_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_agents_tdd_refactor_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/testing-agent.md",
+      "source_file": ".agents/agents/testing-agent.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_testing_agent_doc",
-      "target": "claude_agents_testing_agent_workflow"
+      "source": "agents_agents_testing_agent_doc",
+      "target": "agents_agents_testing_agent_workflow"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/testing-agent.md",
+      "source_file": ".agents/agents/testing-agent.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_testing_agent_doc",
-      "target": "claude_rules_flutter_architecture_doc"
+      "source": "agents_agents_testing_agent_doc",
+      "target": "agents_rules_flutter_architecture_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/testing-agent.md",
+      "source_file": ".agents/agents/testing-agent.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_testing_agent_doc",
-      "target": "claude_rules_test_doc"
+      "source": "agents_agents_testing_agent_doc",
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_agents_testing_agent_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_agents_testing_agent_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_commands_commit_doc",
-      "target": "claude_commands_commit_conventional_commits_format"
+      "source": "agents_commands_commit_doc",
+      "target": "agents_commands_commit_conventional_commits_format"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_commands_commit_doc",
-      "target": "claude_rules_auth_branch_guardrail"
+      "source": "agents_commands_commit_doc",
+      "target": "agents_rules_auth_branch_guardrail"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_commands_commit_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_commands_commit_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_doc",
-      "target": "claude_documentation_context_fase_0002_auth_progress"
+      "source": "agents_documentation_context_doc",
+      "target": "agents_documentation_context_fase_0002_auth_progress"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_doc",
-      "target": "claude_documentation_context_fase_0003_marketplace_complete"
+      "source": "agents_documentation_context_doc",
+      "target": "agents_documentation_context_fase_0003_marketplace_complete"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_doc",
-      "target": "claude_documentation_context_push_fcm_unblocked"
+      "source": "agents_documentation_context_doc",
+      "target": "agents_documentation_context_push_fcm_unblocked"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_doc",
-      "target": "claude_documentation_context_que_no_hacer"
+      "source": "agents_documentation_context_doc",
+      "target": "agents_documentation_context_que_no_hacer"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_doc",
-      "target": "claude_memory_memory_doc"
+      "source": "agents_documentation_context_doc",
+      "target": "agents_memory_memory_doc"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_protocolo_inicio",
-      "target": "claude_documentation_context_doc"
+      "source": "agents_memory_memory_protocolo_inicio",
+      "target": "agents_documentation_context_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_documentation_context_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_documentation_context_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_doc",
-      "target": "claude_memory_memory_protocolo_cierre"
+      "source": "agents_memory_memory_doc",
+      "target": "agents_memory_memory_protocolo_cierre"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_doc",
-      "target": "claude_memory_memory_protocolo_inicio"
+      "source": "agents_memory_memory_doc",
+      "target": "agents_memory_memory_protocolo_inicio"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_memory_memory_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_memory_memory_doc"
     },
     {
       "relation": "references",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_protocolo_cierre",
-      "target": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc"
+      "source": "agents_memory_memory_protocolo_cierre",
+      "target": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
-      "target": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc"
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "target": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_1_documentacion_sdd_inicial.md",
+      "source_file": ".agents/memory/sessions/session_1_documentacion_sdd_inicial.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_1_documentacion_sdd_inicial_doc",
+      "source": "agents_memory_sessions_session_1_documentacion_sdd_inicial_doc",
       "target": "readme_doc"
     },
     {
       "relation": "references",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_protocolo_cierre",
-      "target": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc"
+      "source": "agents_memory_memory_protocolo_cierre",
+      "target": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_branch_guardrail_new"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_branch_guardrail_new"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_detalle_fcm"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_detalle_fcm"
     },
     {
       "relation": "references",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_rules_auth_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_rules_auth_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_rules_datetime_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_rules_datetime_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_rules_design_system_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_rules_design_system_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_rules_flutter_architecture_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_rules_flutter_architecture_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_rules_i18n_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_rules_i18n_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_doc",
-      "target": "claude_rules_test_doc"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_doc",
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/memory/memory.md",
+      "source_file": ".agents/memory/memory.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_memory_protocolo_cierre",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc"
+      "source": "agents_memory_memory_protocolo_cierre",
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_brand_folder_migration"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_brand_folder_migration"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_ci_multi_ambiente"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_ci_multi_ambiente"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_pubspec_stack"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_pubspec_stack"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_rules_flutter_architecture_doc"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_rules_flutter_architecture_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
-      "target": "claude_rules_test_doc"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
       "target": "contributing_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
       "target": "github_workflows_build_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
       "target": "github_workflows_ci_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_doc",
       "target": "readme_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_avatarkey_avatarurl"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_avatarkey_avatarurl"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_bff_not_replicated"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_bff_not_replicated"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_branch_guardrail"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_branch_guardrail"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_no_decode_jwt"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_no_decode_jwt"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_refresh_interceptor"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_refresh_interceptor"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_rsa_oaep_login_flow"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_rsa_oaep_login_flow"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_rsa_oaep_padding_verification"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_rsa_oaep_padding_verification"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/auth.md",
+      "source_file": ".agents/rules/auth.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_auth_doc",
-      "target": "claude_rules_auth_token_storage_pending"
+      "source": "agents_rules_auth_doc",
+      "target": "agents_rules_auth_token_storage_pending"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_datetime_doc",
-      "target": "claude_rules_datetime_america_asuncion_bug"
+      "source": "agents_rules_datetime_doc",
+      "target": "agents_rules_datetime_america_asuncion_bug"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/datetime.md",
+      "source_file": ".agents/rules/datetime.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_datetime_doc",
-      "target": "claude_rules_datetime_utc_offset_fixed"
+      "source": "agents_rules_datetime_doc",
+      "target": "agents_rules_datetime_utc_offset_fixed"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_doc",
-      "target": "claude_rules_design_system_accessibility_wcag"
+      "source": "agents_rules_design_system_doc",
+      "target": "agents_rules_design_system_accessibility_wcag"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_doc",
-      "target": "claude_rules_design_system_brand_balance_80_20"
+      "source": "agents_rules_design_system_doc",
+      "target": "agents_rules_design_system_brand_balance_80_20"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_doc",
-      "target": "claude_rules_design_system_dark_mode_mandatory"
+      "source": "agents_rules_design_system_doc",
+      "target": "agents_rules_design_system_dark_mode_mandatory"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_doc",
-      "target": "claude_rules_design_system_shared_components_reference"
+      "source": "agents_rules_design_system_doc",
+      "target": "agents_rules_design_system_shared_components_reference"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/design-system.md",
+      "source_file": ".agents/rules/design-system.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_design_system_doc",
-      "target": "claude_rules_design_system_tokens_json_source_of_truth"
+      "source": "agents_rules_design_system_doc",
+      "target": "agents_rules_design_system_tokens_json_source_of_truth"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_core_infra_structure",
-      "target": "claude_rules_design_system_doc"
+      "source": "agents_rules_flutter_architecture_core_infra_structure",
+      "target": "agents_rules_design_system_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_doc",
-      "target": "claude_rules_flutter_architecture_core_infra_structure"
+      "source": "agents_rules_flutter_architecture_doc",
+      "target": "agents_rules_flutter_architecture_core_infra_structure"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_doc",
-      "target": "claude_rules_flutter_architecture_feature_folder_structure"
+      "source": "agents_rules_flutter_architecture_doc",
+      "target": "agents_rules_flutter_architecture_feature_folder_structure"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_doc",
-      "target": "claude_rules_flutter_architecture_multi_rol_single_app"
+      "source": "agents_rules_flutter_architecture_doc",
+      "target": "agents_rules_flutter_architecture_multi_rol_single_app"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_doc",
-      "target": "claude_rules_flutter_architecture_referenceid_rule"
+      "source": "agents_rules_flutter_architecture_doc",
+      "target": "agents_rules_flutter_architecture_referenceid_rule"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/flutter-architecture.md",
+      "source_file": ".agents/rules/flutter-architecture.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_flutter_architecture_doc",
-      "target": "claude_rules_flutter_architecture_shared_widgets"
+      "source": "agents_rules_flutter_architecture_doc",
+      "target": "agents_rules_flutter_architecture_shared_widgets"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_i18n_doc",
-      "target": "claude_rules_i18n_catalog_es_en"
+      "source": "agents_rules_i18n_doc",
+      "target": "agents_rules_i18n_catalog_es_en"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/i18n.md",
+      "source_file": ".agents/rules/i18n.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_i18n_doc",
-      "target": "claude_rules_i18n_translate_as_you_go"
+      "source": "agents_rules_i18n_doc",
+      "target": "agents_rules_i18n_translate_as_you_go"
     },
     {
       "relation": "conceptually_related_to",
@@ -50509,37 +50509,37 @@
       "source_location": null,
       "weight": 1.0,
       "source": "contributing_i18n_workflow",
-      "target": "claude_rules_i18n_doc"
+      "target": "agents_rules_i18n_doc"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_test_doc",
-      "target": "claude_rules_test_aaa_pattern_spanish_names"
+      "source": "agents_rules_test_doc",
+      "target": "agents_rules_test_aaa_pattern_spanish_names"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_test_doc",
-      "target": "claude_rules_test_e2e_widget_test_decision"
+      "source": "agents_rules_test_doc",
+      "target": "agents_rules_test_e2e_widget_test_decision"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/rules/test.md",
+      "source_file": ".agents/rules/test.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_rules_test_doc",
-      "target": "claude_rules_test_mocktail"
+      "source": "agents_rules_test_doc",
+      "target": "agents_rules_test_mocktail"
     },
     {
       "relation": "references",
@@ -50549,7 +50549,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "contributing_testing_workflow",
-      "target": "claude_rules_test_doc"
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "conceptually_related_to",
@@ -50559,7 +50559,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "github_workflows_ci_analyze_test_pipeline",
-      "target": "claude_rules_test_doc"
+      "target": "agents_rules_test_doc"
     },
     {
       "relation": "references",
@@ -50575,10 +50575,10 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_ci_multi_ambiente",
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_ci_multi_ambiente",
       "target": "github_workflows_build_doc"
     },
     {
@@ -50819,7 +50819,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "contributing_doc",
-      "target": "claude_rules_auth_branch_guardrail"
+      "target": "agents_rules_auth_branch_guardrail"
     },
     {
       "relation": "references",
@@ -50939,7 +50939,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "readme_stack_table",
-      "target": "claude_claude_stack_decidido"
+      "target": "agents_agents_stack_decidido"
     },
     {
       "relation": "references",
@@ -50949,17 +50949,17 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_bugs_found",
-      "target": "claude_claude_409_conflict_rule"
+      "target": "agents_agents_409_conflict_rule"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_checklist",
-      "target": "claude_claude_409_conflict_rule"
+      "source": "agents_agents_code_reviewer_checklist",
+      "target": "agents_agents_409_conflict_rule"
     },
     {
       "relation": "references",
@@ -50969,87 +50969,87 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_bugs_found",
-      "target": "claude_claude_listado_vacio_rule"
+      "target": "agents_agents_listado_vacio_rule"
     },
     {
       "relation": "conceptually_related_to",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/CLAUDE.md",
+      "source_file": ".agents/AGENTS.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_claude_bff_web_rule",
-      "target": "claude_rules_auth_bff_not_replicated"
+      "source": "agents_agents_bff_web_rule",
+      "target": "agents_rules_auth_bff_not_replicated"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_checklist",
-      "target": "claude_rules_auth_avatarkey_avatarurl"
+      "source": "agents_agents_code_reviewer_checklist",
+      "target": "agents_rules_auth_avatarkey_avatarurl"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_checklist",
-      "target": "claude_rules_design_system_tokens_json_source_of_truth"
+      "source": "agents_agents_code_reviewer_checklist",
+      "target": "agents_rules_design_system_tokens_json_source_of_truth"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/agents/code-reviewer.md",
+      "source_file": ".agents/agents/code-reviewer.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_code_reviewer_checklist",
-      "target": "claude_rules_flutter_architecture_referenceid_rule"
+      "source": "agents_agents_code_reviewer_checklist",
+      "target": "agents_rules_flutter_architecture_referenceid_rule"
     },
     {
       "relation": "conceptually_related_to",
       "confidence": "INFERRED",
       "confidence_score": 0.75,
-      "source_file": ".claude/agents/tdd-refactor.md",
+      "source_file": ".agents/agents/tdd-refactor.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_agents_tdd_refactor_workflow",
-      "target": "claude_rules_test_mocktail"
+      "source": "agents_agents_tdd_refactor_workflow",
+      "target": "agents_rules_test_mocktail"
     },
     {
       "relation": "semantically_similar_to",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/commands/commit.md",
+      "source_file": ".agents/commands/commit.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_commands_commit_conventional_commits_format",
+      "source": "agents_commands_commit_conventional_commits_format",
       "target": "github_workflows_release_semantic_release"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_fase_0002_auth_progress",
-      "target": "claude_rules_auth_rsa_oaep_login_flow"
+      "source": "agents_documentation_context_fase_0002_auth_progress",
+      "target": "agents_rules_auth_rsa_oaep_login_flow"
     },
     {
       "relation": "cites",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/documentation/context.md",
+      "source_file": ".agents/documentation/context.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_documentation_context_fase_0002_auth_progress",
-      "target": "claude_rules_design_system_tokens_json_source_of_truth"
+      "source": "agents_documentation_context_fase_0002_auth_progress",
+      "target": "agents_rules_design_system_tokens_json_source_of_truth"
     },
     {
       "relation": "conceptually_related_to",
@@ -51059,7 +51059,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "changelog_v1_develop_series",
-      "target": "claude_documentation_context_fase_0003_marketplace_complete"
+      "target": "agents_documentation_context_fase_0003_marketplace_complete"
     },
     {
       "relation": "conceptually_related_to",
@@ -51069,27 +51069,27 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_push_fcm",
-      "target": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_detalle_fcm"
+      "target": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_detalle_fcm"
     },
     {
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md",
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_2_ecosistema_claude_y_desbloqueo_fcm_branch_guardrail_new",
-      "target": "claude_rules_auth_branch_guardrail"
+      "source": "agents_memory_sessions_session_2_ecosistema_agentes_y_desbloqueo_fcm_branch_guardrail_new",
+      "target": "agents_rules_auth_branch_guardrail"
     },
     {
       "relation": "references",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
+      "source_file": ".agents/memory/sessions/session_3_fase_0001_bootstrap_flutter.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_pubspec_stack",
-      "target": "claude_rules_test_mocktail"
+      "source": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_pubspec_stack",
+      "target": "agents_rules_test_mocktail"
     },
     {
       "relation": "references",
@@ -51099,7 +51099,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_bugs_found",
-      "target": "claude_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user"
+      "target": "agents_memory_sessions_session_3_fase_0001_bootstrap_flutter_bug_service_professional_user"
     },
     {
       "relation": "conceptually_related_to",
@@ -51109,7 +51109,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_auth_contract",
-      "target": "claude_rules_auth_rsa_oaep_login_flow"
+      "target": "agents_rules_auth_rsa_oaep_login_flow"
     },
     {
       "relation": "conceptually_related_to",
@@ -51119,7 +51119,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "changelog_v1_develop_series",
-      "target": "claude_rules_auth_rsa_oaep_login_flow"
+      "target": "agents_rules_auth_rsa_oaep_login_flow"
     },
     {
       "relation": "conceptually_related_to",
@@ -51129,7 +51129,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "readme_run_locally_guide",
-      "target": "claude_rules_auth_rsa_oaep_login_flow"
+      "target": "agents_rules_auth_rsa_oaep_login_flow"
     },
     {
       "relation": "conceptually_related_to",
@@ -51139,7 +51139,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_auth_contract",
-      "target": "claude_rules_auth_no_decode_jwt"
+      "target": "agents_rules_auth_no_decode_jwt"
     },
     {
       "relation": "conceptually_related_to",
@@ -51149,7 +51149,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_avatar_rule",
-      "target": "claude_rules_auth_avatarkey_avatarurl"
+      "target": "agents_rules_auth_avatarkey_avatarurl"
     },
     {
       "relation": "references",
@@ -51159,7 +51159,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_bugs_found",
-      "target": "claude_rules_auth_avatarkey_avatarurl"
+      "target": "agents_rules_auth_avatarkey_avatarurl"
     },
     {
       "relation": "references",
@@ -51169,7 +51169,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_bugs_found",
-      "target": "claude_rules_datetime_america_asuncion_bug"
+      "target": "agents_rules_datetime_america_asuncion_bug"
     },
     {
       "relation": "conceptually_related_to",
@@ -51179,7 +51179,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "changelog_v1_develop_series",
-      "target": "claude_rules_design_system_tokens_json_source_of_truth"
+      "target": "agents_rules_design_system_tokens_json_source_of_truth"
     },
     {
       "relation": "references",
@@ -51189,7 +51189,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "contributing_new_feature_scaffold_guide",
-      "target": "claude_rules_flutter_architecture_feature_folder_structure"
+      "target": "agents_rules_flutter_architecture_feature_folder_structure"
     },
     {
       "relation": "conceptually_related_to",
@@ -51199,7 +51199,7 @@
       "source_location": null,
       "weight": 1.0,
       "source": "architecture_referenceid_exception_uuid_pk",
-      "target": "claude_rules_flutter_architecture_referenceid_rule"
+      "target": "agents_rules_flutter_architecture_referenceid_rule"
     },
     {
       "relation": "references",
@@ -51877,33 +51877,33 @@
       "id": "auth_contract_flow",
       "label": "Contrato de autenticaci\u00f3n (nonce + RSA-OAEP + Basic Auth cliente + scope + refresh)",
       "nodes": [
-        "claude_rules_auth_rsa_oaep_login_flow",
-        "claude_rules_auth_no_decode_jwt",
-        "claude_rules_auth_refresh_interceptor",
+        "agents_rules_auth_rsa_oaep_login_flow",
+        "agents_rules_auth_no_decode_jwt",
+        "agents_rules_auth_refresh_interceptor",
         "architecture_auth_contract"
       ],
       "relation": "form",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
-      "source_file": ".claude/rules/auth.md"
+      "source_file": ".agents/rules/auth.md"
     },
     {
-      "id": "claude_ecosystem_bootstrap",
-      "label": "Ecosistema .claude creado en conjunto (Sesi\u00f3n 2): reglas, agentes, memoria y comandos",
+      "id": "agents_ecosystem_bootstrap",
+      "label": "Ecosistema .agents creado en conjunto (Sesi\u00f3n 2): reglas, agentes, memoria y comandos",
       "nodes": [
-        "claude_claude_doc",
-        "claude_agents_code_reviewer_doc",
-        "claude_agents_testing_agent_doc",
-        "claude_agents_tdd_refactor_doc",
-        "claude_rules_test_doc",
-        "claude_rules_auth_doc",
-        "claude_memory_memory_doc",
-        "claude_commands_commit_doc"
+        "agents_agents_doc",
+        "agents_agents_code_reviewer_doc",
+        "agents_agents_testing_agent_doc",
+        "agents_agents_tdd_refactor_doc",
+        "agents_rules_test_doc",
+        "agents_rules_auth_doc",
+        "agents_memory_memory_doc",
+        "agents_commands_commit_doc"
       ],
       "relation": "participate_in",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
-      "source_file": ".claude/memory/sessions/session_2_ecosistema_claude_y_desbloqueo_fcm.md"
+      "source_file": ".agents/memory/sessions/session_2_ecosistema_agentes_y_desbloqueo_fcm.md"
     },
     {
       "id": "release_pipeline_gating",

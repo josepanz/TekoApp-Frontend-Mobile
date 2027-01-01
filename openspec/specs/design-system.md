@@ -14,8 +14,8 @@ paleta oficial del manual de marca:
 | `neutral.50` (light bg) | Gris claro `#F5F7FA` | Fondo de modo claro |
 | Tipografía | Poppins (Light/Regular/SemiBold/Bold) | Única familia, todo el texto |
 
-Ver `TekoApp-Web/.claude/rules/design-system.md` para la regla completa de dominancia 80/20 y
-`TekoApp-Web/.claude/rules/accessibility.md` para por qué los shades exactos de `primary`/`accent`
+Ver `TekoApp-Web/.agents/rules/design-system.md` para la regla completa de dominancia 80/20 y
+`TekoApp-Web/.agents/rules/accessibility.md` para por qué los shades exactos de `primary`/`accent`
 usados como fondo sólido con texto no son los valores "puros" de marca (contraste WCAG AA
 verificado matemáticamente, no a ojo — el verde/teal puros de marca fallan contraste con texto
 blanco encima, se usa un shade más oscuro específicamente para esos casos).
@@ -43,7 +43,7 @@ system (botón, input, card, badge, avatar) usando los tokens, con nombres anál
 
 ## Accesibilidad
 
-Los criterios de `TekoApp-Web/.claude/rules/accessibility.md` (contraste WCAG AA, targets táctiles
+Los criterios de `TekoApp-Web/.agents/rules/accessibility.md` (contraste WCAG AA, targets táctiles
 ≥44px, el estado nunca se comunica solo por color) aplican igual acá — mobile no es una excepción,
 y los targets táctiles son si acaso MÁS relevantes en un dispositivo táctil real que en web.
 

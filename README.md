@@ -25,7 +25,7 @@ nonce+RSA-OAEP, almacenamiento seguro de tokens, primera pantalla de dominio rea
 **Empezar acá**: [`openspec/README.md`](openspec/README.md) explica cómo está organizada la
 documentación y en qué orden seguirla. Este README da el contexto de producto y stack; el detalle
 de decisiones, specs por capacidad y el plan de implementación por fases vive en `openspec/`.
-Ver [`CONTRIBUTING.md`](CONTRIBUTING.md) para la guía paso a paso de cómo hacer un cambio en este
+Ver [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) para la guía paso a paso de cómo hacer un cambio en este
 repo (pensada para alguien sin experiencia previa en Flutter).
 
 ---
@@ -49,12 +49,21 @@ replicar esa misma decisión: no hay una app "de cliente" y otra "de profesional
 | **Guaraní** | Teko | *"Vida / Estilo de vida"* | La misión: mejorar el día a día de quien pide y de quien ofrece el servicio |
 | **Japonés** | テコ | *"Palanca"* | La app como herramienta que multiplica oportunidades, en ambos lados del mercado |
 
+## Visión, estado y planes del ecosistema
+
+La documentación compartida por los tres repos vive en [`openspec/ecosystem/`](openspec/ecosystem/README.md) y es idéntica en todos:
+
+- [Resumen ejecutivo (PDF)](openspec/ecosystem/teko-ecosystem-ejecutivo.pdf) y su fuente [`executive-summary.md`](openspec/ecosystem/executive-summary.md).
+- [Documento completo (PDF)](openspec/ecosystem/teko-ecosystem-completo.pdf), con todos los documentos de `openspec/ecosystem/`.
+- [Visión del ecosistema](openspec/ecosystem/vision.md) y [estado actual](openspec/ecosystem/current-state.md).
+- [Plan maestro de pruebas E2E](openspec/ecosystem/e2e-master-plan.md), [estándar de documentación QA](openspec/ecosystem/qa-doc-standard.md) y [especificación del checkout Dinelco](openspec/ecosystem/dinelco-checkout-spec.md).
+
 ## Ecosistema de repositorios
 
 | Componente | Repositorio | Stack | Rol para este repo |
 |---|---|---|---|
-| **Backend** | [TekoApp-Backend](https://github.com/josepanz/TekoApp-Backend) | NestJS 10, Prisma, MongoDB, Redis | La única API que esta app consume — nunca se reimplementa lógica de negocio acá |
-| **Web Admin** | [TekoApp-Web](https://github.com/josepanz/TekoApp-Frontend-Web) | Next.js 16, shadcn/ui, TanStack Query | Referencia de patrones (BFF, i18n, design tokens) — no se consume directamente, pero sus decisiones ya probadas se heredan |
+| **Backend** | [TekoApp-Backend](https://github.com/tekoapp/TekoApp-Backend) | NestJS 10, Prisma, MongoDB, Redis | La única API que esta app consume — nunca se reimplementa lógica de negocio acá |
+| **Web Admin** | [TekoApp-Web](https://github.com/tekoapp/TekoApp-Frontend-Web) | Next.js 16, shadcn/ui, TanStack Query | Referencia de patrones (BFF, i18n, design tokens) — no se consume directamente, pero sus decisiones ya probadas se heredan |
 | **Mobile** *(este repo)* | TekoApp-Mobile | Flutter 3, Riverpod, go_router, dio | — |
 
 ## Marca
@@ -88,7 +97,7 @@ asistente de IA de por medio:
 1. [`ARCHITECTURE.md`](ARCHITECTURE.md) — dominio, contrato con el backend, stack, decisiones de
    arquitectura y bugs ya encontrados. Punto de entrada si querés entender el proyecto sin depender
    de ninguna herramienta de IA.
-2. [`CONTRIBUTING.md`](CONTRIBUTING.md) — guía paso a paso de cómo hacer un cambio en este repo
+2. [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) — guía paso a paso de cómo hacer un cambio en este repo
    (pensada para alguien sin experiencia previa en Flutter).
 
 Si además trabajás con un asistente de IA, [`openspec/`](openspec/) tiene el mismo contenido de
@@ -117,22 +126,20 @@ por fases — es un complemento para ese flujo de trabajo, no una fuente de verd
 
 ### Levantar la app
 
-Los endpoints pre-login (`/auth/nonce`, `/auth/login`, `/auth/public-key`) exigen Basic Auth de
-**cliente** (no de usuario) — el mismo mecanismo que ya usa `TekoApp-Web`
-(`BasicAuthGuard`/`ApiClientCredential` del backend). Hoy `TekoApp-Backend/prisma/seed.ts` solo
-siembra el cliente `tekoapp-web` (clientId `tekoapp-web`, secret `WEB_CLIENT_SECRET` o
-`dev-only-change-me` si no está seteada) — reusarlo para desarrollo local hasta que el backend
-sume un client id propio de mobile:
+La app es un **cliente público**: no lleva ningún secreto. En las rutas previas a la sesión se
+identifica con la cabecera `X-Client-Id` (dart-define `CLIENT_ID`, default `tekoapp-mobile`) y sin
+`Authorization`; el backend tiene que listar ese valor en `PUBLIC_CLIENT_IDS`.
 
 ```bash
 # Emulador/dispositivo Android, apuntando al backend local (10.0.2.2 = alias del host desde el
 # emulador Android; en un dispositivo físico o iOS Simulator, reemplazar por la IP LAN de la
 # máquina que corre el backend, ej. 192.168.1.50)
 flutter run \
-  --dart-define=API_BASE_URL=http://10.0.2.2:3000/tekoapp-backend/api \
-  --dart-define=BASIC_AUTH_CLIENT_ID=tekoapp-web \
-  --dart-define=BASIC_AUTH_CLIENT_SECRET=dev-only-change-me
+  --dart-define=API_BASE_URL=http://10.0.2.2:3000/tekoapp-backend/api
 ```
+
+Opcional: `--dart-define=CAPTCHA_HOST=<host>` (default `teko-app-frontend-web.vercel.app`) es el
+hostname con el que se carga el widget de captcha; tiene que estar permitido en el sitio de guardian.
 
 ### Android — dispositivo físico por USB
 
@@ -153,9 +160,7 @@ flutter run \
 ```bash
 open -a Simulator
 flutter run \
-  --dart-define=API_BASE_URL=http://localhost:3000/tekoapp-backend/api \
-  --dart-define=BASIC_AUTH_CLIENT_ID=tekoapp-web \
-  --dart-define=BASIC_AUTH_CLIENT_SECRET=dev-only-change-me
+  --dart-define=API_BASE_URL=http://localhost:3000/tekoapp-backend/api
 ```
 
 **Dispositivo físico**: conectar por USB, confiar en la computadora desde el teléfono, abrir
@@ -163,10 +168,36 @@ flutter run \
 gratuita alcanza para correr en tu propio dispositivo) y después `flutter run` funciona directo
 sin volver a abrir Xcode. Usar la IP LAN de la Mac en `API_BASE_URL`, no `localhost`.
 
+### Build de release de Android sin keystore
+
+Un build de release sin `android/key.properties` falla. Para una prueba local firmada con la key de
+debug (no distribuir ese APK):
+
+```bash
+flutter build apk --release -P allowDebugSigning=true
+```
+
+### Dependencias Android (lockfile)
+
+`android/app/gradle.lockfile` fija las versiones transitivas de lo que se compila y empaqueta en el
+release de `:app` (no los classpaths de herramientas, debug ni tests). Si cambia un plugin en
+`pubspec.yaml`, la versión de Flutter o una dependencia en Gradle, hay que regenerarlo y commitearlo
+en el mismo cambio (si no, el build de release falla al resolver):
+
+```bash
+flutter pub get
+flutter build apk --config-only      # genera android/gradlew y local.properties
+cd android
+./gradlew :app:dependencies --write-locks
+```
+
 ### CI/CD
 
 - `.github/workflows/ci.yml` — `flutter analyze` + `flutter test` en cada push/PR a
   `develop`/`qa`/`master`.
+- `.github/workflows/security.yml` — seguridad automática (CodeQL, Semgrep, Trivy, osv-scanner,
+  gitleaks) en push/PR y semanal; más `.github/dependabot.yml`. Detalle en `ARCHITECTURE.md`
+  (sección CI/CD) y `.github/SECURITY.md`.
 - `.github/workflows/build.yml` — build de validación por ambiente (disparo manual, elegís
   `dev`/`qa`/`prod` — mismo mapeo de ramas que el resto del ecosistema, ver
   `openspec/decisions.md`): APK debug de Android + build de iOS para simulador, sin firma.
@@ -180,3 +211,7 @@ sin volver a abrir Xcode. Usar la IP LAN de la Mac en `API_BASE_URL`, no `localh
 José Panza — josepanza1@gmail.com
 
 ✨ *"Conectando talento con necesidad, donde sea, cuando sea."*
+
+## Licencia
+
+Software propietario. © 2026 José Panza. Todos los derechos reservados; ver [LICENSE](LICENSE). Para contribuir: [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). Seguridad: [`.github/SECURITY.md`](.github/SECURITY.md).

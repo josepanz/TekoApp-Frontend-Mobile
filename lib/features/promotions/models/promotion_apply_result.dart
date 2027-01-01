@@ -3,7 +3,8 @@ import 'promotion.dart';
 /// Resultado de `POST /promotions/apply` — a diferencia de `validate`, esto SÍ tiene efecto
 /// secundario (incrementa el uso de la promoción) — solo se llama al confirmar el pago, nunca
 /// como preview (ver `openspec/decisions.md`). `finalAmount` es el monto con el descuento ya
-/// aplicado, listo para mandar como `amount` en `POST /payments`.
+/// aplicado (informativo: `POST /payments` ya no recibe `amount`, el servidor lo calcula y la
+/// promoción se referencia con `promotionCode`).
 class PromotionApplyResult {
   const PromotionApplyResult({
     required this.success,

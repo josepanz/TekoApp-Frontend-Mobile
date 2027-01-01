@@ -7,7 +7,7 @@ import '../models/device_type.dart';
 
 /// Wrappers finos sobre `firebase_messaging`/`dart:io` detrás de providers de función — mismo
 /// patrón que `currentPositionFetcherProvider`/`accessTokenReaderProvider` (ver
-/// `.claude/rules/test.md`), para que los tests los overrideen sin tocar el plugin real.
+/// `.agents/rules/test.md`), para que los tests los overrideen sin tocar el plugin real.
 typedef NotificationPermissionRequester = Future<bool> Function();
 typedef FcmTokenReader = Future<String?> Function();
 typedef PushMessageStreamOpener = Stream<RemoteMessage> Function();

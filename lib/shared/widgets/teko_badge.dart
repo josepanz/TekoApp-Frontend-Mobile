@@ -5,7 +5,7 @@ import '../../core/theme/app_theme.dart';
 enum TekoBadgeVariant { neutral, success, warning, info, destructive }
 
 /// Badge de estado — equivalente a `TekoApp-Web/src/components/ui/badge.tsx`. Siempre lleva
-/// texto (nunca solo un punto de color, ver `.claude/rules/design-system.md` — "el estado no
+/// texto (nunca solo un punto de color, ver `.agents/rules/design-system.md` — "el estado no
 /// depende solo del color"). `success`/`warning`/`info`/`destructive` nunca reusan
 /// `primary`/`accent` — el teal/verde de marca significa "marca", no "estado".
 class TekoBadge extends StatelessWidget {

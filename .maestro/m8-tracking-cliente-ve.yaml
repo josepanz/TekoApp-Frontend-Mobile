@@ -1,0 +1,33 @@
+# CP-MOB-TRK-011 - M8: el cliente ve el mapa en vivo del profesional asignado
+# (evento exactLocationUpdated) y, si cae al canal aproximado, el aviso de ubicacion aproximada.
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+# Prerrequisitos: servicio "Reparación E2E W4" de cliente_a en IN_PROGRESS con pro_aprobado
+# asignado y en linea (m8-tracking-profesional-emite.yaml corriendo en otro emulador con
+# `adb emu geo fix`, ver ese archivo para el mock de GPS).
+appId: py.com.tekoapp.mobile
+tags:
+  - m8
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cliente_a@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.my_services_button
+- tapOn: "Reparación E2E W4"
+- scrollUntilVisible:
+    element:
+      id: services.detail.tracking_map
+    timeout: 30000
+- assertVisible: "Ubicación del profesional en vivo"
+- takeScreenshot: build/qa/maestro/m8-tracking-posicion-1
+# Tras mover el GPS del emulador del profesional (adb emu geo fix), el marcador se desplaza
+# sin recargar la pantalla (latencia esperada < 2 s).
+- extendedWaitUntil:
+    visible:
+      id: services.detail.tracking_map
+    timeout: 5000
+- takeScreenshot: build/qa/maestro/m8-tracking-posicion-2

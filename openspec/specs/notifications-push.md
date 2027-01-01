@@ -1,13 +1,13 @@
 # Spec: Notificaciones (in-app + push)
 
-> Ver `TekoApp-Backend/.claude/documentation/notifications-push-architecture.md` para la decisión
+> Ver `TekoApp-Backend/.agents/documentation/notifications-push-architecture.md` para la decisión
 > completa y el estado real verificado del backend — esta spec asume que ese documento ya se leyó.
 
 ## Estado de dependencia — actualizado 2026-08-02: backend YA listo
 
 El backend implementó el modelo de suscripción FCM, `POST`/`DELETE /notifications/fcm-tokens`, y
 `NotificationsProcessor` envía FCM de verdad (`admin.messaging().send()`, ya no solo loguea) — ver
-`TekoApp-Backend/.claude/documentation/notifications-push-architecture.md` para el detalle
+`TekoApp-Backend/.agents/documentation/notifications-push-architecture.md` para el detalle
 completo (endpoints, modelo de datos, manejo de tokens muertos). **Verificar igual contra el
 backend real corriendo localmente antes de implementar** — no asumir que el endpoint documentado
 sigue vigente sin probarlo.

@@ -19,7 +19,7 @@ admin tiene sentido en mobile o queda exclusivo de `TekoApp-Web`.
       `TekoApp-Web`).
 - [x] Decisión de producto (no técnica): ¿el modo admin/backoffice tiene sentido en mobile, o
       queda exclusivo de `TekoApp-Web`? — decidido: NO en mobile, ver `decisions.md`.
-- [x] Accesibilidad: pasar el mismo checklist de `TekoApp-Web/.claude/rules/accessibility.md`
+- [x] Accesibilidad: pasar el mismo checklist de `TekoApp-Web/.agents/rules/accessibility.md`
       adaptado a Flutter (contraste, targets táctiles ≥44px, estado nunca solo por color, labels
       accesibles en controles solo-ícono) sobre todas las pantallas construidas hasta acá. — 1
       hallazgo real corregido (estrellas de calificar sin label), ver `decisions.md`.

@@ -229,7 +229,7 @@ void main() {
             ),
             myProfessionalProfileProvider.overrideWith((ref) async => null),
             // ProfessionalOnboardingScreen pide el catálogo de categorías — sin este override
-            // pega a la red real (prohibido en tests, ver `.claude/rules/test.md`) y
+            // pega a la red real (prohibido en tests, ver `.agents/rules/test.md`) y
             // `pumpAndSettle` nunca converge mientras el spinner de carga sigue animando.
             categoriesProvider.overrideWith((ref) async => const []),
           ],
@@ -311,4 +311,36 @@ void main() {
       expect(find.byType(ProfessionalOnboardingScreen), findsNothing);
     },
   );
+
+  // CP-MOB-AUTH-060: sin desafío no hay segundo paso que completar.
+  testWidgets('/login/mfa sin desafío vuelve a /login', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          networkSmokeCheckProvider.overrideWith((ref) async => const []),
+          localeControllerProvider.overrideWith(
+            () => _FixedLocaleController(null),
+          ),
+          biometricDeviceSupportedProvider.overrideWith((ref) async => false),
+          onForegroundMessageProvider.overrideWithValue(
+            () => const Stream.empty(),
+          ),
+          onMessageOpenedAppProvider.overrideWithValue(
+            () => const Stream.empty(),
+          ),
+          initialPushMessageReaderProvider.overrideWithValue(() async => null),
+          sessionProvider.overrideWith(
+            () => _FixedSessionNotifier(const SessionUnauthenticated()),
+          ),
+        ],
+        child: const TekoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    GoRouter.of(tester.element(find.byType(LoginScreen))).go('/login/mfa');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
 }

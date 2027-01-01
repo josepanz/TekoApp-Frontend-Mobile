@@ -63,7 +63,8 @@ void main() {
     },
   );
 
-  test('accept expone el error cuando el repositorio falla', () async {
+  test('CP-MOB-CUM-058: accept trata el 409 (ya aceptada) como éxito',
+      () async {
     // Arrange
     when(
       () => repository.acceptConsent('ver-1'),
@@ -75,9 +76,24 @@ void main() {
         .accept('ver-1');
 
     // Assert
+    expect(container.read(legalConsentsControllerProvider).hasError, isFalse);
+  });
+
+  test('accept expone el error cuando el repositorio falla', () async {
+    // Arrange
+    when(
+      () => repository.acceptConsent('ver-1'),
+    ).thenThrow(const LegalConsentsServiceUnavailableFailure());
+
+    // Act
+    await container
+        .read(legalConsentsControllerProvider.notifier)
+        .accept('ver-1');
+
+    // Assert
     final state = container.read(legalConsentsControllerProvider);
     expect(state.hasError, isTrue);
-    expect(state.error, isA<LegalConsentsConflictFailure>());
+    expect(state.error, isA<LegalConsentsServiceUnavailableFailure>());
   });
 
   test(

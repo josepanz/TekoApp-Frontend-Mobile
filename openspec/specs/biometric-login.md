@@ -44,6 +44,11 @@ trabajo de backend no pedido en esta tarea (I-05 es BAJO, "mejora retención, no
 — no justifica ese alcance). Documentado acá para que quede a la vista si en el futuro se decide
 subir el nivel de seguridad de este feature.
 
+**Con verificación en dos pasos** (ver `auth-and-session.md`): como el biométrico repite el login
+con contraseña, el backend pide el segundo factor igual que en un login manual; la app abre el
+paso del código. No hay forma de saltearlo desde el cliente. El opt-in se ofrece también después
+de un login completado con código.
+
 ## Decisión: sí guardar la contraseña, con el mismo modelo de confianza que ya usa el repo
 
 Guardar la contraseña en texto plano localmente suena mal en abstracto, pero **es exactamente el

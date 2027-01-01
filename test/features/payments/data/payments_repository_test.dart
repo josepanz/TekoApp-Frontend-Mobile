@@ -1,3 +1,9 @@
+// Suite: PaymentsRepository — contrato de pagos W3 (monto del servidor, 409 tipados, details).
+// Casos: CP-MOB-PAY-001..009 (ver test/qa/casos/CP-PAY.md)
+// Tipo: unitaria   Prioridad: P0
+// Precondiciones: Dio mockeado (mocktail); sin red.
+// Trazabilidad: DEF-BE-058 (amount opcional/deprecado, promotionCode, 409), DEF-BE-057 (details).
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -181,6 +187,43 @@ void main() {
     });
   });
 
+  group('createPaymentMethod details (DEF-BE-057)', () {
+    test('descarta claves fuera de la lista cerrada (PAN, CVV, detail)',
+        () async {
+      // Arrange
+      when(
+        () => dio.post<Map<String, dynamic>>(
+          '/payments/methods',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer(
+        (_) async => okResponse('/payments/methods', paymentMethodJson()),
+      );
+
+      // Act
+      await repository.createPaymentMethod(
+        name: 'Visa',
+        type: PaymentMethodType.creditCard,
+        provider: PaymentProviderType.stripe,
+        details: const {
+          'cardLast4': '4242',
+          'cardNumber': '4242424242424242',
+          'cvv': '123',
+          'detail': 'libre',
+        },
+      );
+
+      // Assert
+      final sentData = verify(
+        () => dio.post<Map<String, dynamic>>(
+          '/payments/methods',
+          data: captureAny(named: 'data'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(sentData['details'], {'cardLast4': '4242'});
+    });
+  });
+
   group('setPaymentMethodAsDefault', () {
     test('marca el método como default', () async {
       // Arrange
@@ -259,7 +302,6 @@ void main() {
       final result = await repository.createPayment(
         professionalReferenceId: 'prof-uuid-1',
         serviceId: 'svc-uuid-1',
-        amount: 100000,
         currencyCode: 'PYG',
         paymentMethod: PaymentMethodType.creditCard,
         paymentProvider: PaymentProviderType.stripe,
@@ -275,6 +317,125 @@ void main() {
       ).captured.single as Map<String, dynamic>;
       expect(sentData['professionalId'], 'prof-uuid-1');
       expect(sentData['serviceId'], 'svc-uuid-1');
+      expect(sentData.containsKey('amount'), false);
+      expect(sentData.containsKey('promotionCode'), false);
+    });
+
+    test('manda promotionCode cuando hay cupón aplicado', () async {
+      // Arrange
+      when(
+        () => dio.post<Map<String, dynamic>>(
+          '/payments',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async => okResponse('/payments', paymentJson()));
+
+      // Act
+      await repository.createPayment(
+        professionalReferenceId: 'prof-uuid-1',
+        serviceId: 'svc-uuid-1',
+        currencyCode: 'PYG',
+        paymentMethod: PaymentMethodType.creditCard,
+        paymentProvider: PaymentProviderType.stripe,
+        promotionCode: 'PROMO2025',
+      );
+
+      // Assert
+      final sentData = verify(
+        () => dio.post<Map<String, dynamic>>(
+          '/payments',
+          data: captureAny(named: 'data'),
+        ),
+      ).captured.single as Map<String, dynamic>;
+      expect(sentData['promotionCode'], 'PROMO2025');
+      expect(sentData.containsKey('amount'), false);
+    });
+
+    Future<PaymentFailure> failWith409(
+      String errorCode, {
+      Map<String, dynamic>? details,
+    }) async {
+      when(
+        () => dio.post<Map<String, dynamic>>(
+          '/payments',
+          data: any(named: 'data'),
+        ),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/payments'),
+          response: Response(
+            requestOptions: RequestOptions(path: '/payments'),
+            statusCode: 409,
+            data: {
+              'success': false,
+              'error': {
+                'code': 409,
+                'message': 'msg',
+                'errorCode': errorCode,
+                if (details != null) 'details': details,
+              },
+            },
+          ),
+        ),
+      );
+      try {
+        await repository.createPayment(
+          professionalReferenceId: 'prof-uuid-1',
+          serviceId: 'svc-uuid-1',
+          currencyCode: 'PYG',
+          paymentMethod: PaymentMethodType.creditCard,
+          paymentProvider: PaymentProviderType.stripe,
+        );
+      } on PaymentFailure catch (failure) {
+        return failure;
+      }
+      fail('debía lanzar PaymentFailure');
+    }
+
+    test('409 PAYMENT_AMOUNT_MISMATCH expone details.expectedAmount', () async {
+      final failure = await failWith409(
+        'PAYMENT_AMOUNT_MISMATCH',
+        details: {'expectedAmount': 85000.5, 'receivedAmount': 100000},
+      );
+
+      expect(failure, isA<PaymentAmountMismatchFailure>());
+      expect((failure as PaymentAmountMismatchFailure).expectedAmount, 85000.5);
+    });
+
+    test('409 PAYMENT_AMOUNT_MISMATCH sin details deja expectedAmount nulo',
+        () async {
+      final failure = await failWith409('PAYMENT_AMOUNT_MISMATCH');
+
+      expect((failure as PaymentAmountMismatchFailure).expectedAmount, isNull);
+    });
+
+    test('409 PAYMENT_PROMOTION_NOT_APPLICABLE', () async {
+      expect(
+        await failWith409('PAYMENT_PROMOTION_NOT_APPLICABLE'),
+        isA<PaymentPromotionNotApplicableFailure>(),
+      );
+    });
+
+    test('409 SERVICE_AMOUNT_UNKNOWN', () async {
+      expect(
+        await failWith409('SERVICE_AMOUNT_UNKNOWN'),
+        isA<PaymentServiceAmountUnknownFailure>(),
+      );
+    });
+
+    test('409 PAYMENT_AMOUNT_NOT_PAYABLE', () async {
+      expect(
+        await failWith409('PAYMENT_AMOUNT_NOT_PAYABLE'),
+        isA<PaymentAmountNotPayableFailure>(),
+      );
+    });
+
+    test('409 sin errorCode conocido sigue siendo PaymentConflictFailure',
+        () async {
+      expect(
+        await failWith409('OTRO_CODIGO'),
+        isA<PaymentConflictFailure>(),
+      );
     });
 
     test('lanza PaymentValidationFailure con el mensaje si ya existe un pago',
@@ -298,7 +459,6 @@ void main() {
         await repository.createPayment(
           professionalReferenceId: 'prof-uuid-1',
           serviceId: 'svc-uuid-1',
-          amount: 100000,
           currencyCode: 'PYG',
           paymentMethod: PaymentMethodType.creditCard,
           paymentProvider: PaymentProviderType.stripe,
@@ -311,49 +471,31 @@ void main() {
     });
   });
 
-  group('fetchPayments', () {
-    test('filtra por userId cuando se pasa (modo cliente)', () async {
+  group('fetchMyPayments', () {
+    test('pide GET /payments/me sin filtros y mapea la lista', () async {
       // Arrange
-      when(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: any(named: 'queryParameters'),
-        ),
-      ).thenAnswer((_) async => okResponse('/payments', [paymentJson()]));
+      when(() => dio.get<List<dynamic>>('/payments/me')).thenAnswer(
+        (_) async => okResponse('/payments/me', [paymentJson()]),
+      );
 
       // Act
-      final result = await repository.fetchPayments(userId: 1);
+      final result = await repository.fetchMyPayments();
 
       // Assert
       expect(result, hasLength(1));
-      verify(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: {'userId': 1},
-        ),
-      ).called(1);
+      verify(() => dio.get<List<dynamic>>('/payments/me')).called(1);
     });
 
-    test('filtra por professionalId cuando se pasa (modo profesional)',
-        () async {
+    test('clasifica un 5xx como servicio no disponible', () async {
       // Arrange
-      when(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: any(named: 'queryParameters'),
-        ),
-      ).thenAnswer((_) async => okResponse('/payments', []));
+      when(() => dio.get<List<dynamic>>('/payments/me'))
+          .thenThrow(errorResponse('/payments/me', statusCode: 500));
 
-      // Act
-      await repository.fetchPayments(professionalId: 2);
-
-      // Assert
-      verify(
-        () => dio.get<List<dynamic>>(
-          '/payments',
-          queryParameters: {'professionalId': 2},
-        ),
-      ).called(1);
+      // Act & Assert
+      await expectLater(
+        repository.fetchMyPayments(),
+        throwsA(isA<PaymentServiceUnavailableFailure>()),
+      );
     });
   });
 
@@ -374,85 +516,16 @@ void main() {
     });
   });
 
-  group('refundPayment', () {
-    test('reembolsa y retorna el pago actualizado', () async {
-      // Arrange
-      when(
-        () => dio.post<Map<String, dynamic>>(
-          '/payments/pay-uuid-1/refund',
-          data: any(named: 'data'),
-        ),
-      ).thenAnswer(
-        (_) async => okResponse(
-          '/payments/pay-uuid-1/refund',
-          paymentJson()..['status'] = 'PARTIAL_REFUNDED',
-        ),
-      );
-
-      // Act
-      final result = await repository.refundPayment(
-        'pay-uuid-1',
-        amount: 50000,
-        reason: 'customer_request',
-      );
-
-      // Assert
-      expect(result.referenceId, 'pay-uuid-1');
-    });
-
-    test('propaga el mensaje EXACTO cuando el monto excede lo disponible',
-        () async {
-      // Arrange
-      when(
-        () => dio.post<Map<String, dynamic>>(
-          '/payments/pay-uuid-1/refund',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(
-        errorResponse(
-          '/payments/pay-uuid-1/refund',
-          statusCode: 400,
-          backendMessage: 'El monto del reembolso excede el monto disponible',
-        ),
-      );
-
-      // Act
-      try {
-        await repository.refundPayment(
-          'pay-uuid-1',
-          amount: 999999,
-          reason: 'customer_request',
-        );
-        fail('debía lanzar PaymentValidationFailure');
-      } on PaymentValidationFailure catch (failure) {
-        // Assert
-        expect(
-          failure.backendMessage,
-          'El monto del reembolso excede el monto disponible',
-        );
-      }
-    });
-  });
-
   group('clasificación de errores', () {
     test('un 409 se clasifica como PaymentConflictFailure', () async {
       // Arrange
       when(
-        () => dio.post<Map<String, dynamic>>(
-          '/payments/pay-uuid-1/refund',
-          data: any(named: 'data'),
-        ),
-      ).thenThrow(
-        errorResponse('/payments/pay-uuid-1/refund', statusCode: 409),
-      );
+        () => dio.get<Map<String, dynamic>>('/payments/pay-uuid-1'),
+      ).thenThrow(errorResponse('/payments/pay-uuid-1', statusCode: 409));
 
       // Act & Assert
       await expectLater(
-        repository.refundPayment(
-          'pay-uuid-1',
-          amount: 1000,
-          reason: 'customer_request',
-        ),
+        repository.fetchPaymentById('pay-uuid-1'),
         throwsA(isA<PaymentConflictFailure>()),
       );
     });
@@ -481,7 +554,6 @@ void main() {
           await repository.createPayment(
             professionalReferenceId: 'prof-uuid-1',
             serviceId: 'svc-uuid-1',
-            amount: 100000,
             currencyCode: 'PYG',
             paymentMethod: PaymentMethodType.creditCard,
             paymentProvider: PaymentProviderType.stripe,

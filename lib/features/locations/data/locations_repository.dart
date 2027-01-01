@@ -45,11 +45,11 @@ class LocationsRepository {
   /// registradas — un caso esperado (recién asignado, nunca activó el modo online), no un error a
   /// mostrarle al usuario.
   Future<ProfessionalLastLocation> fetchProfessionalLocation(
-    int professionalId,
+    String professionalReferenceId,
   ) async {
     try {
       final response = await _apiClient.raw.get<Map<String, dynamic>>(
-        '/locations/professional/$professionalId',
+        '/locations/professional/$professionalReferenceId',
       );
       return ProfessionalLastLocation.fromJson(response.data!);
     } on DioException catch (error) {

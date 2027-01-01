@@ -1,3 +1,8 @@
+// Suite: pantalla de login (validación, errores, biometría, accesibilidad)
+// Casos: CP-MOB-A11Y-001..002 (grupo accesibilidad; ver test/qa/casos/CP-A11Y.md)
+// Tipo: widget / a11y   Prioridad: P1
+// Precondiciones: providers de auth y biometría mockeados
+// Trazabilidad: M1 Auth; U3 accesibilidad; docs/e2e-selectors.md
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tekoapp_mobile/core/auth/biometric_device_supported_provider.dart';
+import 'package:tekoapp_mobile/core/captcha/captcha_config.dart';
 import 'package:tekoapp_mobile/features/auth/models/login_failure.dart';
 import 'package:tekoapp_mobile/features/auth/providers/biometric_login_available_provider.dart';
 import 'package:tekoapp_mobile/features/auth/providers/biometric_login_controller_provider.dart';
@@ -13,6 +19,15 @@ import 'package:tekoapp_mobile/features/auth/providers/biometric_opt_in_controll
 import 'package:tekoapp_mobile/features/auth/providers/login_controller_provider.dart';
 import 'package:tekoapp_mobile/features/auth/widgets/login_screen.dart';
 import 'package:tekoapp_mobile/l10n/app_localizations.dart';
+
+import '../../../helpers/semantics_finders.dart';
+
+/// Un solo mensaje para correo inexistente, contraseña incorrecta, cuenta sin contraseña y cuenta
+/// sin correo verificado.
+const _invalidCredentialsMessage =
+    'Credenciales inválidas. Si recién te registraste, confirmá tu correo: '
+    'te reenviamos el enlace. Si tu cuenta todavía no tiene contraseña, te '
+    'enviamos uno para crearla.';
 
 /// Fija el estado inicial de `loginControllerProvider` sin pegarle a ningún repositorio — cada
 /// test declara exactamente el estado que quiere ver renderizado.
@@ -81,7 +96,10 @@ class _SpyBiometricLoginController extends BiometricLoginController {
   FutureOr<void> build() {}
 
   @override
-  Future<void> submit({required String localizedReason}) async {
+  Future<void> submit({
+    required String localizedReason,
+    Future<CaptchaOutcome> Function({bool rejected})? captcha,
+  }) async {
     submitCalled = true;
     receivedReason = localizedReason;
   }
@@ -148,7 +166,7 @@ void main() {
       await pumpLoginScreen(tester, error: const InvalidCredentialsFailure());
 
       // Assert
-      expect(find.text('Email o contraseña incorrectos'), findsOneWidget);
+      expect(find.text(_invalidCredentialsMessage), findsOneWidget);
     },
   );
 
@@ -177,6 +195,80 @@ void main() {
         find.text(
           'El servicio no está disponible — intentá de nuevo en unos minutos',
         ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'muestra el bloqueo temporal con los minutos redondeados hacia arriba',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(
+        tester,
+        error: const AccountLockedFailure(retryAfter: Duration(seconds: 301)),
+      );
+
+      // Assert
+      expect(
+        find.textContaining('Acceso bloqueado temporalmente'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('6 minutos'), findsOneWidget);
+      expect(find.textContaining('te enviamos un aviso'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'muestra el bloqueo temporal sin minutos si el backend no informó el tiempo',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(tester, error: const AccountLockedFailure());
+
+      // Assert
+      expect(find.textContaining('unos minutos'), findsOneWidget);
+      expect(find.textContaining('te enviamos un aviso'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'muestra el límite general de pedidos sin pedir que revise el correo',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(
+        tester,
+        error: const RateLimitedFailure(retryAfter: Duration(seconds: 30)),
+      );
+
+      // Assert
+      expect(find.textContaining('Demasiados intentos'), findsOneWidget);
+      expect(find.textContaining('30 segundos'), findsOneWidget);
+      expect(find.textContaining('te enviamos un aviso'), findsNothing);
+      expect(find.textContaining('bloqueado'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'muestra el límite general de pedidos sin tiempo si no vino Retry-After',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(tester, error: const RateLimitedFailure());
+
+      // Assert
+      expect(find.textContaining('esperá un momento'), findsOneWidget);
+      expect(find.textContaining('te enviamos un aviso'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'muestra el mensaje de cuenta bloqueada por soporte',
+    (tester) async {
+      // Arrange & Act
+      await pumpLoginScreen(tester, error: const AccountBlockedFailure());
+
+      // Assert
+      expect(
+        find.text('Tu cuenta está bloqueada. Contactá a soporte.'),
         findsOneWidget,
       );
     },
@@ -279,7 +371,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Assert
-        expect(find.text('Email o contraseña incorrectos'), findsOneWidget);
+        expect(find.text(_invalidCredentialsMessage), findsOneWidget);
       },
     );
 
@@ -390,5 +482,38 @@ void main() {
         expect(find.text('home'), findsOneWidget);
       },
     );
+  });
+
+  group('accesibilidad', () {
+    testWidgets('targets táctiles y labels cumplen las guidelines', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpLoginScreen(tester);
+
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('expone identificadores E2E estables', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpLoginScreen(tester);
+
+      expect(
+        bySemanticsId('auth.login.submit_button'),
+        findsOneWidget,
+      );
+      expect(
+        bySemanticsId('auth.login.email_field'),
+        findsOneWidget,
+      );
+      expect(
+        bySemanticsId('auth.login.password_field'),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
   });
 }

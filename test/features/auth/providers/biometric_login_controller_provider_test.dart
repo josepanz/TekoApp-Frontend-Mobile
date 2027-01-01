@@ -76,7 +76,6 @@ void main() {
       ).thenAnswer(
         (_) async => const LoginResult(
           success: true,
-          requiresNewPassword: false,
           accessToken: 'tok',
         ),
       );
@@ -147,8 +146,7 @@ void main() {
       when(
         () => repository.login(email: 'a@b.com', password: 'old'),
       ).thenAnswer(
-        (_) async =>
-            const LoginResult(success: false, requiresNewPassword: false),
+        (_) async => const LoginResult(success: false),
       );
 
       // Act

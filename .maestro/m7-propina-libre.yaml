@@ -1,0 +1,32 @@
+# CP-MOB-RAT-021 - M7: propina FREE (monto libre) desde el detalle del pago.
+# ESCRITO, SIN EJECUTAR (W4: no hay emulador ni dispositivo).
+# Prerrequisito: pago COMPLETED de cliente_a sin propina y config con allowFreeAmount = true.
+appId: py.com.tekoapp.mobile
+tags:
+  - m7
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      EMAIL: cliente_a@e2e.tekoapp.local
+      PASSWORD: E2e-Passw0rd!
+- tapOn:
+    id: home.home.payment_history_button
+- tapOn:
+    id: payments.history.item
+- scrollUntilVisible:
+    element:
+      id: payments.detail.tip_button
+    timeout: 20000
+- tapOn:
+    id: payments.detail.tip_button
+- tapOn:
+    id: payments.tip.custom_amount_field
+- inputText: "5000"
+- hideKeyboard
+- tapOn:
+    id: payments.tip.submit_button
+- assertVisible: "¡Gracias! Propina enviada"
+- takeScreenshot: build/qa/maestro/m7-propina-libre

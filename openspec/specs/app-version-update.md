@@ -31,7 +31,7 @@ cancelar y seguir usando la versión actual), versión mínima soportada forzada
 
 La fuente de verdad de "qué hay publicado por ambiente" ya es pública y ya existe: los GitHub
 Releases que emite `.github/workflows/release.yml` (repo público,
-`josepanz/TekoApp-Frontend-Mobile`). Agregar un endpoint propio en `TekoApp-Backend` para espejar
+`tekoapp/TekoApp-Frontend-Mobile`). Agregar un endpoint propio en `TekoApp-Backend` para espejar
 ese mismo dato duplicaría algo que GitHub ya sirve gratis y sin autenticación, sin beneficio real
 hoy. Si en el futuro se necesita control remoto de versión mínima forzada o apagar el chequeo por
 incidente sin publicar una release nueva, ESO sí justificaría un endpoint propio (`APP_CONFIG` del
@@ -82,10 +82,10 @@ end-to-end: hoy ni `build.yml` ni `release.yml` pasan ese define — agregarlo e
 
 ## Fuente de datos: GitHub REST API, sin autenticación
 
-- `GET https://api.github.com/repos/josepanz/TekoApp-Frontend-Mobile/releases?per_page=100` (repo
+- `GET https://api.github.com/repos/tekoapp/TekoApp-Frontend-Mobile/releases?per_page=100` (repo
   público → no requiere token; **nunca embeber un GitHub PAT en el binario de la app** — innecesario
-  para lectura pública y es un secreto más para filtrar en el APK descompilado, mismo riesgo ya
-  documentado para el Basic Auth secret en `.claude/rules/auth.md`).
+  para lectura pública y es un secreto más para filtrar en el APK descompilado, por eso la app
+  no embebe ningún secreto, ver `.agents/rules/auth.md`).
 - **No usar** `GET /releases/latest`: ese endpoint devuelve el último release que NO es prerelease
   y NO es draft. Como `qa`/`develop` están marcados `"prerelease": true` en `.releaserc.json`, ese
   endpoint jamás devolvería un release de esos 2 ambientes (siempre el último de `master`).
@@ -115,6 +115,21 @@ El release trae 1+ assets (`tekoapp-mobile-<tag>.apk`/`.aab`, y `.ipa` en qa/mas
 único instalable directamente en Android) — si no existe (ej. release sin ese build todavía
 subido), no ofrecer la actualización (fail-open: no mostrar el modal, no romper el arranque de la
 app).
+
+## Verificación de integridad antes de instalar
+
+1. `release.yml` publica `tekoapp-mobile-<tag>.apk.sha256` (salida de `sha256sum`) en el mismo
+   release, antes que el APK.
+2. La app baja ese archivo, calcula el SHA-256 del APK descargado y solo abre el instalador si
+   coinciden. Si no coincide o el release no publica el `.sha256`, borra lo descargado, no instala
+   y muestra un error (es/en).
+3. Las dos URLs tienen que ser `https://github.com/<repo>/releases/download/...`. Las
+   redirecciones se siguen a mano y solo hacia `objects.githubusercontent.com` o
+   `release-assets.githubusercontent.com` (o de vuelta al mismo repo).
+4. Segunda capa: Android solo instala una actualización firmada con el mismo certificado que la app
+   instalada (ver `openspec/decisions.md`).
+
+A diferencia del chequeo de versión (fail-open), la instalación es fail-closed.
 
 ## Flujo del modal
 

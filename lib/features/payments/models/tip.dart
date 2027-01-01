@@ -44,8 +44,8 @@ class TipConfig {
 
   final bool isEnabled;
 
-  /// Informativo — la UI debería mostrar el paso de propina como no salteable cuando es true. El
-  /// backend no bloquea el pago si el cliente no deja propina (ver decisions.md).
+  /// La UI muestra el paso de propina como no salteable cuando es true (diálogo sin "Cancelar" ni
+  /// descarte, DEF-MOB-007). El backend no bloquea el pago si el cliente no deja propina.
   final bool isMandatory;
   final List<int> suggestedPercentages;
   final bool allowFreeAmount;

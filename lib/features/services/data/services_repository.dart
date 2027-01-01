@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/api_client/api_client.dart';
+import '../../../core/captcha/captcha_http.dart';
 import '../models/request_status.dart';
 import '../models/service.dart';
 import '../models/service_failure.dart';
@@ -29,6 +30,7 @@ class ServicesRepository {
     double? fixedPrice,
     String? additionalNotes,
     bool? isUrgent,
+    String? captchaToken,
   }) async {
     try {
       final response = await _apiClient.raw.post<Map<String, dynamic>>(
@@ -47,6 +49,7 @@ class ServicesRepository {
           if (additionalNotes != null) 'additionalNotes': additionalNotes,
           if (isUrgent != null) 'isUrgent': isUrgent,
         },
+        options: captchaOptions(captchaToken),
       );
       return Service.fromJson(response.data!);
     } on DioException catch (error) {
@@ -216,8 +219,17 @@ class ServicesRepository {
 
   ServiceFailure _classify(DioException error) {
     final statusCode = error.response?.statusCode;
+    switch (captchaErrorCode(error)) {
+      case 'CAPTCHA_REQUIRED':
+        return const ServiceCaptchaRequiredFailure();
+      case 'CAPTCHA_UNAVAILABLE':
+        return const ServiceCaptchaUnavailableFailure();
+    }
     if (statusCode == 409) {
       return const ServiceConflictFailure();
+    }
+    if (statusCode == 429) {
+      return const ServiceRateLimitedFailure();
     }
     if (statusCode != null && statusCode >= 400 && statusCode < 500) {
       return const ServiceValidationFailure();

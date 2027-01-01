@@ -10,7 +10,7 @@ const _supportedLanguageCodes = {'es', 'en'};
 /// Manda `x-lang` con el idioma activo de la UI — mismo criterio que `LocaleController`
 /// (preferencia explícita guardada o, si no hay, el idioma del sistema si es uno soportado,
 /// español por default). El backend traduce sus mensajes de error/validación según este header
-/// (`nestjs-i18n`, ver `.claude/rules/i18n.md`). Lee `SharedPreferences` directo (no vía Riverpod
+/// (`nestjs-i18n`, ver `.agents/rules/i18n.md`). Lee `SharedPreferences` directo (no vía Riverpod
 /// `ref`) — mismo patrón que `BearerAuthInterceptor` con `flutter_secure_storage`, mantiene
 /// `core/api_client` desacoplado del árbol de providers.
 class LocaleHeaderInterceptor extends Interceptor {

@@ -1,11 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../config/env.dart';
+import 'public_client_routes.dart';
 import 'token_storage_keys.dart';
 
-/// Adjunta `Authorization: Bearer <accessToken>` a toda request que no haya seteado ya su propio
-/// header `Authorization` — los endpoints pre-login arman su propio Basic Auth de cliente (ver
-/// `client_basic_auth.dart`) y no deben ser pisados. Ver `openspec/specs/api-client.md`.
+/// Credenciales de cada request. En las rutas previas a la sesión ([publicClientPaths]) manda
+/// `X-Client-Id` y quita cualquier `Authorization`; en el resto adjunta
+/// `Authorization: Bearer <accessToken>` si la request no trae uno propio.
+/// Ver `openspec/specs/api-client.md`.
 class BearerAuthInterceptor extends Interceptor {
   BearerAuthInterceptor({FlutterSecureStorage? secureStorage})
       : _secureStorage = secureStorage ?? const FlutterSecureStorage();
@@ -17,7 +20,10 @@ class BearerAuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (!options.headers.containsKey('Authorization')) {
+    if (publicClientPaths.contains(options.path)) {
+      options.headers.remove('Authorization');
+      options.headers[clientIdHeader] = Env.clientId;
+    } else if (!options.headers.containsKey('Authorization')) {
       final token = await _secureStorage.read(
         key: TokenStorageKeys.accessToken,
       );

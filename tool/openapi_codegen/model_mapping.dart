@@ -129,19 +129,14 @@ final List<ModelMapping> modelMappings = [
   ),
 
   // ---- auth ----
-  // `LoginResult` NO tiene `fromJson`: `AuthRepository.login()` (auth_repository.dart:141-146)
-  // lo construye a mano leyendo las claves reales del backend y traduciéndolas a nombres propios
-  // más legibles — `login` -> `success`, `requiredNewPassword` -> `requiresNewPassword`. Un
-  // primer análisis (sin leer auth_repository.dart) reportó esto como drift (4 hallazgos: 2
-  // campos "faltantes" del lado del schema + 2 "sobrantes" del lado del modelo) — era un falso
-  // positivo: el mapeo real existe, solo que no vive en un `fromJson` genérico. Ver CODEGEN.md
-  // §12.4 ("el caso especial: el modelo está bien") para el caso completo explicado.
+  // `LoginResult` NO tiene `fromJson`: `AuthRepository.login()` lo construye a mano y renombra
+  // `login` -> `success`. Sin ese registro el verificador reporta un falso positivo de drift (ver
+  // CODEGEN.md §12.4, "el caso especial: el modelo está bien").
   ModelMapping(
     dartFile: 'lib/features/auth/models/login_result.dart',
     className: 'LoginResult',
     schemaName: 'LoginUserResponseDTO',
-    // `login` -> `success` es un rename limpio: mismo tipo (bool), misma nulabilidad (ambos
-    // requeridos) en los dos lados.
+    // Mismo tipo (bool) y misma nulabilidad en los dos lados.
     renameFields: const {'login': 'success'},
     schemaFieldExemptions: [
       FieldExemption(
@@ -150,30 +145,7 @@ final List<ModelMapping> modelMappings = [
             'nunca viaja en el body de la respuesta, solo como cookie httpOnly (ver '
             'openspec/decisions.md) — el modelo lo omite a propósito.',
       ),
-      FieldExemption(
-        field: 'requiredNewPassword',
-        reason:
-            'el schema lo declara opcional/nullable, pero auth_repository.dart:143-144 lo lee '
-            'a mano y lo normaliza con `?? false` al construir LoginResult.requiresNewPassword '
-            '(bool no-nullable) — no es un rename plano porque también cambia la nulabilidad a '
-            'propósito (default seguro en el borde), así que se exime en vez de registrarse '
-            'como --rename-fields (eso generaría una discrepancia de nulabilidad falsa: el '
-            'verificador no puede ver el `?? false`).',
-      ),
     ],
-    modelFieldExemptions: [
-      FieldExemption(
-        field: 'requiresNewPassword',
-        reason:
-            'contraparte de la exención de "requiredNewPassword" de arriba — mismo campo, visto '
-            'desde el lado del modelo. Ver esa exención para el motivo completo.',
-      ),
-    ],
-  ),
-  const ModelMapping(
-    dartFile: 'lib/features/auth/models/register_result.dart',
-    className: 'RegisterResult',
-    schemaName: 'OnboardingUserResponseDTO',
   ),
 
   // ---- budgets ----

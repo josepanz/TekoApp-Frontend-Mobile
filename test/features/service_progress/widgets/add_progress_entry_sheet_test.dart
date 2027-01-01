@@ -125,6 +125,48 @@ void main() {
     expect(find.byKey(const Key('progress_entry_note_field')), findsOneWidget);
   });
 
+  // CP-MOB-CUM-001..004 (W4, M8): matriz de errores de la bitácora; la 401 la resuelve el
+  // interceptor de refresh y el CONSENT_REQUIRED el de consentimiento (tests propios en core/).
+  const genericError = 'No pudimos guardar el avance — intentá de nuevo';
+  final failures = <String, (ServiceProgressFailure, String)>{
+    '400 con detalle por campo': (
+      const ServiceProgressValidationFailure('note must be shorter than 500'),
+      'note must be shorter than 500',
+    ),
+    '403 con mensaje': (
+      const ServiceProgressForbiddenFailure('No sos el profesional asignado'),
+      'No sos el profesional asignado',
+    ),
+    '404': (const ServiceProgressNotFoundFailure(), genericError),
+    'sin red / 5xx': (
+      const ServiceProgressServiceUnavailableFailure(),
+      genericError,
+    ),
+  };
+  for (final entry in failures.entries) {
+    testWidgets('error ${entry.key} se muestra y el sheet sigue abierto', (
+      tester,
+    ) async {
+      when(
+        () => repository.createEntry(
+          serviceId: any(named: 'serviceId'),
+          note: any(named: 'note'),
+          images: any(named: 'images'),
+        ),
+      ).thenThrow(entry.value.$1);
+      await _pumpSheet(tester, repository);
+
+      await tester.tap(find.byKey(const Key('progress_entry_submit_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text(entry.value.$2), findsOneWidget);
+      expect(
+        find.byKey(const Key('progress_entry_note_field')),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('el botón cancelar cierra el sheet sin llamar al backend', (
     tester,
   ) async {

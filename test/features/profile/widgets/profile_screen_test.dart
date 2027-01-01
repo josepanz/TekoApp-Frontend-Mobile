@@ -1,9 +1,19 @@
+// Suite: pantalla "Mi perfil"
+// Casos: CP-MOB-AUTH-026 (ver test/qa/casos/CP-AUTH.md) y casos de perfil previos
+// Tipo: widget   Prioridad: P1
+// Precondiciones: repositorios y sesión mockeados
+// Trazabilidad: specs/auth-and-session.md
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tekoapp_mobile/features/auth/data/mfa_repository.dart';
+import 'package:tekoapp_mobile/features/auth/models/mfa_status.dart';
+import 'package:tekoapp_mobile/features/auth/providers/mfa_repository_provider.dart';
+import 'package:tekoapp_mobile/features/auth/widgets/two_step_verification_screen.dart';
 import 'package:tekoapp_mobile/app.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client_provider.dart';
@@ -15,6 +25,9 @@ import 'package:tekoapp_mobile/core/auth/user_summary.dart';
 import 'package:tekoapp_mobile/core/locale/locale_provider.dart';
 import 'package:tekoapp_mobile/features/auth/data/auth_repository.dart';
 import 'package:tekoapp_mobile/features/auth/providers/auth_repository_provider.dart';
+import 'package:tekoapp_mobile/features/auth/providers/sessions_repository_provider.dart';
+import 'package:tekoapp_mobile/features/auth/data/sessions_repository.dart';
+import 'package:tekoapp_mobile/features/auth/widgets/sessions_screen.dart';
 import 'package:tekoapp_mobile/features/auth/widgets/login_screen.dart';
 import 'package:tekoapp_mobile/features/home/widgets/home_screen.dart';
 import 'package:tekoapp_mobile/features/notifications/providers/push_messaging_provider.dart';
@@ -27,6 +40,8 @@ class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockDio extends Mock implements Dio {}
 
+class _MockSessionsRepository extends Mock implements SessionsRepository {}
+
 /// Ver `test/app_redirect_test.dart` — mismo motivo para fijar `sessionProvider` en vez de dejar
 /// que resuelva solo.
 class _FixedSessionNotifier extends SessionNotifier {
@@ -38,6 +53,8 @@ class _FixedSessionNotifier extends SessionNotifier {
 }
 
 /// Mismo motivo — `LocaleController` real llama a `SharedPreferences`.
+class _MockMfaRepository extends Mock implements MfaRepository {}
+
 class _FixedLocaleController extends LocaleController {
   _FixedLocaleController(this._fixed);
   Locale? _fixed;
@@ -103,11 +120,96 @@ final _pushMessagingTestOverrides = <Override>[
 ];
 
 void main() {
+  // CP-MOB-AUTH-026: el acceso a Sesiones activas está en Mi perfil para cualquier rol.
+  testWidgets('abre Sesiones activas desde Mi perfil', (tester) async {
+    // Arrange
+    final sessions = _MockSessionsRepository();
+    when(() => sessions.fetchSessions()).thenAnswer((_) async => []);
+    const user = UserSummary(
+      referenceId: 'ref-1',
+      email: 'ana@test.com',
+      firstName: 'Ana',
+      lastName: 'Pérez',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          networkSmokeCheckProvider.overrideWith((ref) async => const []),
+          localeControllerProvider.overrideWith(
+            () => _FixedLocaleController(null),
+          ),
+          ..._pushMessagingTestOverrides,
+          sessionsRepositoryProvider.overrideWithValue(sessions),
+          sessionProvider.overrideWith(
+            () => _FixedSessionNotifier(const SessionAuthenticated(user)),
+          ),
+        ],
+        child: const TekoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).go('/perfil');
+    await tester.pumpAndSettle();
+
+    // Act
+    final button = find.byKey(const Key('profile_sessions_button'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byType(SessionsScreen), findsOneWidget);
+  });
+
+  // CP-MOB-AUTH-059: el acceso a la verificación en dos pasos está en Mi perfil.
+  testWidgets('abre Verificación en dos pasos desde Mi perfil', (tester) async {
+    // Arrange
+    final mfa = _MockMfaRepository();
+    when(() => mfa.fetchStatus()).thenAnswer(
+      (_) async => const MfaStatus(enabled: false, recoveryCodesRemaining: 0),
+    );
+    const user = UserSummary(
+      referenceId: 'ref-1',
+      email: 'ana@test.com',
+      firstName: 'Ana',
+      lastName: 'Pérez',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          networkSmokeCheckProvider.overrideWith((ref) async => const []),
+          localeControllerProvider.overrideWith(
+            () => _FixedLocaleController(null),
+          ),
+          ..._pushMessagingTestOverrides,
+          mfaRepositoryProvider.overrideWithValue(mfa),
+          sessionProvider.overrideWith(
+            () => _FixedSessionNotifier(const SessionAuthenticated(user)),
+          ),
+        ],
+        child: const TekoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(HomeScreen))).go('/perfil');
+    await tester.pumpAndSettle();
+
+    // Act
+    final button = find.byKey(const Key('profile_two_step_button'));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    // Assert
+    expect(find.byType(TwoStepVerificationScreen), findsOneWidget);
+  });
+
   testWidgets(
     'el botón de logout limpia la sesión y navega a /login',
     (tester) async {
       // Arrange
       final repository = _MockAuthRepository();
+      when(() => repository.revokeSession()).thenAnswer((_) async {});
       when(() => repository.clearSession()).thenAnswer((_) async {});
       when(
         () => repository.hasBiometricCredentials(),
@@ -152,6 +254,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
+      verify(() => repository.revokeSession()).called(1);
       verify(() => repository.clearSession()).called(1);
       expect(find.byType(LoginScreen), findsOneWidget);
     },

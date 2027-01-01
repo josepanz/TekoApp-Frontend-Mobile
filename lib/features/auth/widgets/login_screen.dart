@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/biometric_device_supported_provider.dart';
+import '../../../core/captcha/captcha_config.dart';
+import '../../../core/captcha/captcha_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/teko_gradient_background.dart';
 import '../../../shared/widgets/teko_password_field.dart';
@@ -13,6 +15,8 @@ import '../providers/biometric_login_available_provider.dart';
 import '../providers/biometric_login_controller_provider.dart';
 import '../providers/biometric_opt_in_controller_provider.dart';
 import '../providers/login_controller_provider.dart';
+import 'login_error_message.dart';
+import 'mfa_login_screen.dart';
 
 /// Login real (ver `openspec/specs/auth-and-session.md`): 3 estados de error visualmente
 /// distinguidos (credenciales inválidas / sin conexión / servidor no disponible) — nunca
@@ -36,27 +40,80 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  /// `true` mientras se consulta la configuración del captcha o el desafío está abierto.
+  bool _preparingCaptcha = false;
+
+  /// `true` solo mientras se lee la configuración del captcha (muestra el spinner).
+  bool _loadingCaptcha = false;
+
+  /// El desafío se reabre solo una vez por envío ante un `CAPTCHA_REQUIRED`.
+  bool _captchaRetried = false;
+
+  /// `true` si el paso del segundo factor venció y hay que volver a ingresar.
+  bool _mfaExpired = false;
+
   void _submit() {
     if (_formKey.currentState?.validate() != true) return;
-    ref.read(loginControllerProvider.notifier).submit(
+    setState(() => _mfaExpired = false);
+    _captchaRetried = false;
+    unawaited(_send());
+  }
+
+  Future<CaptchaOutcome> _solveCaptcha({bool rejected = false}) async {
+    setState(() => _preparingCaptcha = true);
+    final outcome = await requestCaptcha(
+      context,
+      ref,
+      CaptchaAction.login,
+      rejected: rejected,
+      onLoading: (loading) => setState(() => _loadingCaptcha = loading),
+    );
+    if (!mounted) return const CaptchaCancelled();
+    setState(() => _preparingCaptcha = false);
+    return outcome;
+  }
+
+  Future<void> _send({bool rejected = false}) async {
+    if (_preparingCaptcha) return;
+    final outcome = await _solveCaptcha(rejected: rejected);
+    if (!mounted || outcome is! CaptchaPassed) return;
+    // Sin token no hay nada distinto para reintentar tras un rechazo.
+    if (rejected && outcome.token == null) return;
+    await ref.read(loginControllerProvider.notifier).submit(
           email: _emailController.text.trim(),
           password: _passwordController.text,
+          captchaToken: outcome.token,
         );
   }
 
   void _submitBiometric(AppLocalizations l10n) {
-    ref
-        .read(biometricLoginControllerProvider.notifier)
-        .submit(localizedReason: l10n.loginBiometricReason);
+    if (_preparingCaptcha) return;
+    ref.read(biometricLoginControllerProvider.notifier).submit(
+          localizedReason: l10n.loginBiometricReason,
+          captcha: _solveCaptcha,
+        );
   }
 
-  String _errorMessage(AppLocalizations l10n, Object? error) {
-    return switch (error) {
-      InvalidCredentialsFailure() => l10n.loginErrorInvalidCredentials,
-      NoConnectionFailure() => l10n.loginErrorNoConnection,
-      ServiceUnavailableFailure() => l10n.loginErrorServiceUnavailable,
-      _ => l10n.loginErrorServiceUnavailable,
-    };
+  /// Segundo factor: abre el paso de verificación y, si se completa, sigue con [onSuccess]. Si el
+  /// desafío venció, se vuelve a este formulario pidiendo ingresar de nuevo.
+  Future<void> _handleMfaStep(
+    String mfaToken, {
+    required Future<void> Function() onSuccess,
+  }) async {
+    final outcome = await context.push<MfaLoginOutcome>(
+      '/login/mfa',
+      extra: mfaToken,
+    );
+    if (!mounted) return;
+    switch (outcome) {
+      case MfaLoginOutcome.success:
+        await onSuccess();
+      case MfaLoginOutcome.expired:
+        _passwordController.clear();
+        setState(() => _mfaExpired = true);
+      case null:
+        break;
+    }
   }
 
   /// Tras un login normal exitoso (nunca en la restauración transparente de sesión al abrir la
@@ -123,12 +180,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final biometricLoginState = ref.watch(biometricLoginControllerProvider);
     final biometricAvailable =
         ref.watch(biometricLoginAvailableProvider).valueOrNull ?? false;
-    final isBusy = loginState.isLoading || biometricLoginState.isLoading;
+    final isBusy = loginState.isLoading ||
+        biometricLoginState.isLoading ||
+        _preparingCaptcha;
 
     ref.listen<AsyncValue<void>>(loginControllerProvider, (previous, next) {
       final wasLoading = previous?.isLoading ?? false;
       if (wasLoading && !next.isLoading && !next.hasError) {
-        unawaited(_handleLoginSuccess());
+        final mfaToken = ref.read(loginControllerProvider.notifier).mfaToken;
+        unawaited(
+          mfaToken == null
+              ? _handleLoginSuccess()
+              : _handleMfaStep(mfaToken, onSuccess: _handleLoginSuccess),
+        );
+      }
+      if (wasLoading &&
+          !next.isLoading &&
+          next.error is CaptchaRequiredFailure &&
+          !_captchaRetried) {
+        _captchaRetried = true;
+        unawaited(_send(rejected: true));
       }
     });
 
@@ -138,7 +209,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ) {
       final wasLoading = previous?.isLoading ?? false;
       if (wasLoading && !next.isLoading && !next.hasError) {
-        context.go('/');
+        final mfaToken =
+            ref.read(biometricLoginControllerProvider.notifier).mfaToken;
+        if (mfaToken == null) {
+          context.go('/');
+        } else {
+          unawaited(
+            _handleMfaStep(mfaToken, onSuccess: () async => context.go('/')),
+          );
+        }
       }
     });
 
@@ -170,56 +249,58 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        TextFormField(
-                          controller: _emailController,
-                          enabled: !isBusy,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(
-                            labelText: l10n.loginEmailLabel,
+                        Semantics(
+                          identifier: 'auth.login.email_field',
+                          child: TextFormField(
+                            controller: _emailController,
+                            enabled: !isBusy,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: InputDecoration(
+                              labelText: l10n.loginEmailLabel,
+                            ),
+                            validator: (value) =>
+                                (value == null || value.trim().isEmpty)
+                                    ? l10n.loginEmailRequired
+                                    : null,
                           ),
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                                  ? l10n.loginEmailRequired
-                                  : null,
                         ),
                         const SizedBox(height: 12),
                         TekoPasswordField(
                           controller: _passwordController,
                           enabled: !isBusy,
                           labelText: l10n.loginPasswordLabel,
+                          semanticsIdentifier: 'auth.login.password_field',
                           validator: (value) => (value == null || value.isEmpty)
                               ? l10n.loginPasswordRequired
                               : null,
                         ),
                         if (loginState.hasError) ...[
                           const SizedBox(height: 12),
+                          Semantics(
+                            identifier: 'auth.login.error_message',
+                            child: Text(
+                              loginErrorMessage(l10n, loginState.error),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (_mfaExpired) ...[
+                          const SizedBox(height: 12),
                           Text(
-                            _errorMessage(l10n, loginState.error),
+                            l10n.mfaLoginExpired,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
                           ),
                         ],
                         const SizedBox(height: 24),
-                        FilledButton(
-                          onPressed: isBusy ? null : _submit,
-                          child: loginState.isLoading
-                              ? const SizedBox(
-                                  height: 16,
-                                  width: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(l10n.loginSubmit),
-                        ),
-                        if (biometricAvailable) ...[
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            key: const Key('login_biometric_button'),
-                            onPressed:
-                                isBusy ? null : () => _submitBiometric(l10n),
-                            child: biometricLoginState.isLoading
+                        Semantics(
+                          identifier: 'auth.login.submit_button',
+                          child: FilledButton(
+                            onPressed: isBusy ? null : _submit,
+                            child: loginState.isLoading || _loadingCaptcha
                                 ? const SizedBox(
                                     height: 16,
                                     width: 16,
@@ -227,23 +308,46 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : Text(l10n.loginBiometricButton),
+                                : Text(l10n.loginSubmit),
+                          ),
+                        ),
+                        if (biometricAvailable) ...[
+                          const SizedBox(height: 12),
+                          Semantics(
+                            identifier: 'auth.login.biometric_button',
+                            child: OutlinedButton(
+                              key: const Key('login_biometric_button'),
+                              onPressed:
+                                  isBusy ? null : () => _submitBiometric(l10n),
+                              child: biometricLoginState.isLoading
+                                  ? const SizedBox(
+                                      height: 16,
+                                      width: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(l10n.loginBiometricButton),
+                            ),
                           ),
                         ],
                         if (biometricLoginState.hasError) ...[
                           const SizedBox(height: 12),
                           Text(
-                            _errorMessage(l10n, biometricLoginState.error),
+                            loginErrorMessage(l10n, biometricLoginState.error),
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
                           ),
                         ],
                         const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: () => context.go('/register'),
-                          child: Text(
-                            '${l10n.loginNoAccount} ${l10n.loginSignUp}',
+                        Semantics(
+                          identifier: 'auth.login.register_link',
+                          child: TextButton(
+                            onPressed: () => context.go('/register'),
+                            child: Text(
+                              '${l10n.loginNoAccount} ${l10n.loginSignUp}',
+                            ),
                           ),
                         ),
                       ],

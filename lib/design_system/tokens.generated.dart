@@ -9,7 +9,7 @@
 /// Level 4 (OKLab → linear sRGB → gamma sRGB) — el mismo cálculo que hace un navegador al
 /// renderizar `oklch()`, Dart/Flutter no tiene soporte nativo para ese espacio de color. Se
 /// verificó que el resultado reproduce los anclajes de marca documentados en
-/// `.claude/rules/design-system.md` (`primary.500` → `#28A745` exacto, `neutral.900` → `#0D1B2A`
+/// `.agents/rules/design-system.md` (`primary.500` → `#28A745` exacto, `neutral.900` → `#0D1B2A`
 /// exacto, `neutral.50` → `#F5F7FA` exacto).
 ///
 /// **Si `tokens.json` cambia, este archivo queda desactualizado** hasta que se regenere a mano

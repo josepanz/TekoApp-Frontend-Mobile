@@ -13,10 +13,10 @@ final, no cubierto por tests automatizados.
 
 Leer, en este orden:
 
-- `.claude/rules/design-system.md` de este repo (incluye la sección de accesibilidad — este repo
+- `.agents/rules/design-system.md` de este repo (incluye la sección de accesibilidad — este repo
   no tiene un `accessibility.md` separado, está fusionado ahí a propósito, ver su encabezado "mismo
-  estándar que `TekoApp-Web/.claude/rules/accessibility.md`, adaptado").
-- `TekoApp-Web/.claude/rules/accessibility.md` — el estándar completo del que la sección anterior
+  estándar que `TekoApp-Web/.agents/rules/accessibility.md`, adaptado").
+- `TekoApp-Web/.agents/rules/accessibility.md` — el estándar completo del que la sección anterior
   es un resumen adaptado a Flutter (checklist pre-cierre de 8 puntos, contraste AA, targets
   táctiles, etc.).
 - `TekoApp-Web/src/design-system/tokens/tokens.json` — fuente de verdad de marca (balance 80/20
@@ -39,7 +39,7 @@ de pago, historial de pagos — solo el primero es `primary`, el resto `outline`
 Fase 0001 (`networkSmokeCheckProvider`, que hoy muestra literalmente "N países cargados desde el
 backend" en producción) todavía visibles en pantalla. Funciona, pero no transmite "app terminada"
 — se identificó en sesión 2026-08-24 al probar el primer APK apuntando al backend cloud (ver
-`.claude/memory/sessions/`), junto con dos bugs reales que sí se corrigieron en esa misma sesión
+`.agents/memory/sessions/`), junto con dos bugs reales que sí se corrigieron en esa misma sesión
 (no forman parte de esta fase, ya cerrados):
 
 - `/` no estaba en `_protectedPaths` (`lib/app.dart`) — un usuario sin sesión veía este home antes

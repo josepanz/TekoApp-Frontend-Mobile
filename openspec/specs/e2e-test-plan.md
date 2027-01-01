@@ -5,7 +5,7 @@ Web: `TekoApp-Frontend-Web/openspec/specs/e2e-test-plan.md`.
 
 Pedido de José 2026-09-01: pruebas e2e sobre TODAS las funcionalidades de la plataforma, ordenadas
 de menor a mayor dependencia. Este repo no tiene `integration_test/` real corriendo todavía (ver
-`.claude/rules/test.md`, "E2E: decidido — flujo completo como test de widgets, no `integration_test/`
+`.agents/rules/test.md`, "E2E: decidido — flujo completo como test de widgets, no `integration_test/`
 todavía") — el patrón vigente es un test de widgets normal en `test/e2e/` que arranca la app
 completa sin fijar `sessionProvider` a mano, mockeando solo el límite de red (`Dio`) y el
 `MethodChannel` de `flutter_secure_storage`. Este documento define el orden y alcance por tier

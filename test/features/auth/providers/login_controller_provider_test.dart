@@ -40,7 +40,6 @@ void main() {
       ).thenAnswer(
         (_) async => const LoginResult(
           success: true,
-          requiresNewPassword: false,
           accessToken: 'tok',
         ),
       );
@@ -85,34 +84,6 @@ void main() {
       final state = container.read(loginControllerProvider);
       expect(state.hasError, isTrue);
       expect(state.error, isA<InvalidCredentialsFailure>());
-    },
-  );
-
-  test(
-    'trata requiresNewPassword=true como credenciales inválidas (flujo aparte, no implementado)',
-    () async {
-      // Arrange
-      when(
-        () => repository.login(
-          email: any(named: 'email'),
-          password: any(named: 'password'),
-        ),
-      ).thenAnswer(
-        (_) async =>
-            const LoginResult(success: false, requiresNewPassword: true),
-      );
-
-      // Act
-      await container
-          .read(loginControllerProvider.notifier)
-          .submit(email: 'a@b.com', password: 'pass');
-
-      // Assert
-      expect(
-        container.read(loginControllerProvider).error,
-        isA<InvalidCredentialsFailure>(),
-      );
-      verifyNever(() => repository.fetchScope());
     },
   );
 }
