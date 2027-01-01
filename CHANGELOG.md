@@ -1,3 +1,9 @@
+## [2.0.0-develop.3](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.2...v2.0.0-develop.3) (2027-01-01)
+
+### Bug Fixes
+
+* **deps:** cerrar alertas de Dependabot del tooling de release ([#128](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/128)) ([28a64c2](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/28a64c2e322243dfa62c957d1435ad861460e147))
+
 ## [2.0.0-develop.2](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.1...v2.0.0-develop.2) (2026-12-31)
 
 ### Features
