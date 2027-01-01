@@ -1,0 +1,9 @@
+{
+  "name": "@semantic-release/npm",
+  "version": "12.0.2",
+  "private": true,
+  "description": "Reemplazo vacío de @semantic-release/npm: este repo no publica en npm y el plugin no está en .releaserc.json. Evita instalar el CLI npm con sus dependencias embebidas vulnerables.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": "./index.js"
+}
