@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:tekoapp_mobile/core/api_client/api_client.dart';
 import 'package:tekoapp_mobile/features/budgets/data/budgets_repository.dart';
 import 'package:tekoapp_mobile/features/budgets/models/budget_failure.dart';
+import 'package:tekoapp_mobile/features/budgets/models/budget_line_item_selection_type.dart';
 import 'package:tekoapp_mobile/features/budgets/models/budget_line_item_type.dart';
 import 'package:tekoapp_mobile/features/budgets/models/budget_option.dart';
 
@@ -227,6 +228,7 @@ void main() {
       when(
         () => dio.patch<Map<String, dynamic>>(
           '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
         ),
       ).thenAnswer(
         (_) async => Response(
@@ -253,6 +255,7 @@ void main() {
       when(
         () => dio.patch<Map<String, dynamic>>(
           '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
         ),
       ).thenThrow(
         conflictError(
@@ -263,6 +266,140 @@ void main() {
       // Act & Assert
       await expectLater(
         repository.selectBudgetOption('service-1', 'request-1', 'option-1'),
+        throwsA(isA<BudgetConflictFailure>()),
+      );
+    });
+  });
+
+  group('H-06: selección de ítems y presupuestos adicionales', () {
+    test('selectBudgetOption manda solo las referencias elegidas, sin montos',
+        () async {
+      // Arrange
+      when(
+        () => dio.patch<Map<String, dynamic>>(
+          '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: ''),
+          data: budgetOptionJson(isSelected: true),
+        ),
+      );
+
+      // Act
+      await repository.selectBudgetOption(
+        'service-1',
+        'request-1',
+        'option-1',
+        selectedItemReferenceIds: ['alt-2', 'opt-1'],
+      );
+
+      // Assert
+      verify(
+        () => dio.patch<Map<String, dynamic>>(
+          '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: {
+            'selectedItemReferenceIds': ['alt-2', 'opt-1'],
+          },
+        ),
+      ).called(1);
+    });
+
+    test('lista los adicionales del servicio con su estado', () async {
+      // Arrange
+      when(
+        () => dio.get<Map<String, dynamic>>(
+          '/services/service-1/additional-budgets',
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: ''),
+          data: {
+            'data': [
+              {
+                ...budgetOptionJson(),
+                'kind': 'ADDITIONAL',
+                'additionalStatus': 'PENDING',
+              },
+            ],
+          },
+        ),
+      );
+
+      // Act
+      final result = await repository.fetchAdditionalBudgets('service-1');
+
+      // Assert
+      expect(result.single.additionalStatus, AdditionalBudgetStatus.pending);
+      expect(result.single.kind, BudgetOptionKind.additional);
+    });
+
+    test(
+        'acepta un adicional con la selección y rechaza sin cuerpo de selección',
+        () async {
+      // Arrange
+      for (final action in ['accept', 'reject']) {
+        when(
+          () => dio.post<Map<String, dynamic>>(
+            '/services/service-1/additional-budgets/add-1/$action',
+            data: any(named: 'data'),
+          ),
+        ).thenAnswer(
+          (_) async => Response(
+            requestOptions: RequestOptions(path: ''),
+            data: budgetOptionJson(),
+          ),
+        );
+      }
+
+      // Act
+      await repository.answerAdditionalBudget(
+        'service-1',
+        'add-1',
+        accept: true,
+        selectedItemReferenceIds: ['eco'],
+      );
+      await repository.answerAdditionalBudget(
+        'service-1',
+        'add-1',
+        accept: false,
+        selectedItemReferenceIds: ['eco'],
+      );
+
+      // Assert
+      verify(
+        () => dio.post<Map<String, dynamic>>(
+          '/services/service-1/additional-budgets/add-1/accept',
+          data: {
+            'selectedItemReferenceIds': ['eco'],
+          },
+        ),
+      ).called(1);
+      verify(
+        () => dio.post<Map<String, dynamic>>(
+          '/services/service-1/additional-budgets/add-1/reject',
+          data: <String, dynamic>{},
+        ),
+      ).called(1);
+    });
+
+    test(
+        'un 409 al responder un adicional ya respondido es BudgetConflictFailure',
+        () async {
+      // Arrange
+      when(
+        () => dio.post<Map<String, dynamic>>(
+          '/services/service-1/additional-budgets/add-1/accept',
+          data: any(named: 'data'),
+        ),
+      ).thenThrow(
+        conflictError('/services/service-1/additional-budgets/add-1/accept'),
+      );
+
+      // Act & Assert
+      await expectLater(
+        repository.answerAdditionalBudget('service-1', 'add-1', accept: true),
         throwsA(isA<BudgetConflictFailure>()),
       );
     });

@@ -10,10 +10,10 @@ import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_card.dart';
 import '../../contracts/providers/generate_contract_controller_provider.dart';
 import '../models/budget_failure.dart';
-import '../models/budget_line_item.dart';
 import '../models/budget_option.dart';
 import '../providers/budget_options_provider.dart';
 import '../providers/select_budget_option_controller_provider.dart';
+import 'budget_item_selection_view.dart';
 
 /// Comparación de opciones de presupuesto de una propuesta puntual (modo cliente) — ver
 /// `openspec/changes/0009-multi-option-budgets.md`. El total de cada tarjeta es siempre el que
@@ -28,14 +28,67 @@ class BudgetComparisonScreen extends ConsumerWidget {
   final String serviceId;
   final String requestId;
 
+  /// H-06: con opcionales o alternativas, el cliente elige en una hoja antes de aceptar. Devuelve
+  /// `null` si la cierra sin confirmar.
+  Future<BudgetSelection?> _askSelection(
+    BuildContext context,
+    BudgetOption option,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    var selection = BudgetSelection.initial(option.lineItems);
+    return showModalBottomSheet<BudgetSelection>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.budgetSelectionSheetTitle,
+                  style: Theme.of(sheetContext).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                BudgetItemSelectionView(
+                  lines: option.lineItems,
+                  selection: selection,
+                  onChanged: (next) => setSheetState(() => selection = next),
+                ),
+                const SizedBox(height: 16),
+                TekoButton(
+                  key: const Key('budget_selection_confirm_button'),
+                  semanticsIdentifier: 'budgets.comparison.selection_confirm',
+                  label: l10n.budgetSelectionConfirm,
+                  onPressed: () => Navigator.of(sheetContext).pop(selection),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _select(
     BuildContext context,
     WidgetRef ref,
-    String optionReferenceId,
+    BudgetOption option,
   ) async {
-    await ref
-        .read(selectBudgetOptionControllerProvider.notifier)
-        .select(serviceId, requestId, optionReferenceId);
+    final optionReferenceId = option.referenceId;
+    List<String>? selectedItemReferenceIds;
+    if (option.hasChoices) {
+      final selection = await _askSelection(context, option);
+      if (selection == null || !context.mounted) return;
+      selectedItemReferenceIds = selection.referenceIds;
+    }
+    await ref.read(selectBudgetOptionControllerProvider.notifier).select(
+          serviceId,
+          requestId,
+          optionReferenceId,
+          selectedItemReferenceIds: selectedItemReferenceIds,
+        );
     if (!context.mounted) return;
 
     final state = ref.read(selectBudgetOptionControllerProvider);
@@ -94,7 +147,7 @@ class BudgetComparisonScreen extends ConsumerWidget {
             return _BudgetOptionCard(
               option: option,
               loading: selectState.isLoading,
-              onSelect: () => _select(context, ref, option.referenceId),
+              onSelect: () => _select(context, ref, option),
             );
           },
         ),
@@ -154,6 +207,14 @@ class _BudgetOptionCardState extends State<_BudgetOptionCard> {
             l10n.budgetOptionTotal(option.totalPrice.round()),
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          if (!option.isSelected &&
+              option.minTotalPrice != option.maxTotalPrice)
+            Text(
+              l10n.budgetOptionTotalRange(
+                option.minTotalPrice.round(),
+                option.maxTotalPrice.round(),
+              ),
+            ),
           if (option.estimatedHours != null)
             Text(
               l10n.budgetOptionEstimatedHours(option.estimatedHours!.round()),
@@ -172,7 +233,11 @@ class _BudgetOptionCardState extends State<_BudgetOptionCard> {
             ),
           ),
           if (_expanded)
-            for (final item in option.lineItems) _LineItemRow(item: item),
+            for (final item in option.lineItems)
+              BudgetLineItemSummaryRow(
+                item: item,
+                showSelection: option.isSelected,
+              ),
           const SizedBox(height: 8),
           if (!option.isSelected)
             TekoButton(
@@ -182,33 +247,6 @@ class _BudgetOptionCardState extends State<_BudgetOptionCard> {
               loading: widget.loading,
               onPressed: widget.loading ? null : widget.onSelect,
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LineItemRow extends StatelessWidget {
-  const _LineItemRow({required this.item});
-
-  final BudgetLineItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '${item.description} (${item.quantity})',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          Text(
-            item.subtotal.round().toString(),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
         ],
       ),
     );
