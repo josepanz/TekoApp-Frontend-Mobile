@@ -1,3 +1,4 @@
+import 'service_request.dart';
 import 'service_status.dart';
 
 part 'service.g.dart';
@@ -124,6 +125,7 @@ class Service {
     required this.latitude,
     required this.longitude,
     required this.address,
+    required this.isLocationApproximate,
     required this.images,
     required this.isUrgent,
     required this.createdAt,
@@ -143,6 +145,7 @@ class Service {
     this.cancellationReason,
     this.category,
     this.professional,
+    this.requests,
   });
 
   /// Int interno secuencial — solo para ordenamiento, nunca para navegar/consultar/rutear.
@@ -167,7 +170,14 @@ class Service {
   final double? finalAmount;
   final double latitude;
   final double longitude;
+
+  /// En el marketplace (profesional que todavía no fue asignado) llega reducida a barrio/ciudad;
+  /// ver [isLocationApproximate].
   final String address;
+
+  /// `true` en la vista de marketplace: [latitude]/[longitude] aproximadas (~200-300 m) y
+  /// [address] reducida. El cliente dueño, el profesional asignado y admin reciben la exacta.
+  final bool isLocationApproximate;
   final String? additionalNotes;
 
   /// Fotos adjuntas al pedido — el backend siempre lo devuelve (puede ser `[]`). Sin consumidor
@@ -185,6 +195,11 @@ class Service {
   final DateTime createdAt;
   final ServiceCategorySummary? category;
   final ServiceProfessionalSummary? professional;
+
+  /// Solo en el detalle (`GET /services/:id`): el cliente dueño ve todas las ofertas y un
+  /// profesional solo la suya. Sin consumidor en la UI todavía (las pantallas usan
+  /// `GET /services/:id/requests`).
+  final List<ServiceRequest>? requests;
 
   /// Cliente dueño del servicio — el backend SIEMPRE lo devuelve (`ServiceDetailResponseDTO.users`
   /// es requerido, nunca `null`), a diferencia de lo que asumía este modelo antes de M-04.

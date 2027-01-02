@@ -19,7 +19,6 @@ class _MockDio extends Mock implements Dio {}
 final _profile = ProfessionalProfile(
   id: 2,
   referenceId: 'prof-uuid-1',
-  userId: 10,
   categoryId: 3,
   description: 'Plomero',
   hourlyRate: 50000,
@@ -31,12 +30,13 @@ final _profile = ProfessionalProfile(
   isOnline: false,
   verificationStatus: 'VERIFIED',
   requiredDocumentsVerified: true,
+  isLocationApproximate: false,
   totalServices: 10,
   averageRating: 4.5,
   totalRatings: 8,
   createdAt: DateTime.utc(2026, 1, 1),
   user: const ProfessionalUserSummary(
-    id: 10,
+    referenceId: 'user-ref-10',
     email: 'profesional@example.com',
     firstName: 'Ana',
     lastName: 'Pérez',
@@ -135,6 +135,66 @@ void main() {
     },
   );
 
+  testWidgets(
+    'S2-API3: en el marketplace muestra la dirección reducida como zona aproximada',
+    (tester) async {
+      // Arrange
+      when(
+        () => dio.get<Map<String, dynamic>>(
+          '/services',
+          queryParameters: any(named: 'queryParameters'),
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/services'),
+          data: {
+            'data': [
+              {
+                'id': 1,
+                'referenceId': 'service-uuid-1',
+                'userId': 1,
+                'professionalId': null,
+                'categoryId': 3,
+                'serviceTypeId': 4,
+                'title': 'Reparación de cañería',
+                'description': 'desc',
+                'status': 'PENDING',
+                'latitude': -25.26319,
+                'longitude': -57.57589,
+                'address': 'Villa Morra, Asunción',
+                'isLocationApproximate': true,
+                'images': <String>[],
+                'isUrgent': false,
+                'createdAt': '2026-08-08T10:00:00.000Z',
+                'users': {
+                  'id': 10,
+                  'referenceId': 'client-uuid-1',
+                  'firstName': 'Ana',
+                  'lastName': 'Gómez',
+                },
+              },
+            ],
+            'pagination': {
+              'total': 1,
+              'page': 1,
+              'pageSize': 10,
+              'totalPages': 1,
+            },
+          },
+        ),
+      );
+
+      // Act
+      await _pumpScreen(tester, dio);
+
+      // Assert
+      expect(
+        find.text('Villa Morra, Asunción · zona aproximada'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('se propone sobre un servicio disponible', (tester) async {
     // Arrange
     when(
@@ -160,6 +220,7 @@ void main() {
               'latitude': -25.2,
               'longitude': -57.5,
               'address': 'Av. España 1234',
+              'isLocationApproximate': false,
               'images': <String>[],
               'isUrgent': false,
               'createdAt': '2026-08-08T10:00:00.000Z',

@@ -15,6 +15,7 @@ Map<String, dynamic> _baseServiceJson({Map<String, dynamic>? users}) {
     'latitude': -25.2,
     'longitude': -57.5,
     'address': 'Av. España 1234',
+    'isLocationApproximate': false,
     'images': <String>[],
     'isUrgent': false,
     'createdAt': '2026-08-08T10:00:00.000Z',
@@ -81,5 +82,33 @@ void main() {
         expect(() => Service.fromJson(json), throwsA(anything));
       },
     );
+  });
+
+  group('Service (S2-API3, vista de marketplace)', () {
+    test('lee isLocationApproximate y un cliente sin contacto', () {
+      // Arrange
+      final json = {
+        ..._baseServiceJson(
+          users: {
+            'id': 10,
+            'referenceId': 'client-uuid-1',
+            'firstName': 'Juan',
+            'lastName': 'Pérez',
+          },
+        ),
+        'address': 'Villa Morra, Asunción',
+        'isLocationApproximate': true,
+      };
+
+      // Act
+      final service = Service.fromJson(json);
+
+      // Assert
+      expect(service.isLocationApproximate, isTrue);
+      expect(service.address, 'Villa Morra, Asunción');
+      expect(service.client.email, isNull);
+      expect(service.client.phoneNumber, isNull);
+      expect(service.requests, isNull);
+    });
   });
 }

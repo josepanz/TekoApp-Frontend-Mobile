@@ -93,7 +93,11 @@ class _AvailableServicesScreenState
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
-                Text(service.address),
+                Text(
+                  service.isLocationApproximate
+                      ? '${service.address} · ${l10n.serviceApproximateArea}'
+                      : service.address,
+                ),
                 const SizedBox(height: 12),
                 TekoButton(
                   key: Key('propose_button_${service.referenceId}'),
