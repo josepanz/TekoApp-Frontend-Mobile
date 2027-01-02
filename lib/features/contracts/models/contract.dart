@@ -13,10 +13,16 @@ class ContractLineItemSnapshot {
     required this.unitPrice,
     required this.subtotal,
     this.catalogItemName,
+    this.selectionType,
+    this.alternativeGroup,
   });
 
   final String itemType;
   final String? catalogItemName;
+
+  /// H-06: tipo del ítem elegido; ausente en contratos anteriores a la selección por ítems.
+  final String? selectionType;
+  final String? alternativeGroup;
   final String description;
   final double quantity;
   final double unitPrice;
@@ -26,6 +32,8 @@ class ContractLineItemSnapshot {
     return ContractLineItemSnapshot(
       itemType: json['itemType'] as String,
       catalogItemName: json['catalogItemName'] as String?,
+      selectionType: json['selectionType'] as String?,
+      alternativeGroup: json['alternativeGroup'] as String?,
       description: json['description'] as String,
       quantity: (json['quantity'] as num).toDouble(),
       unitPrice: (json['unitPrice'] as num).toDouble(),

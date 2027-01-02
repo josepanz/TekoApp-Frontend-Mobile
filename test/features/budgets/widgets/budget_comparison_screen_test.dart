@@ -115,6 +115,7 @@ void main() {
       when(
         () => dio.patch<Map<String, dynamic>>(
           '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
         ),
       ).thenAnswer(
         (_) async => Response(
@@ -171,6 +172,7 @@ void main() {
       verify(
         () => dio.patch<Map<String, dynamic>>(
           '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
         ),
       ).called(1);
       verify(
@@ -179,6 +181,97 @@ void main() {
         ),
       ).called(1);
       expect(find.text('Contrato contract-1'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'H-06: con ítems a elección pide elegir alternativa y opcionales y manda solo esas referencias',
+    (tester) async {
+      // Arrange
+      Map<String, dynamic> line(
+        String id,
+        String description,
+        int subtotal,
+        String selectionType, [
+        String? group,
+      ]) =>
+          {
+            'referenceId': id,
+            'itemType': 'MATERIAL',
+            'description': description,
+            'quantity': 1,
+            'unitPrice': subtotal,
+            'subtotal': subtotal,
+            'selectionType': selectionType,
+            'alternativeGroup': group,
+            'isSelected': true,
+          };
+      final option = {
+        'referenceId': 'option-1',
+        'label': 'Con variantes',
+        'totalPrice': 120000,
+        'minTotalPrice': 120000,
+        'maxTotalPrice': 210000,
+        'isSelected': false,
+        'lineItems': [
+          line('base', 'Mano de obra base', 100000, 'REQUIRED'),
+          line('eco', 'Repuesto económico', 20000, 'ALTERNATIVE', 'repuesto'),
+          line('orig', 'Repuesto original', 50000, 'ALTERNATIVE', 'repuesto'),
+          line('extra', 'Limpieza', 30000, 'OPTIONAL'),
+        ],
+      };
+      when(
+        () => dio.get<Map<String, dynamic>>(
+          '/services/service-1/requests/request-1/budget-options',
+        ),
+      ).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: ''),
+          data: {
+            'data': [option],
+          },
+        ),
+      );
+      when(
+        () => dio.patch<Map<String, dynamic>>(
+          '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
+        ),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: ''),
+          response: Response(
+            requestOptions: RequestOptions(path: ''),
+            statusCode: 409,
+          ),
+        ),
+      );
+      await _pumpScreen(tester, dio);
+      expect(find.text('Total: Gs. 120000 a Gs. 210000'), findsOneWidget);
+
+      // Act
+      await tester.tap(find.byKey(const Key('budget_option_select_option-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Elegí una opción: repuesto'), findsOneWidget);
+      expect(find.text('Total estimado: Gs. 120000'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('budget_selection_radio_orig')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('budget_selection_check_extra')));
+      await tester.pumpAndSettle();
+      expect(find.text('Total estimado: Gs. 180000'), findsOneWidget);
+      await tester
+          .tap(find.byKey(const Key('budget_selection_confirm_button')));
+      await tester.pumpAndSettle();
+
+      // Assert
+      verify(
+        () => dio.patch<Map<String, dynamic>>(
+          '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: {
+            'selectedItemReferenceIds': ['extra', 'orig'],
+          },
+        ),
+      ).called(1);
     },
   );
 }

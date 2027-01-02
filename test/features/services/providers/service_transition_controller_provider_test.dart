@@ -21,6 +21,7 @@ Map<String, dynamic> _serviceJson(String status) => {
       'latitude': -25.2,
       'longitude': -57.5,
       'address': 'Calle 1',
+      'isLocationApproximate': false,
       'images': <String>[],
       'isUrgent': false,
       'createdAt': '2026-08-08T10:00:00.000Z',

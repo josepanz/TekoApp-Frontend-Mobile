@@ -12,6 +12,7 @@ import '../../../shared/widgets/async_state_view.dart';
 import '../../../shared/widgets/teko_badge.dart';
 import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_card.dart';
+import '../../budgets/widgets/additional_budgets.dart';
 import '../../legal_consents/models/ai_disclosure_entity_type.dart';
 import '../../locations/providers/assigned_professional_location_provider.dart';
 import '../../locations/providers/locations_socket_provider.dart';
@@ -89,7 +90,12 @@ class _ServiceDetailBody extends StatelessWidget {
             entityReferenceId: service.referenceId,
           ),
           const SizedBox(height: 16),
-          Text(service.address),
+          // En el marketplace la dirección llega reducida a barrio/ciudad.
+          Text(
+            service.isLocationApproximate
+                ? '${service.address} · ${l10n.serviceApproximateArea}'
+                : service.address,
+          ),
           if (service.professional != null) ...[
             const SizedBox(height: 16),
             Text(
@@ -139,6 +145,14 @@ class _ServiceDetailBody extends StatelessWidget {
               const SizedBox(height: 12),
               _RateProfessionalButton(service: service),
             ],
+          ],
+          // H-06: precio fijado al aceptar; el trabajo extra va por presupuesto adicional (al
+          // final, para no desplazar las acciones de pago y calificación).
+          if (service.professional != null &&
+              service.status != ServiceStatus.pending &&
+              service.status != ServiceStatus.cancelled) ...[
+            const SizedBox(height: 24),
+            AdditionalBudgetsSection(service: service),
           ],
         ],
       ),

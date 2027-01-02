@@ -41,6 +41,7 @@ void main() {
       'latitude': -25.2637,
       'longitude': -57.5759,
       'address': 'Av. España 1234, Asunción',
+      'isLocationApproximate': false,
       'additionalNotes': null,
       'images': <String>[],
       'isUrgent': false,

@@ -22,6 +22,7 @@ Service _$ServiceFromJson(Map<String, dynamic> json) => Service(
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
       address: json['address'] as String,
+      isLocationApproximate: json['isLocationApproximate'] as bool,
       additionalNotes: json['additionalNotes'] as String?,
       images: (json['images'] as List<dynamic>).cast<String>(),
       isUrgent: json['isUrgent'] as bool,
@@ -49,4 +50,7 @@ Service _$ServiceFromJson(Map<String, dynamic> json) => Service(
           ? null
           : ServiceCategorySummary.fromJson(
               json['category'] as Map<String, dynamic>),
+      requests: (json['requests'] as List<dynamic>?)
+          ?.map((e) => ServiceRequest.fromJson(e as Map<String, dynamic>))
+          .toList(),
     );
