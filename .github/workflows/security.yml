@@ -39,7 +39,7 @@ jobs:
           - language: actions
             build-mode: none
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: ${{ matrix.language }}
@@ -59,7 +59,7 @@ jobs:
     container:
       image: semgrep/semgrep:1.190.0
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # --error: exit 1 si hay hallazgos de severidad ERROR (los WARNING/INFO quedan en el SARIF).
       # El SARIF se genera siempre y se sube a code scanning aunque el escaneo falle.
       - name: Escanear
@@ -83,7 +83,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Gate: HIGH/CRITICAL con fix disponible (ignore-unfixed) en pubspec.lock, Gradle y
       # package-lock.json, más secretos y misconfiguraciones.
       - name: Trivy fs (gate)
@@ -126,7 +126,7 @@ jobs:
     container:
       image: ghcr.io/google/osv-scanner:v2.8.0
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Solo pubspec.lock: es lo que viaja en la app. El package-lock.json es tooling de release
       # (semantic-release, devDependencies) y lo cubre Dependabot (ecosistema npm).
       - name: Escanear pubspec.lock
@@ -140,7 +140,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       # Binario oficial vía imagen (la gitleaks-action exige licencia en organizaciones).
