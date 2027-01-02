@@ -1,3 +1,9 @@
+## [2.0.0-develop.5](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.4...v2.0.0-develop.5) (2027-01-02)
+
+### Bug Fixes
+
+* **api:** adaptar la app a las respuestas con campos explícitos (S2-API3) ([#134](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/134)) ([e20d44d](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/e20d44d7fc2c37eb44eeaef40dbe6022f70f5a3f)), closes [tekoapp/TekoApp-Backend#115](https://github.com/tekoapp/TekoApp-Backend/issues/115)
+
 ## [2.0.0-develop.4](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.3...v2.0.0-develop.4) (2027-01-01)
 
 ### CI/CD
