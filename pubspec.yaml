@@ -82,7 +82,7 @@ dependencies:
   # trae el Flutter estable de este proyecto hoy — probado en la práctica (falló el build real con
   # "Failed to find target with hash string 'android-37'"), no asumido de la changelog. 12.0.0
   # compila contra compileSdk 35, compatible hacia adelante con 36.
-  permission_handler: ^12.0.0
+  permission_handler: ^13.1.1
   # Dispara el instalador nativo de Android sobre el APK descargado (mismo mecanismo que
   # "abrir con" del sistema) — elegido sobre `ota_update` porque ese paquete acopla descarga +
   # instalación en uno solo, duplicando la responsabilidad que ya cubre `dio` (decisión ya tomada
