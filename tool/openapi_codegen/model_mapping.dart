@@ -158,12 +158,29 @@ final List<ModelMapping> modelMappings = [
         dartFile: 'lib/features/budgets/models/budget_line_item_type.dart',
         enumClassName: 'BudgetLineItemType',
       ),
+      'selectionType': EnumFieldMapping(
+        dartFile:
+            'lib/features/budgets/models/budget_line_item_selection_type.dart',
+        enumClassName: 'BudgetLineItemSelectionType',
+      ),
     },
   ),
   const ModelMapping(
     dartFile: 'lib/features/budgets/models/budget_option.dart',
     className: 'BudgetOption',
     schemaName: 'BudgetOptionResponseDTO',
+    enumFields: {
+      'kind': EnumFieldMapping(
+        dartFile:
+            'lib/features/budgets/models/budget_line_item_selection_type.dart',
+        enumClassName: 'BudgetOptionKind',
+      ),
+      'additionalStatus': EnumFieldMapping(
+        dartFile:
+            'lib/features/budgets/models/budget_line_item_selection_type.dart',
+        enumClassName: 'AdditionalBudgetStatus',
+      ),
+    },
   ),
   const ModelMapping(
     dartFile: 'lib/features/budgets/models/material_catalog_item.dart',
@@ -575,6 +592,26 @@ final List<LocalModelExemption> localModelExemptions = [
     reason:
         'estado local del armado de una opción todavía sin enviar (ver docstring de la '
         'clase) — no existe como respuesta del backend.',
+  ),
+  LocalModelExemption(
+    dartFile: 'lib/features/budgets/models/budget_option.dart',
+    className: 'BudgetSelection',
+    reason:
+        'estado local de la elección del cliente (H-06) antes de aceptar; viaja como '
+        'SelectBudgetItemsRequestDTO.selectedItemReferenceIds, no como respuesta.',
+  ),
+  LocalModelExemption(
+    dartFile: 'lib/features/budgets/models/budget_option.dart',
+    className: 'BudgetDraftIssue',
+    reason:
+        'enum local de problemas de armado detectados en el borrador, sin schema propio.',
+  ),
+  LocalModelExemption(
+    dartFile:
+        'lib/features/budgets/models/budget_line_item_selection_type.dart',
+    reason:
+        'enums espejo (H-06) — valores inline en BudgetLineItemResponseDTO.selectionType y '
+        'BudgetOptionResponseDTO.kind/additionalStatus, no como schema propio.',
   ),
   LocalModelExemption(
     dartFile: 'lib/features/budgets/models/budget_line_item_type.dart',
