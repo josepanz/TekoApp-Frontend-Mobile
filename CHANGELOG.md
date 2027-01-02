@@ -1,3 +1,9 @@
+## [2.0.0-develop.6](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.5...v2.0.0-develop.6) (2027-01-02)
+
+### Features
+
+* **budgets:** ítems a elección, presupuestos adicionales y precio fijado (H-06) ([#135](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/135)) ([b98112a](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/b98112aab065c67888cfbd0782e965e1514586a6)), closes [#116](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/116) [#84](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/84)
+
 ## [2.0.0-develop.5](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-develop.4...v2.0.0-develop.5) (2027-01-02)
 
 ### Bug Fixes
