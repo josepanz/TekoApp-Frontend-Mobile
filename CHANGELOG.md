@@ -1,3 +1,18 @@
+## [2.1.0-qa.1](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0...v2.1.0-qa.1) (2027-01-02)
+
+### Features
+
+* **budgets:** ítems a elección, presupuestos adicionales y precio fijado (H-06) ([#135](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/135)) ([b98112a](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/b98112aab065c67888cfbd0782e965e1514586a6)), closes [#116](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/116) [#84](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/84)
+
+### Bug Fixes
+
+* **api:** adaptar la app a las respuestas con campos explícitos (S2-API3) ([#134](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/134)) ([e20d44d](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/e20d44d7fc2c37eb44eeaef40dbe6022f70f5a3f)), closes [tekoapp/TekoApp-Backend#115](https://github.com/tekoapp/TekoApp-Backend/issues/115)
+* **deps:** cerrar alertas de Dependabot del tooling de release ([#128](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/128)) ([28a64c2](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/28a64c2e322243dfa62c957d1435ad861460e147))
+
+### CI/CD
+
+* correr el release con Node 22 ([#129](https://github.com/tekoapp/TekoApp-Frontend-Mobile/issues/129)) ([99e9060](https://github.com/tekoapp/TekoApp-Frontend-Mobile/commit/99e906017fdb0bf55dbbf45ef2a9715a7ff8ff27))
+
 ## [2.0.0-qa.2](https://github.com/tekoapp/TekoApp-Frontend-Mobile/compare/v2.0.0-qa.1...v2.0.0-qa.2) (2027-01-02)
 
 ### Features
