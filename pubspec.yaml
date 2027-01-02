@@ -113,7 +113,7 @@ dev_dependencies:
     sdk: flutter
 
   # flutter_lints es el punto de partida estándar del SDK — ver .agents/rules/test.md
-  flutter_lints: ^4.0.0
+  flutter_lints: ^6.0.0
 
   # Mocks para tests de providers/widgets — candidato único evaluado hoy, no hay alternativa
   # activa descartada explícitamente en decisions.md, así que se fija acá en vez de dejarlo
