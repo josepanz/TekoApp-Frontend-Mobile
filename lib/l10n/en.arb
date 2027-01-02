@@ -154,6 +154,7 @@
   "availableServicesError": "Could not load available services — try again",
   "availableServicesEmpty": "No services available in your category right now",
   "availableServicesProposeButton": "Propose myself",
+  "serviceApproximateArea": "approximate area",
   "availableServicesProposeSuccess": "You proposed yourself for this service",
   "availableServicesProposeConflict": "This service already changed — refresh the screen",
   "availableServicesProposeError": "Could not send your proposal — try again",

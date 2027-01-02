@@ -187,6 +187,7 @@
   "availableServicesError": "No se pudieron cargar los servicios disponibles — intentá de nuevo",
   "availableServicesEmpty": "No hay servicios disponibles en tu categoría por ahora",
   "availableServicesProposeButton": "Proponerme",
+  "serviceApproximateArea": "zona aproximada",
   "availableServicesProposeSuccess": "Te propusiste para este servicio",
   "availableServicesProposeConflict": "Este servicio ya cambió — actualizá la pantalla",
   "availableServicesProposeError": "No se pudo enviar tu propuesta — intentá de nuevo",

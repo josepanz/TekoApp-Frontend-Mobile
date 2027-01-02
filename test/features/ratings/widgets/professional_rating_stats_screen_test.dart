@@ -13,7 +13,6 @@ import 'package:tekoapp_mobile/l10n/app_localizations.dart';
 final _profile = ProfessionalProfile(
   id: 5,
   referenceId: 'prof-uuid-1',
-  userId: 10,
   categoryId: 3,
   description: 'Plomero',
   hourlyRate: 50000,
@@ -25,12 +24,13 @@ final _profile = ProfessionalProfile(
   isOnline: true,
   verificationStatus: 'VERIFIED',
   requiredDocumentsVerified: true,
+  isLocationApproximate: false,
   totalServices: 10,
   averageRating: 4.5,
   totalRatings: 8,
   createdAt: DateTime.utc(2026, 1, 1),
   user: const ProfessionalUserSummary(
-    id: 10,
+    referenceId: 'user-ref-10',
     email: 'profesional@example.com',
     firstName: 'Ana',
     lastName: 'Pérez',

@@ -89,7 +89,12 @@ class _ServiceDetailBody extends StatelessWidget {
             entityReferenceId: service.referenceId,
           ),
           const SizedBox(height: 16),
-          Text(service.address),
+          // En el marketplace la dirección llega reducida a barrio/ciudad.
+          Text(
+            service.isLocationApproximate
+                ? '${service.address} · ${l10n.serviceApproximateArea}'
+                : service.address,
+          ),
           if (service.professional != null) ...[
             const SizedBox(height: 16),
             Text(

@@ -81,6 +81,7 @@ Map<String, dynamic> _serviceJson({
       'latitude': -25.2,
       'longitude': -57.5,
       'address': 'Av. España 1234',
+      'isLocationApproximate': false,
       'images': <String>[],
       'isUrgent': false,
       'createdAt': '2026-08-08T10:00:00.000Z',
