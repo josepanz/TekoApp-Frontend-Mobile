@@ -6,6 +6,7 @@ import '../../../shared/widgets/teko_button.dart';
 import '../../../shared/widgets/teko_card.dart';
 import '../../../shared/widgets/teko_input.dart';
 import '../models/budget_failure.dart';
+import '../models/budget_line_item_selection_type.dart';
 import '../models/budget_line_item_type.dart';
 import '../models/budget_option.dart';
 import '../models/material_catalog_item.dart';
@@ -83,7 +84,8 @@ class _BudgetBuilderScreenState extends ConsumerState<BudgetBuilderScreen> {
           option.lineItems.isNotEmpty &&
           option.lineItems.every(
             (item) => item.description.trim().isNotEmpty && item.quantity > 0,
-          ),
+          ) &&
+          option.structureIssue == null,
     );
 
     return Scaffold(
@@ -92,7 +94,7 @@ class _BudgetBuilderScreenState extends ConsumerState<BudgetBuilderScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           for (var i = 0; i < _options.length; i++) ...[
-            _BudgetOptionEditor(
+            BudgetOptionEditor(
               draft: _options[i],
               catalog: catalogAsync.valueOrNull ?? const [],
               onChanged: () => setState(() {}),
@@ -126,8 +128,11 @@ class _BudgetBuilderScreenState extends ConsumerState<BudgetBuilderScreen> {
   }
 }
 
-class _BudgetOptionEditor extends StatelessWidget {
-  const _BudgetOptionEditor({
+/// Editor de una opción (o de un presupuesto adicional, H-06): renglones con su tipo en el
+/// presupuesto y vista previa del rango de total. Lo reutiliza `AdditionalBudgetScreen`.
+class BudgetOptionEditor extends StatelessWidget {
+  const BudgetOptionEditor({
+    super.key,
     required this.draft,
     required this.catalog,
     required this.onChanged,
@@ -154,6 +159,8 @@ class _BudgetOptionEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final range = draft.totalRange;
+    final issue = draft.structureIssue;
 
     return TekoCard(
       child: Column(
@@ -202,9 +209,26 @@ class _BudgetOptionEditor extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.budgetOptionTotal(draft.totalPrice.round()),
+            range.min == range.max
+                ? l10n.budgetOptionTotal(range.min.round())
+                : l10n.budgetOptionTotalRange(
+                    range.min.round(),
+                    range.max.round(),
+                  ),
             style: Theme.of(context).textTheme.titleMedium,
           ),
+          if (issue != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              switch (issue) {
+                BudgetDraftIssue.groupRequired => l10n.budgetDraftGroupRequired,
+                BudgetDraftIssue.groupTooSmall => l10n.budgetDraftGroupTooSmall,
+                BudgetDraftIssue.onlyOptional => l10n.budgetDraftOnlyOptional,
+              },
+              key: const Key('budget_option_structure_issue'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
         ],
       ),
     );
@@ -242,6 +266,52 @@ class _LineItemEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _fieldsRow(context, l10n),
+        const SizedBox(height: 4),
+        DropdownButtonFormField<BudgetLineItemSelectionType>(
+          key: Key('line_item_selection_type_${draft.hashCode}'),
+          initialValue: draft.selectionType,
+          isExpanded: true,
+          decoration:
+              InputDecoration(labelText: l10n.budgetLineSelectionTypeLabel),
+          items: [
+            DropdownMenuItem(
+              value: BudgetLineItemSelectionType.required,
+              child: Text(l10n.budgetLineSelectionRequired),
+            ),
+            DropdownMenuItem(
+              value: BudgetLineItemSelectionType.optional,
+              child: Text(l10n.budgetLineSelectionOptional),
+            ),
+            DropdownMenuItem(
+              value: BudgetLineItemSelectionType.alternative,
+              child: Text(l10n.budgetLineSelectionAlternative),
+            ),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            draft.selectionType = value;
+            onChanged();
+          },
+        ),
+        if (draft.selectionType == BudgetLineItemSelectionType.alternative)
+          TekoInput(
+            key: Key('line_item_group_${draft.hashCode}'),
+            label: l10n.budgetLineAlternativeGroup,
+            initialValue: draft.alternativeGroup,
+            onChanged: (value) {
+              draft.alternativeGroup = value;
+              onChanged();
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _fieldsRow(BuildContext context, AppLocalizations l10n) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -272,7 +342,12 @@ class _LineItemEditor extends StatelessWidget {
                 key: Key('line_item_description_${draft.hashCode}'),
                 label: l10n.lineItemDescription,
                 initialValue: draft.description,
-                onChanged: (value) => draft.description = value,
+                // Refresca el estado del botón de envío (antes quedaba deshabilitado hasta tocar
+                // otro campo).
+                onChanged: (value) {
+                  draft.description = value;
+                  onChanged();
+                },
               ),
             ],
           ),

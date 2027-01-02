@@ -16,13 +16,17 @@ class SelectBudgetOptionController extends AsyncNotifier<void> {
   Future<void> select(
     String serviceId,
     String requestId,
-    String optionReferenceId,
-  ) async {
+    String optionReferenceId, {
+    List<String>? selectedItemReferenceIds,
+  }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      await ref
-          .read(budgetsRepositoryProvider)
-          .selectBudgetOption(serviceId, requestId, optionReferenceId);
+      await ref.read(budgetsRepositoryProvider).selectBudgetOption(
+            serviceId,
+            requestId,
+            optionReferenceId,
+            selectedItemReferenceIds: selectedItemReferenceIds,
+          );
       ref.invalidate(serviceDetailProvider(serviceId));
       ref.invalidate(
         budgetOptionsProvider((serviceId: serviceId, requestId: requestId)),

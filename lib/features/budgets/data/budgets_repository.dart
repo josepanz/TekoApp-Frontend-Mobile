@@ -81,14 +81,76 @@ class BudgetsRepository {
 
   /// Elige una opción — dispara la misma aceptación transaccional que
   /// `ServicesRepository.respondToRequest` (competidoras auto-rechazadas server-side).
+  ///
+  /// H-06: `selectedItemReferenceIds` lleva los opcionales y la alternativa de cada grupo que
+  /// eligió el cliente; nunca se manda un monto (el total lo calcula el backend).
   Future<BudgetOption> selectBudgetOption(
     String serviceId,
     String requestId,
-    String optionReferenceId,
-  ) async {
+    String optionReferenceId, {
+    List<String>? selectedItemReferenceIds,
+  }) async {
     try {
       final response = await _apiClient.raw.patch<Map<String, dynamic>>(
         '/services/$serviceId/requests/$requestId/budget-options/$optionReferenceId/select',
+        data: {
+          if (selectedItemReferenceIds != null)
+            'selectedItemReferenceIds': selectedItemReferenceIds,
+        },
+      );
+      return BudgetOption.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw _classify(error);
+    }
+  }
+
+  // ─── Presupuestos adicionales (H-06): trabajo real encontrado después de aceptar ────────────
+
+  Future<List<BudgetOption>> fetchAdditionalBudgets(String serviceId) async {
+    try {
+      final response = await _apiClient.raw.get<Map<String, dynamic>>(
+        '/services/$serviceId/additional-budgets',
+      );
+      final data = response.data?['data'] as List<dynamic>? ?? [];
+      return data
+          .map((json) => BudgetOption.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (error) {
+      throw _classify(error);
+    }
+  }
+
+  /// Solo el profesional asignado, con el servicio aceptado o en curso.
+  Future<BudgetOption> createAdditionalBudget(
+    String serviceId,
+    BudgetOptionDraft draft,
+  ) async {
+    try {
+      final response = await _apiClient.raw.post<Map<String, dynamic>>(
+        '/services/$serviceId/additional-budgets',
+        data: draft.toJson(),
+      );
+      return BudgetOption.fromJson(response.data!);
+    } on DioException catch (error) {
+      throw _classify(error);
+    }
+  }
+
+  /// El cliente acepta (total o parcialmente, con su selección) o rechaza un adicional.
+  Future<BudgetOption> answerAdditionalBudget(
+    String serviceId,
+    String budgetReferenceId, {
+    required bool accept,
+    List<String>? selectedItemReferenceIds,
+  }) async {
+    try {
+      final action = accept ? 'accept' : 'reject';
+      final response = await _apiClient.raw.post<Map<String, dynamic>>(
+        '/services/$serviceId/additional-budgets/$budgetReferenceId/$action',
+        data: {
+          if (accept && selectedItemReferenceIds != null)
+            'selectedItemReferenceIds': selectedItemReferenceIds,
+        },
       );
       return BudgetOption.fromJson(response.data!);
     } on DioException catch (error) {

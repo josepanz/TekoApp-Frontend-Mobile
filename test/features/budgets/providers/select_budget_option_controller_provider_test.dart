@@ -28,6 +28,7 @@ void main() {
     when(
       () => dio.patch<Map<String, dynamic>>(
         '/services/service-1/requests/request-1/budget-options/option-1/select',
+        data: any(named: 'data'),
       ),
     ).thenAnswer(
       (_) async => Response(
@@ -59,6 +60,7 @@ void main() {
       when(
         () => dio.patch<Map<String, dynamic>>(
           '/services/service-1/requests/request-1/budget-options/option-1/select',
+          data: any(named: 'data'),
         ),
       ).thenThrow(
         DioException(
