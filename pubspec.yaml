@@ -21,17 +21,17 @@ dependencies:
   go_router: ^14.2.7
 
   # Cliente HTTP (interceptors Bearer/refresh, multipart nativo) — ver openspec/decisions.md
-  dio: ^5.5.0+1
+  dio: ^5.12.0
 
   # i18n es/en — ver .agents/rules/i18n.md
-  intl: any
+  intl: 0.20.3
 
   cupertino_icons: ^1.0.8
 
   # Cifrado RSA-OAEP del login — ver openspec/decisions.md ("Cifrado RSA del login").
-  pointycastle: ^3.9.1
+  pointycastle: ^4.0.0
   # Parseo de la clave pública PEM (GET /auth/public-key) a RSAPublicKey de pointycastle.
-  basic_utils: ^5.7.0
+  basic_utils: ^5.8.2
 
   # Almacenamiento seguro del accessToken y del cookie jar del refreshToken — ver
   # openspec/decisions.md ("Almacenamiento seguro de tokens").
@@ -61,8 +61,8 @@ dependencies:
 
   # Mapa — flutter_map + OpenStreetMap (ver openspec/decisions.md, "SDK de mapas"): open-source,
   # sin API key ni cuenta, a diferencia de google_maps_flutter (exige tarjeta cargada). Fase 0005.
-  flutter_map: ^7.0.2
-  latlong2: ^0.9.1
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
   shared_preferences: ^2.5.5
   firebase_core: ^4.13.0
   firebase_messaging: ^16.5.0
@@ -76,7 +76,7 @@ dependencies:
   # openspec/specs/app-version-update.md.
   package_info_plus: ^9.0.1 # versión instalada real (PackageInfo.fromPlatform().version)
   pub_semver: ^2.2.0 # comparación semver real, nunca strings (1.0.0-develop.9 < ...develop.10)
-  path_provider: ^2.1.6 # directorio de caché propio para el APK descargado
+  path_provider: ^2.1.7 # directorio de caché propio para el APK descargado
   # REQUEST_INSTALL_PACKAGES en runtime (Android 8+). Fijado en ^12.0.0 (no la última, ^13.x) a
   # propósito: 13.0.0 subió su Android nativo a compileSdk 37, más nuevo que el compileSdk 36 que
   # trae el Flutter estable de este proyecto hoy — probado en la práctica (falló el build real con
