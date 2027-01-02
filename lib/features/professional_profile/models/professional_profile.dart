@@ -5,28 +5,36 @@ part 'professional_profile.g.dart';
 /// Usuario dueño del perfil profesional, tal cual lo anida `ProfessionalDetailResponseDTO.user` —
 /// no es el mismo modelo que otro dominio use para "usuario", cada dominio anida su propia forma
 /// resumida (mismo criterio que `ServiceCategorySummary` en `features/services/models/service.dart`).
+///
+/// Lista cerrada de campos (S2-API3): el backend ya no manda el `id` interno del usuario, y
+/// `email`/`phoneNumber` solo viajan al propio profesional, a gestión y a un cliente con un
+/// servicio en curso con él (si el profesional comparte su contacto). `avatarUrl` es una URL
+/// presignada que expira.
 class ProfessionalUserSummary {
   const ProfessionalUserSummary({
-    required this.id,
-    required this.email,
+    required this.referenceId,
     required this.firstName,
     required this.lastName,
+    this.email,
     this.phoneNumber,
+    this.avatarUrl,
   });
 
-  final int id;
-  final String email;
+  final String referenceId;
   final String firstName;
   final String lastName;
+  final String? email;
   final String? phoneNumber;
+  final String? avatarUrl;
 
   factory ProfessionalUserSummary.fromJson(Map<String, dynamic> json) {
     return ProfessionalUserSummary(
-      id: json['id'] as int,
-      email: json['email'] as String,
+      referenceId: json['referenceId'] as String,
       firstName: json['firstName'] as String,
       lastName: json['lastName'] as String,
+      email: json['email'] as String?,
       phoneNumber: json['phoneNumber'] as String?,
+      avatarUrl: json['avatarUrl'] as String?,
     );
   }
 }
@@ -66,18 +74,19 @@ class ProfessionalCategorySummary {
 /// `fromJson` está generado desde el schema real de `ProfessionalDetailResponseDTO` (ver M-04,
 /// `tool/openapi_codegen/generate_model.dart` y `professional_profile.g.dart`) — validado contra
 /// `--openapi-url` de un backend corriendo. Migrarlo expuso que el modelo a mano descartaba en
-/// silencio `userId`, `certifications`, `verificationStatus`, `requiredDocumentsVerified`,
+/// silencio `certifications`, `verificationStatus`, `requiredDocumentsVerified`,
 /// `currentLatitude`/`currentLongitude`/`lastLocationUpdate`, `totalServices`, `averageRating`,
-/// `totalRatings`, `createdAt`, `user` y `category` (mismo patrón que B-01/M-05) — `userId` es el
-/// hallazgo más notable: el modelo nunca lo expuso pese a que el DTO lo devuelve siempre. También
+/// `totalRatings`, `createdAt`, `user` y `category` (mismo patrón que B-01/M-05). También
 /// `yearsOfExperience`/`skills` se trataban como opcionales cuando el backend los devuelve
-/// siempre. Ninguno de los campos nuevos tiene consumidor en la UI todavía — expuestos para que
-/// la próxima pantalla que los necesite no tenga que volver a tocar el modelo primero.
+/// siempre.
+///
+/// Desde S2-API3 la respuesta tiene lista cerrada de campos: sale `userId` (Int interno del
+/// usuario), entra `isLocationApproximate`, y `isActive`/`changedReason` solo viajan en la vista
+/// propia y la de gestión.
 class ProfessionalProfile {
   const ProfessionalProfile({
     required this.id,
     required this.referenceId,
-    required this.userId,
     required this.categoryId,
     required this.description,
     required this.hourlyRate,
@@ -89,6 +98,7 @@ class ProfessionalProfile {
     required this.isOnline,
     required this.verificationStatus,
     required this.requiredDocumentsVerified,
+    required this.isLocationApproximate,
     required this.totalServices,
     required this.averageRating,
     required this.totalRatings,
@@ -99,14 +109,13 @@ class ProfessionalProfile {
     this.currentLatitude,
     this.currentLongitude,
     this.lastLocationUpdate,
+    this.isActive,
+    this.changedReason,
   });
 
   final int id;
   final String referenceId;
 
-  /// Int interno crudo del usuario dueño del perfil — el backend siempre lo devuelve. Sin
-  /// consumidor en la UI todavía.
-  final int userId;
   final int categoryId;
   final String description;
   final double hourlyRate;
@@ -129,6 +138,10 @@ class ProfessionalProfile {
   final bool requiredDocumentsVerified;
   final double? currentLatitude;
   final double? currentLongitude;
+
+  /// `true` cuando [currentLatitude]/[currentLongitude] son aproximadas (~200-300 m): todo el que
+  /// no es el propio profesional, admin o un cliente con un servicio en curso con él.
+  final bool isLocationApproximate;
   final DateTime? lastLocationUpdate;
 
   /// Sin consumidor en la UI todavía.
@@ -143,6 +156,13 @@ class ProfessionalProfile {
   final DateTime createdAt;
   final ProfessionalUserSummary user;
   final ProfessionalCategorySummary category;
+
+  /// Solo en la vista propia y la de gestión.
+  final bool? isActive;
+
+  /// Motivo de la última transición de estado (suspensión, rechazo). Solo en la vista propia y
+  /// la de gestión.
+  final String? changedReason;
 
   factory ProfessionalProfile.fromJson(Map<String, dynamic> json) =>
       _$ProfessionalProfileFromJson(json);
