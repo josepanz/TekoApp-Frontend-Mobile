@@ -44,7 +44,7 @@ dependencies:
   dio_cookie_manager: ^3.1.1
 
   # Tipografía única de marca (Poppins, 4 pesos) — ver openspec/specs/design-system.md.
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
 
   # Selección de imagen para el avatar de "Mi perfil" (POST /uploads/avatar).
   image_picker: ^1.1.2
